@@ -74,6 +74,48 @@ import PageToc from "../components/PageToc.astro";
     </ul>
   </section>
 
+  <!-- ==== 可以找我做的事 =============================================== -->
+  <section id="work-with-me" class="wrap section">
+    <div class="section__head">
+      <p class="section__kicker">可以找我做的事</p>
+    </div>
+
+    <ol class="offer-list">
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">其一</p>
+        <div class="offer__body">
+          <h3 class="offer__title">學習體驗設計</h3>
+          <p class="offer__desc">
+            從需求盤點、方案共構、導入執行到成效回報，一整條路走完。所有教材與溝通皆以中英雙語產出，貼合大中華與 APAC 受眾。
+          </p>
+        </div>
+      </li>
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">其二</p>
+        <div class="offer__body">
+          <h3 class="offer__title">培訓規劃與主持</h3>
+          <p class="offer__desc">
+            線上直播或實體場次都接：報名與名單、平台與場地、教材與培訓行事曆，到課後的內容上架、學員支援與成效回報。
+          </p>
+        </div>
+      </li>
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">其三</p>
+        <div class="offer__body">
+          <h3 class="offer__title">Edtech 產品策略</h3>
+          <p class="offer__desc">
+            競品研究、使用者訪談洞察、PRD 與工程團隊對接，從 MVP 到上線的迭代節奏。需要的話，原型我可以自己先做出來。
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="offer-cta">
+      手上有一件事，想讓它真的發生嗎？
+      <a class="uwp-link" href="mailto:peichun1213@gmail.com">寫信告訴我 →</a>
+    </p>
+  </section>
+
   <!-- ==== 3. 工作方式 ================================================= -->
   <section id="how-i-work" class="wrap section">
     <div class="section__head">
@@ -180,6 +222,58 @@ import PageToc from "../components/PageToc.astro";
     padding-top: var(--uwp-space-2);
     font-size: var(--uwp-text-sm);
   }
+  /* 可以找我做的事 — hairline rows rather than more cards, so the section
+     reads as a menu of services and not a third grid of the same box. */
+  .offer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--uwp-color-border-subtle);
+  }
+  .offer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--uwp-space-2);
+    padding-block: var(--uwp-space-5);
+    border-bottom: 1px solid var(--uwp-color-border-subtle);
+  }
+  @media (min-width: 48rem) {
+    .offer {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: var(--uwp-space-6);
+      align-items: baseline;
+      padding-block: var(--uwp-space-6);
+    }
+  }
+  .offer__n {
+    margin: 0;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-accent-emphasis);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .offer__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-2);
+    min-width: 0;
+  }
+  .offer__title {
+    margin: 0;
+    font-size: var(--uwp-text-xl);
+  }
+  .offer__desc {
+    margin: 0;
+    color: var(--uwp-color-text-muted);
+    max-width: var(--uwp-measure);
+  }
+  .offer-cta {
+    margin: var(--uwp-space-6) 0 0;
+    color: var(--uwp-color-text-muted);
+  }
+  .offer-cta .uwp-link {
+    margin-left: var(--uwp-space-2);
+  }
+
   .mention-list {
     list-style: none;
     padding: 0;

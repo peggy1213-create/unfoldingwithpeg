@@ -75,6 +75,48 @@ import PageToc from "../../components/PageToc.astro";
     </ul>
   </section>
 
+  <!-- ==== WHAT YOU CAN HIRE ME FOR ================================== -->
+  <section id="work-with-me" class="wrap section">
+    <div class="section__head">
+      <p class="section__kicker">What you can hire me for</p>
+    </div>
+
+    <ol class="offer-list">
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">01</p>
+        <div class="offer__body">
+          <h3 class="offer__title">Learning experience design</h3>
+          <p class="offer__desc">
+            The whole path — needs assessment, co-designing the programme, delivery, and impact reporting. All materials and communication produced in both Chinese and English, for Greater China and APAC audiences.
+          </p>
+        </div>
+      </li>
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">02</p>
+        <div class="offer__body">
+          <h3 class="offer__title">Training programmes, planned and hosted</h3>
+          <p class="offer__desc">
+            Online or in person: registration and rosters, platform and venue, materials and the training calendar, through to publishing content, learner support and reporting afterwards.
+          </p>
+        </div>
+      </li>
+      <li class="offer">
+        <p class="offer__n" aria-hidden="true">03</p>
+        <div class="offer__body">
+          <h3 class="offer__title">Edtech product strategy</h3>
+          <p class="offer__desc">
+            Competitive research, insight from user interviews, PRDs and working with engineering, from MVP through to launch. I can build the prototype myself where that's faster.
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="offer-cta">
+      Have something you want to actually land?
+      <a class="uwp-link" href="mailto:peichun1213@gmail.com">Email me →</a>
+    </p>
+  </section>
+
   <!-- ==== 3. HOW I WORK ============================================= -->
   <section id="how-i-work" class="wrap section">
     <div class="section__head">
@@ -181,6 +223,58 @@ import PageToc from "../../components/PageToc.astro";
     padding-top: var(--uwp-space-2);
     font-size: var(--uwp-text-sm);
   }
+  /* What you can hire me for — hairline rows rather than more cards, so the section
+     reads as a menu of services and not a third grid of the same box. */
+  .offer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--uwp-color-border-subtle);
+  }
+  .offer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--uwp-space-2);
+    padding-block: var(--uwp-space-5);
+    border-bottom: 1px solid var(--uwp-color-border-subtle);
+  }
+  @media (min-width: 48rem) {
+    .offer {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: var(--uwp-space-6);
+      align-items: baseline;
+      padding-block: var(--uwp-space-6);
+    }
+  }
+  .offer__n {
+    margin: 0;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-accent-emphasis);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .offer__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-2);
+    min-width: 0;
+  }
+  .offer__title {
+    margin: 0;
+    font-size: var(--uwp-text-xl);
+  }
+  .offer__desc {
+    margin: 0;
+    color: var(--uwp-color-text-muted);
+    max-width: var(--uwp-measure);
+  }
+  .offer-cta {
+    margin: var(--uwp-space-6) 0 0;
+    color: var(--uwp-color-text-muted);
+  }
+  .offer-cta .uwp-link {
+    margin-left: var(--uwp-space-2);
+  }
+
   .mention-list {
     list-style: none;
     padding: 0;
