@@ -3,6 +3,18 @@
 # /jobs board are private tools behind Cloudflare Access, not content, so keep
 # them out of search and AI indexes.
 #
+# /api is held back for the same reason: it is the newsletter's signup,
+# confirmation and unsubscribe endpoints, which are actions rather than pages.
+# A crawler that fetched a confirmation or unsubscribe URL would act on
+# someone's subscription — the GET handlers are written not to, but there is no
+# reason to invite the attempt. The token-bearing /newsletter/ lifecycle pages
+# (confirm, unsubscribe, preferences) render `robots: noindex` from
+# BaseLayout and are deliberately NOT listed here: they must stay crawlable
+# enough for that header to be seen, and they carry no content worth indexing.
+#
+# The newsletter ARCHIVE (/newsletter/ and each issue) is fully allowed — those
+# pages are the reason the newsletter is self-hosted rather than on a platform.
+#
 # NOTE: the Disallow paths below deliberately have NO trailing slash. robots.txt
 # matches on prefix, so "Disallow: /jobs" covers /jobs, /jobs/, /jobs?x=1 and
 # every path underneath, while "Disallow: /jobs/" would have left the
@@ -12,6 +24,7 @@ User-agent: *
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 # Generative-AI / LLM crawlers — explicitly allowed so the site can be cited
 # and surfaced in AI answers (ChatGPT, Claude, Perplexity, Google AI, etc.),
@@ -20,40 +33,48 @@ User-agent: GPTBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /api
 
 Sitemap: https://studiounfolding.cc/sitemap.xml

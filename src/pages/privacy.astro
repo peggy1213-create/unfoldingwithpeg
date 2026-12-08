@@ -1,0 +1,92 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+/**
+ * Privacy page.
+ *
+ * Deliberately a plain description of what the site actually stores, derived
+ * from the newsletter schema in src/db/schema.ts rather than from a template.
+ * The consent line on the signup form links here, so it needs to be true and
+ * specific: "what I keep, why, and how to get rid of it".
+ *
+ * NOT legal advice and not a jurisdiction-specific policy. Peggy should read
+ * it against 個資法 / GDPR obligations before relying on it, and update it
+ * whenever the schema changes.
+ */
+const title = "隱私說明 — unfolding with Peg";
+const description =
+  "這個網站與電子報會儲存什麼資料、為什麼儲存、保留多久，以及如何刪除。";
+---
+
+<BaseLayout lang="zh-TW" title={title} description={description}>
+  <article class="wrap prose-page uwp-prose">
+    <h1>隱私說明</h1>
+    <p class="prose-page__lede">
+      這份說明寫的是實際的狀況，不是樣板。如果你只想知道結論：我只保存寄電子報所必需的資料，不做追蹤，也不分享給第三方。
+    </p>
+
+    <h2>電子報訂閱</h2>
+    <p>當你訂閱電子報時，我會儲存：</p>
+    <ul>
+      <li><strong>你的電子郵件地址</strong>——用來寄電子報，沒有其他用途。</li>
+      <li><strong>你選擇的語言</strong>（繁中或英文），以及這個語言是你自己選的、還是從你訂閱時所在的頁面推測的。</li>
+      <li><strong>訂閱與確認的時間</strong>——這是「你確實同意過」的紀錄。</li>
+      <li><strong>訂閱時所在的頁面路徑</strong>，例如 <code>/posts/…</code>。</li>
+      <li>
+        <strong>你的 IP 位址的雜湊值</strong>，不是 IP 本身。雜湊時加了一組不會被儲存的隨機值，所以這個欄位無法反推出你的 IP，也無法用來把訂閱者依網路分群。它的用途只有一個：在表單被濫用時判斷來源。
+      </li>
+      <li><strong>你的瀏覽器 User-Agent 字串</strong>（前 300 字元）。</li>
+    </ul>
+
+    <h2>我不做的事</h2>
+    <ul>
+      <li><strong>不追蹤開信</strong>。電子報裡沒有追蹤像素，所以我不知道你有沒有打開、什麼時候打開。</li>
+      <li><strong>不改寫連結</strong>。信裡的連結就是連結本身，點擊不會先經過我的伺服器。</li>
+      <li><strong>不分享、不販售、不交換</strong>你的地址。</li>
+      <li><strong>沒有第三方分析</strong>。網站上沒有 Google Analytics 或類似的工具。</li>
+    </ul>
+
+    <h2>退訂與修改</h2>
+    <p>
+      每一封電子報的頁尾都有退訂連結，以及一個更改語言的連結。兩者都是一鍵完成，不需要登入或回信。信件本身也帶有
+      <code>List-Unsubscribe</code> 標頭，所以 Gmail、Apple Mail 等服務內建的「取消訂閱」按鈕同樣有效。
+    </p>
+    <p>
+      退訂後，我會把你的狀態標記為已退訂，但<strong>不會立刻刪除整筆紀錄</strong>——保留它才能確保你不會因為之後的匯入或手動操作又被重新加回名單。如果你希望我完整刪除，寄信到
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
+    </p>
+
+    <h2>資料存放在哪裡</h2>
+    <p>
+      訂閱者資料存在 Cloudflare D1（這個網站本身也跑在 Cloudflare Workers 上）。電子報透過
+      Amazon SES 寄送，所以你的電子郵件地址會傳給 SES 以完成投遞。這兩者是我唯一用到的第三方服務。
+    </p>
+    <p>
+      SES 會回報退信與檢舉。如果你的地址永久退信，或你把電子報標記為垃圾信，我會自動把你的地址設為永不寄送——這是維持寄件信譽的必要措施，也對你有利。
+    </p>
+
+    <h2>網站本身</h2>
+    <p>
+      一般瀏覽不需要 cookie，也不會建立任何紀錄。訂閱表單使用 Cloudflare Turnstile 阻擋自動化程式，它會在你的瀏覽器執行一段檢查；Turnstile 的設計目的即是不以追蹤個人的方式運作。
+    </p>
+
+    <h2>有問題</h2>
+    <p>
+      寄信給我：<a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>。
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+    max-width: 44rem;
+  }
+  .prose-page__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg);
+    line-height: 1.7;
+  }
+</style>
