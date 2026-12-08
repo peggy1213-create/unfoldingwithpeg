@@ -183,29 +183,38 @@ export class NoopMailer implements Mailer {
  * mark deliveries failed and lose them.
  */
 export function mailerFromEnv(env: Record<string, unknown>): Mailer {
-  const accessKeyId = env.AWS_ACCESS_KEY_ID;
-  const secretAccessKey = env.AWS_SECRET_ACCESS_KEY;
+  // Trimmed, because these arrive from `wrangler secret put`, where a value
+  // is whatever was typed or pasted at the prompt. A trailing space in
+  // SES_REGION made `new URL()` reject the endpoint with "Invalid URL
+  // string" — a failure with nothing in it to point at the real cause.
+  // Stray whitespace in the credentials breaks the SigV4 signature just as
+  // opaquely.
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : undefined);
+
+  const accessKeyId = str(env.AWS_ACCESS_KEY_ID);
+  const secretAccessKey = str(env.AWS_SECRET_ACCESS_KEY);
   // Required, with no default. An SES identity is verified per region, so a
   // guessed region is worse than none: the credentials would be valid, the
   // endpoint would exist, and every send would be rejected for an
   // unverified identity. Missing region therefore degrades to the noop
   // mailer, exactly as missing credentials do.
-  const region = env.SES_REGION;
+  const region = str(env.SES_REGION);
 
-  if (
-    typeof accessKeyId === "string" &&
-    typeof secretAccessKey === "string" &&
-    typeof region === "string" &&
-    region !== ""
-  ) {
+  if (accessKeyId && secretAccessKey && region) {
+    // An AWS region is lowercase letters, digits and hyphens. Checked so a
+    // wrong value is reported as itself rather than surfacing later as an
+    // unparseable URL or an unverified-identity rejection.
+    if (!/^[a-z0-9-]+$/.test(region)) {
+      console.error(
+        `[newsletter] SES_REGION is not a valid region name — sending is disabled. Expected something like "ap-southeast-2".`,
+      );
+      return new NoopMailer();
+    }
     return new SesMailer({
       accessKeyId,
       secretAccessKey,
       region,
-      configurationSet:
-        typeof env.SES_CONFIGURATION_SET === "string"
-          ? env.SES_CONFIGURATION_SET
-          : undefined,
+      configurationSet: str(env.SES_CONFIGURATION_SET) || undefined,
     });
   }
 
