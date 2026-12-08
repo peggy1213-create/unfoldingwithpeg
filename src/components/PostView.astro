@@ -20,6 +20,7 @@ import { render } from "astro:content";
 import RelatedPosts from "./RelatedPosts.astro";
 import PostGraph from "./PostGraph.astro";
 import NewsletterForm from "./NewsletterForm.astro";
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 import {
   categorySlug,
   categoryHref,
@@ -155,9 +156,13 @@ const t = {
     wanting more. `data-pagefind-ignore` keeps its copy out of the site search
     index, where it would otherwise match on every post.
   */}
-  <div data-pagefind-ignore>
-    <NewsletterForm lang={lang} compact />
-  </div>
+  {
+    NEWSLETTER_PUBLIC && (
+      <div data-pagefind-ignore>
+        <NewsletterForm lang={lang} compact />
+      </div>
+    )
+  }
   <PostGraph post={post} lang={lang} />
   <RelatedPosts post={post} lang={lang} />
   <p class="post__back">

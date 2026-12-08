@@ -1,4 +1,5 @@
 ---
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 import LangSwitcher from "./LangSwitcher.astro";
 
 interface Props {
@@ -20,11 +21,16 @@ const home = zh ? "/" : "/en/";
 const items = [
   { key: "/", href: home, label: zh ? "首頁" : "Home" },
   { key: "/posts/", href: `${base}/posts/`, label: zh ? "文章" : "Posts" },
-  {
-    key: "/newsletter/",
-    href: `${base}/newsletter/`,
-    label: zh ? "電子報" : "Newsletter",
-  },
+  // Hidden until the newsletter is public — see NEWSLETTER_PUBLIC.
+  ...(NEWSLETTER_PUBLIC
+    ? [
+        {
+          key: "/newsletter/",
+          href: `${base}/newsletter/`,
+          label: zh ? "電子報" : "Newsletter",
+        },
+      ]
+    : []),
   { key: "/about/", href: `${base}/about/`, label: zh ? "關於" : "About" },
 ];
 

@@ -230,6 +230,25 @@ resolved server-side from the signup page's path (never from the posted `lang`
 field, which is user input), and `lang_source` records which. Every email
 footer carries a preferences link, which is how a guess gets corrected.
 
+### The NEWSLETTER_PUBLIC flag
+
+`src/utils/flags.ts` holds `NEWSLETTER_PUBLIC`, which is `false` until SES is
+out of the sandbox. While it is off, the nav item and the in-post signup form
+do not render, the archive pages are `noindex, nofollow`, and the newsletter
+and privacy routes are left out of the sitemap and commented out of
+`public/llms.txt`.
+
+The routes themselves still work. Visit `/newsletter/` directly and the whole
+signup → confirm → send → unsubscribe loop can be exercised against an address
+verified in the SES sandbox.
+
+Why: in the sandbox, SES only delivers to verified addresses. A visitor who
+signed up would be told to check their inbox and would receive nothing.
+
+To go live, in one commit: set the constant to `true`, and uncomment the two
+blocks in `public/llms.txt` marked `NEWSLETTER (add back when ...)` — a static
+file cannot read the flag.
+
 ### Before the first real send
 
 These are not optional:
@@ -255,6 +274,7 @@ These are not optional:
       ```
       With the AWS pair unset, sending degrades to `NoopMailer`, which logs
       instead of sending — so the whole flow is testable before SES exists.
+- [ ] `NEWSLETTER_PUBLIC` flipped to `true` and the `llms.txt` blocks uncommented
 - [ ] Warm up. A new domain sending to an imported list is the classic way to
       burn reputation. Use `warmup_tier` / `target_tiers`, newest signups
       first, and stop if tier 1 bounces above ~5% or draws any complaint.

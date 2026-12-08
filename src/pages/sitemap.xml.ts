@@ -7,6 +7,7 @@ import {
   type Lang,
 } from "../utils/i18n";
 import { getIssueEntries } from "../utils/newsletter";
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 
 // Prerendered at build time so it ships as a static /sitemap.xml asset.
 export const prerender = true;
@@ -33,8 +34,15 @@ export const GET: APIRoute = async () => {
     ["/", "/en/"],
     ["/about/", "/en/about/"],
     ["/posts/", "/en/posts/"],
-    ["/newsletter/", "/en/newsletter/"],
-    ["/privacy/", "/en/privacy/"],
+    // The newsletter pages are noindex until NEWSLETTER_PUBLIC, so listing
+    // them would contradict the page's own robots meta. Privacy goes with
+    // them: while the newsletter is hidden, nothing links to it.
+    ...(NEWSLETTER_PUBLIC
+      ? [
+          ["/newsletter/", "/en/newsletter/"],
+          ["/privacy/", "/en/privacy/"],
+        ]
+      : []),
   ];
   for (const [zh, en] of bilingualPairs) {
     const alternates = [
@@ -94,7 +102,7 @@ export const GET: APIRoute = async () => {
     // The hreflang pair is unconditional, unlike posts: the `issues` schema
     // requires a translationKey and validate-translations fails the build
     // unless both languages exist, so a counterpart is guaranteed.
-    for (const issue of await getIssueEntries(lang)) {
+    for (const issue of NEWSLETTER_PUBLIC ? await getIssueEntries(lang) : []) {
       entries.push({
         path: issue.href,
         lastmod: issue.updatedAt.toISOString(),
