@@ -185,12 +185,23 @@ export class NoopMailer implements Mailer {
 export function mailerFromEnv(env: Record<string, unknown>): Mailer {
   const accessKeyId = env.AWS_ACCESS_KEY_ID;
   const secretAccessKey = env.AWS_SECRET_ACCESS_KEY;
+  // Required, with no default. An SES identity is verified per region, so a
+  // guessed region is worse than none: the credentials would be valid, the
+  // endpoint would exist, and every send would be rejected for an
+  // unverified identity. Missing region therefore degrades to the noop
+  // mailer, exactly as missing credentials do.
+  const region = env.SES_REGION;
 
-  if (typeof accessKeyId === "string" && typeof secretAccessKey === "string") {
+  if (
+    typeof accessKeyId === "string" &&
+    typeof secretAccessKey === "string" &&
+    typeof region === "string" &&
+    region !== ""
+  ) {
     return new SesMailer({
       accessKeyId,
       secretAccessKey,
-      region: typeof env.SES_REGION === "string" ? env.SES_REGION : "us-east-1",
+      region,
       configurationSet:
         typeof env.SES_CONFIGURATION_SET === "string"
           ? env.SES_CONFIGURATION_SET
