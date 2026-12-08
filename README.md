@@ -282,6 +282,23 @@ The export carries no language, so everyone lands on zh-TW with
 bilingual and lead with a "choose your language" link — the one email where
 that is the right call.
 
+### Previewing an email before sending
+
+```bash
+npm run build                                   # bodies are built, not live
+node scripts/preview-email.mjs                  # list published issues
+node scripts/preview-email.mjs <translationKey> # write HTML + text previews
+node scripts/preview-email.mjs --confirm        # the double opt-in email
+```
+
+Writes to `preview/` (gitignored). It applies the same `personalize()` the
+sender applies per recipient, so the output is byte-for-byte what a subscriber
+receives apart from the token. A browser is a generous renderer — for anything
+you are about to send to the whole list, mail one to yourself and look at it in
+a real client.
+
+Gmail clips a message over ~102 KB; the script prints the size.
+
 ### Checks
 
 ```bash
