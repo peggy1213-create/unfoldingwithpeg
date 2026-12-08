@@ -161,7 +161,7 @@ export const SENDER = {
 } as const;
 
 export function confirmUrl(token: string): string {
-  return `${ORIGIN}/api/newsletter/confirm?token=${token}`;
+  return `${ORIGIN}/newsletter/confirm/?token=${token}`;
 }
 
 /**

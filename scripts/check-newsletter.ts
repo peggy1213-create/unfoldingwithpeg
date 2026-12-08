@@ -26,6 +26,9 @@ import { langFromReferer, langFromAcceptLanguage, parseLang } from "../src/lib/n
 import { isWellFormedToken, generateToken, timingSafeEqual } from "../src/lib/newsletter/tokens.ts";
 import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
 import { interpretSesNotification, isTrustedCertUrl } from "../src/lib/newsletter/sns.ts";
+import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
+import { existsSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
 
 let pass = 0, fail = 0;
 const ok = (name: string, cond: boolean) => { cond ? pass++ : (fail++, console.log("  FAIL:", name)); };
@@ -101,6 +104,51 @@ ok("cert lookalike rejected", !isTrustedCertUrl("https://notamazonaws.com/x.pem"
 ok("cert http rejected", !isTrustedCertUrl("http://sns.us-east-1.amazonaws.com/x.pem"));
 ok("cert non-pem rejected", !isTrustedCertUrl("https://sns.us-east-1.amazonaws.com/x.js"));
 ok("cert subdomain-suffix rejected", !isTrustedCertUrl("https://evil-amazonaws.com/x.pem"));
+
+// --- Link targets ---
+// Every URL put in front of a reader must resolve to a route that exists.
+// The confirmation link shipped pointing at /api/newsletter/confirm, which
+// was never a route — the page is /newsletter/confirm/. The email sent, the
+// reader clicked, and got a 404. Nothing else catches this: the helper
+// returns a plausible string, and the build never asks whether the path is
+// real.
+// Walk up from the working directory to the repo root. Not derived from
+// import.meta.url: the runner bundles this file into a temp directory, so
+// the module's own path says nothing about where the repo is.
+function repoRoot(): string {
+  let dir = resolve(process.cwd());
+  for (let i = 0; i < 10; i++) {
+    if (existsSync(join(dir, "astro.config.mjs"))) return dir;
+    const up = dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  throw new Error("repo root not found — run this from inside the repository");
+}
+const ROOT = repoRoot();
+
+/** The source file Astro would serve `path` from, or null if there is none. */
+function routeFile(path: string): string | null {
+  const clean = path.replace(/^\//, "").replace(/\/$/, "");
+  const candidates = [
+    `src/pages/${clean}.astro`,
+    `src/pages/${clean}.ts`,
+    `src/pages/${clean}/index.astro`,
+  ];
+  return candidates.find((c) => existsSync(join(ROOT, c))) ?? null;
+}
+
+const token = "x".repeat(40);
+for (const [label, url] of [
+  ["confirm", confirmUrl(token)],
+  ["unsubscribe (header target)", unsubscribeUrl(token)],
+  ["unsubscribe (page)", unsubscribePageUrl(token)],
+  ["preferences", preferencesUrl(token)],
+] as const) {
+  const { pathname, searchParams } = new URL(url);
+  ok(`${label} link resolves to a route`, routeFile(pathname) !== null);
+  ok(`${label} link carries the token`, searchParams.get("token") === token);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
