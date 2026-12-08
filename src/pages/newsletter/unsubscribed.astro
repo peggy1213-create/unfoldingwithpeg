@@ -1,0 +1,58 @@
+---
+// Server-rendered only because it is reached by a 303 from an API route and
+// has no business being in the sitemap or the build output.
+export const prerender = false;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { strings } from "../../lib/newsletter/strings";
+
+/**
+ * Where the unsubscribe form lands after a successful POST.
+ *
+ * No token, no lookup — by this point the subscriber is gone, so there is
+ * nothing to read their language from. Both languages are shown, which is the
+ * honest answer to "I no longer know who you are" and costs four lines.
+ */
+const zh = strings("zh-TW");
+const en = strings("en");
+---
+
+<BaseLayout
+  lang="zh-TW"
+  title={zh.unsubDoneHeading}
+  description={zh.unsubDoneBody}
+  noindex
+>
+  <div class="wrap nl-status">
+    <h1>{zh.unsubDoneHeading}</h1>
+    <p>{zh.unsubDoneBody}</p>
+    <hr />
+    <h2>{en.unsubDoneHeading}</h2>
+    <p>{en.unsubDoneBody}</p>
+    <p><a class="uwp-link" href="/">studiounfolding.cc</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .nl-status {
+    padding-block: var(--uwp-space-12) var(--uwp-space-16);
+    max-width: 38rem;
+  }
+  .nl-status h1 {
+    font-size: var(--uwp-text-2xl);
+    margin-bottom: var(--uwp-space-4);
+  }
+  .nl-status h2 {
+    font-size: var(--uwp-text-xl);
+    margin-bottom: var(--uwp-space-3);
+  }
+  .nl-status p {
+    color: var(--uwp-color-text-muted);
+    line-height: 1.8;
+  }
+  .nl-status hr {
+    border: 0;
+    border-top: 1px solid var(--uwp-color-border-subtle);
+    margin-block: var(--uwp-space-8);
+  }
+</style>

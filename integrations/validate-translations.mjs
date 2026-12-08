@@ -1,12 +1,22 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const POSTS_DIR = fileURLToPath(new URL("../src/content/posts", import.meta.url));
+/**
+ * Content collections checked for translation pairing. Both use the same
+ * `<slug>.<lang>.md` + `translationKey` convention, so one walk covers both.
+ * Keys are namespaced per collection in the maps below, because a post and an
+ * issue may legitimately reuse the same key string without being a pair.
+ */
+const COLLECTION_DIRS = {
+  posts: fileURLToPath(new URL("../src/content/posts", import.meta.url)),
+  issues: fileURLToPath(new URL("../src/content/issues", import.meta.url)),
+};
 
-/** Recursively collect every .md file under `dir`. */
+/** Recursively collect every .md file under `dir`. Missing dir -> no files. */
 function walk(dir) {
   const out = [];
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(full));
@@ -39,32 +49,55 @@ export default function validateTranslations() {
     name: "validate-translations",
     hooks: {
       "astro:build:start": ({ logger }) => {
-        // key -> Set<lang>, and key -> list of files (for error messages)
+        // "<collection>:<key>" -> Set<lang>, and -> list of files (for errors)
         const langsByKey = new Map();
         const filesByKey = new Map();
 
-        for (const file of walk(POSTS_DIR)) {
-          const source = readFileSync(file, "utf8");
-          const key = frontmatterValue(source, "translationKey");
-          if (!key) continue;
-          const lang = frontmatterValue(source, "lang");
-          const rel = relative(POSTS_DIR, file).split(sep).join("/");
+        for (const [collection, dir] of Object.entries(COLLECTION_DIRS)) {
+          for (const file of walk(dir)) {
+            const source = readFileSync(file, "utf8");
+            const key = frontmatterValue(source, "translationKey");
+            const rel = relative(dir, file).split(sep).join("/");
 
-          if (!langsByKey.has(key)) {
-            langsByKey.set(key, new Set());
-            filesByKey.set(key, []);
+            // An issue exists only to be sent, and a campaign is keyed on the
+            // translation pair, so a missing key is an error rather than the
+            // "single-language post" case that `posts` allows.
+            if (!key) {
+              if (collection === "issues") {
+                filesByKey.set(`issues:(missing):${rel}`, [rel]);
+                langsByKey.set(`issues:(missing):${rel}`, new Set());
+              }
+              continue;
+            }
+
+            const lang = frontmatterValue(source, "lang");
+            const id = `${collection}:${key}`;
+
+            if (!langsByKey.has(id)) {
+              langsByKey.set(id, new Set());
+              filesByKey.set(id, []);
+            }
+            if (lang) langsByKey.get(id).add(lang);
+            filesByKey.get(id).push(`${collection}/${rel}`);
           }
-          if (lang) langsByKey.get(key).add(lang);
-          filesByKey.get(key).push(rel);
         }
 
         const errors = [];
-        for (const [key, langs] of langsByKey) {
+        for (const [id, langs] of langsByKey) {
+          if (id.includes(":(missing):")) {
+            errors.push(
+              `  ${filesByKey.get(id)[0]} is an issue with no translationKey ` +
+                `(required on every issue — a campaign sends the pair)`,
+            );
+            continue;
+          }
           if (!(langs.has("zh-TW") && langs.has("en"))) {
             const have = [...langs].join(", ") || "(none)";
+            const [collection, key] = id.split(":");
             errors.push(
-              `  translationKey "${key}" has no counterpart in the other language ` +
-                `(languages present: ${have}); files: ${filesByKey.get(key).join(", ")}`,
+              `  ${collection} translationKey "${key}" has no counterpart in the ` +
+                `other language (languages present: ${have}); ` +
+                `files: ${filesByKey.get(id).join(", ")}`,
             );
           }
         }
@@ -78,7 +111,8 @@ export default function validateTranslations() {
         }
 
         logger.info(
-          `translationKey check passed (${langsByKey.size} translation pair(s)).`,
+          `translationKey check passed (${langsByKey.size} translation pair(s) ` +
+            `across posts + issues).`,
         );
       },
     },

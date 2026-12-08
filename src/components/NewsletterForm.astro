@@ -1,0 +1,274 @@
+---
+import type { Lang } from "../utils/i18n";
+import { strings } from "../lib/newsletter/strings";
+
+interface Props {
+  lang: Lang;
+  /**
+   * Compact rendering for a post footer or sidebar: drops the heading and
+   * blurb, keeping the field, button and consent line.
+   */
+  compact?: boolean;
+  /**
+   * Turnstile site key. Public by design (it is rendered into the page); the
+   * matching secret lives in `wrangler secret`. Omitted, the widget is not
+   * rendered and the server skips verification — which is what happens in
+   * local development.
+   */
+  turnstileSiteKey?: string;
+}
+
+const { lang, compact = false, turnstileSiteKey } = Astro.props;
+const t = strings(lang);
+
+// Signup outcome for the no-JavaScript path: /api/newsletter/subscribe
+// redirects back with ?signup=ok|invalid|error and this renders the message.
+const signupState = Astro.url.searchParams.get("signup");
+const message =
+  signupState === "ok"
+    ? t.signupOk
+    : signupState === "invalid"
+      ? t.signupInvalid
+      : signupState === "error"
+        ? t.signupError
+        : null;
+const messageIsError = signupState === "invalid" || signupState === "error";
+
+const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
+---
+
+<section class={`nl${compact ? " nl--compact" : ""}`} data-newsletter>
+  {
+    !compact && (
+      <>
+        <h2 class="nl__heading">{t.formHeading}</h2>
+        <p class="nl__blurb">{t.formBlurb}</p>
+      </>
+    )
+  }
+
+  <form
+    class="nl__form"
+    method="POST"
+    action="/api/newsletter/subscribe"
+    data-newsletter-form
+    data-working={t.formSubmitting}
+    data-error={t.signupError}
+  >
+    <label class="sr-only" for={`nl-email-${compact ? "compact" : "full"}`}>
+      {t.formEmailLabel}
+    </label>
+    <input
+      id={`nl-email-${compact ? "compact" : "full"}`}
+      class="nl__input"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      spellcheck="false"
+      placeholder={t.formEmailPlaceholder}
+    />
+
+    {/*
+      Honeypot. Hidden from people with CSS and from assistive technology with
+      aria-hidden + tabindex, so only an automated client fills it. Named
+      "website" because that is what naive bots look for. `autocomplete="off"`
+      stops a password manager helpfully filling it in.
+    */}
+    <div class="nl__trap" aria-hidden="true">
+      <label for={`nl-website-${compact ? "compact" : "full"}`}>Website</label>
+      <input
+        id={`nl-website-${compact ? "compact" : "full"}`}
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+
+    {
+      turnstileSiteKey && (
+        <div
+          class="cf-turnstile nl__turnstile"
+          data-sitekey={turnstileSiteKey}
+          data-size="flexible"
+        />
+      )
+    }
+
+    <button class="nl__submit" type="submit" data-newsletter-submit>
+      {t.formSubmit}
+    </button>
+  </form>
+
+  <p
+    class={`nl__message${messageIsError ? " nl__message--error" : ""}`}
+    role="status"
+    aria-live="polite"
+    data-newsletter-message
+    hidden={message === null}
+  >
+    {message}
+  </p>
+
+  <p class="nl__consent">
+    {t.formConsent} <a class="uwp-link" href={privacyHref}>{t.formPrivacyLink}</a>
+  </p>
+</section>
+
+{
+  turnstileSiteKey && (
+    <script
+      is:inline
+      async
+      defer
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    />
+  )
+}
+
+<script>
+  // Progressive enhancement only: the form above is a working HTML POST that
+  // redirects back with ?signup=… when this never runs. All this adds is
+  // staying on the page.
+  (() => {
+    const forms = document.querySelectorAll<HTMLFormElement>(
+      "[data-newsletter-form]",
+    );
+
+    for (const form of forms) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const root = form.closest("[data-newsletter]");
+        const message = root?.querySelector<HTMLElement>(
+          "[data-newsletter-message]",
+        );
+        const submit = form.querySelector<HTMLButtonElement>(
+          "[data-newsletter-submit]",
+        );
+        const original = submit?.textContent ?? "";
+
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = form.dataset.working ?? original;
+        }
+
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: new FormData(form),
+          });
+          const data = (await res.json()) as { ok?: boolean; message?: string };
+
+          if (message) {
+            message.textContent = data.message ?? "";
+            message.hidden = !data.message;
+            message.classList.toggle("nl__message--error", data.ok === false);
+          }
+          if (data.ok) form.reset();
+        } catch {
+          // Network failure, or a response that was not JSON. Report it in the
+          // page's own language rather than leaving the form looking stuck.
+          if (message) {
+            message.textContent = form.dataset.error ?? "";
+            message.hidden = false;
+            message.classList.add("nl__message--error");
+          }
+        } finally {
+          if (submit) {
+            submit.disabled = false;
+            submit.textContent = original;
+          }
+          // Turnstile tokens are single-use: reset the widget so a second
+          // submission on the same page gets a fresh one.
+          const turnstile = (
+            window as unknown as { turnstile?: { reset: () => void } }
+          ).turnstile;
+          turnstile?.reset();
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .nl {
+    margin-block: var(--uwp-space-10);
+    padding: var(--uwp-space-6);
+    border: 1px solid var(--uwp-color-border-subtle);
+    border-radius: var(--uwp-radius-lg, 12px);
+    background: var(--uwp-color-surface-subtle, transparent);
+  }
+  .nl--compact {
+    margin-block: var(--uwp-space-8);
+    padding: var(--uwp-space-5);
+  }
+  .nl__heading {
+    margin: 0 0 var(--uwp-space-2);
+    font-size: var(--uwp-text-xl);
+  }
+  .nl__blurb {
+    margin: 0 0 var(--uwp-space-4);
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-sm);
+  }
+  .nl__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2);
+    align-items: center;
+  }
+  .nl__input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding: var(--uwp-space-2) var(--uwp-space-3);
+    font: inherit;
+    font-size: var(--uwp-text-base);
+    color: var(--uwp-color-text);
+    background: var(--uwp-color-surface, #fff);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md, 8px);
+  }
+  .nl__submit {
+    flex: 0 0 auto;
+    padding: var(--uwp-space-2) var(--uwp-space-5);
+    font: inherit;
+    font-weight: var(--uwp-weight-medium);
+    color: var(--uwp-color-primary-soft-text);
+    background: var(--uwp-color-primary-soft);
+    border: 1px solid transparent;
+    border-radius: var(--uwp-radius-md, 8px);
+    cursor: pointer;
+  }
+  .nl__submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  /* Honeypot: off-screen rather than display:none, which some bots detect. */
+  .nl__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .nl__turnstile {
+    flex: 1 1 100%;
+  }
+  .nl__message {
+    margin: var(--uwp-space-3) 0 0;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text);
+  }
+  .nl__message--error {
+    color: var(--uwp-color-danger, #b3261e);
+  }
+  .nl__consent {
+    margin: var(--uwp-space-3) 0 0;
+    font-size: var(--uwp-text-xs, 0.8rem);
+    line-height: 1.6;
+    color: var(--uwp-color-text-subtle);
+  }
+</style>

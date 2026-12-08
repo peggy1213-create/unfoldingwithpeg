@@ -51,6 +51,23 @@ const posts = defineCollection({
       // a counterpart in the other language) is enforced at build time by the
       // "validate-translations" integration in astro.config.mjs.
       translationKey: z.string().optional(),
+      // Mark this post as a newsletter issue: it is then offered in the send
+      // admin and gets a build-time email body at
+      // /newsletter/email/<translationKey>.<lang>.json. Requires a
+      // translationKey, since a campaign is keyed on the translation pair —
+      // enforced by the refine() below.
+      newsletter: z.boolean().default(false),
+      // Subject line override for the email. Falls back to `title`.
+      newsletterSubject: z
+        .string()
+        .max(120, "newsletterSubject must be ≤ 120 characters")
+        .optional(),
+    })
+    .refine((d) => !d.newsletter || !!d.translationKey, {
+      message:
+        "newsletter: true requires a translationKey (a campaign sends the " +
+        "zh-TW and en versions together)",
+      path: ["translationKey"],
     })
     // updatedAt defaults to publishedAt when omitted.
     .transform((data) => ({
@@ -59,4 +76,52 @@ const posts = defineCollection({
     })),
 });
 
-export const collections = { posts };
+/**
+ * Newsletter issues that are NOT blog posts — link roundups, short notes,
+ * anything written for the list rather than for the archive's main timeline.
+ * One Markdown file per language, flat (no category folder):
+ *   src/content/issues/<slug>.<lang>.md
+ *
+ * Deliberately close to `posts` but not the same collection:
+ *   - no `category` (issues are not part of the knowledge map), and
+ *   - `translationKey` is REQUIRED, not optional, because an issue only exists
+ *     to be sent and a campaign sends the translation pair.
+ *
+ * Rendered at /newsletter/<slug>/ and /en/newsletter/<slug>/, listed in the
+ * archive alongside posts marked `newsletter: true`.
+ */
+const issues = defineCollection({
+  loader: glob({
+    pattern: "**/*.md",
+    base: "./src/content/issues",
+    // Same reason as `posts`: keep the ".<lang>" suffix intact on the id so
+    // slug/lang recovery in src/utils/i18n.ts works.
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string().max(200, "description must be ≤ 200 characters"),
+      tldr: z.string().max(400, "tldr must be ≤ 400 characters").optional(),
+      tags: z
+        .array(z.string().regex(KEBAB, "tags must be lowercase kebab-case"))
+        .min(1, "at least 1 tag is required")
+        .max(8, "at most 8 tags are allowed"),
+      publishedAt: z.coerce.date(),
+      updatedAt: z.coerce.date().optional(),
+      draft: z.boolean().default(true),
+      lang: z.enum(["zh-TW", "en"]),
+      // Required here, unlike on `posts`.
+      translationKey: z.string(),
+      newsletterSubject: z
+        .string()
+        .max(120, "newsletterSubject must be ≤ 120 characters")
+        .optional(),
+    })
+    .transform((data) => ({
+      ...data,
+      updatedAt: data.updatedAt ?? data.publishedAt,
+    })),
+});
+
+export const collections = { posts, issues };

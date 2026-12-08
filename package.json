@@ -20,6 +20,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",
     "astro": "^6.4.8",
+    "aws4fetch": "^1.0.20",
     "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
