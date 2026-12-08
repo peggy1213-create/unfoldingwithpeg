@@ -52,6 +52,8 @@ export default function validateTranslations() {
         // "<collection>:<key>" -> Set<lang>, and -> list of files (for errors)
         const langsByKey = new Map();
         const filesByKey = new Map();
+        // "posts:<key>" -> Set<lang> of the files that set `newsletter: true`
+        const newsletterLangsByKey = new Map();
 
         for (const [collection, dir] of Object.entries(COLLECTION_DIRS)) {
           for (const file of walk(dir)) {
@@ -79,6 +81,21 @@ export default function validateTranslations() {
             }
             if (lang) langsByKey.get(id).add(lang);
             filesByKey.get(id).push(`${collection}/${rel}`);
+
+            // A post opts into the newsletter per file, but a campaign sends
+            // the pair. If only one language carries `newsletter: true`, the
+            // other language's subscribers silently get nothing for that
+            // issue — the sender skips a missing translation rather than
+            // falling back. Record the flag so the asymmetry is a build
+            // error instead of a quiet half-send.
+            if (collection === "posts" && lang) {
+              if (!newsletterLangsByKey.has(id)) {
+                newsletterLangsByKey.set(id, new Set());
+              }
+              if (frontmatterValue(source, "newsletter") === "true") {
+                newsletterLangsByKey.get(id).add(lang);
+              }
+            }
           }
         }
 
@@ -102,10 +119,24 @@ export default function validateTranslations() {
           }
         }
 
+        for (const [id, flagged] of newsletterLangsByKey) {
+          if (flagged.size === 0 || flagged.size === 2) continue;
+          const key = id.slice("posts:".length);
+          const only = [...flagged][0];
+          const missing = only === "en" ? "zh-TW" : "en";
+          errors.push(
+            `  posts translationKey "${key}" sets \`newsletter: true\` only ` +
+              `in ${only} — set it in ${missing} too, or remove it: a campaign ` +
+              `sends both languages and the ${missing} list would receive ` +
+              `nothing; files: ${filesByKey.get(id).join(", ")}`,
+          );
+        }
+
         if (errors.length > 0) {
           const message =
-            `Broken translation link(s) — every translationKey must exist in ` +
-            `both zh-TW and en:\n${errors.join("\n")}`;
+            `Translation problem(s) — every translationKey must exist in ` +
+            `both zh-TW and en, and \`newsletter: true\` must be set on ` +
+            `both or neither:\n${errors.join("\n")}`;
           logger.error(message);
           throw new Error(message);
         }
