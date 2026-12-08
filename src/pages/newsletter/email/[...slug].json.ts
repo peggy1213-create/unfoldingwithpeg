@@ -8,6 +8,7 @@ import {
   inlineEmailStyles,
 } from "../../../lib/newsletter/inline-styles";
 import { ORIGIN } from "../../../lib/newsletter/strings";
+import { FONTS, LIGHT, RADIUS, SPACE, emailAccent } from "../../../lib/newsletter/brand-email";
 import {
   PLACEHOLDERS,
   emailShell,
@@ -86,23 +87,43 @@ export const GET: APIRoute = async ({ props }) => {
 function buildBodyHtml(entry: NewsletterEntry): string {
   const readOnline = `${ORIGIN}${entry.href}`;
   const label = entry.lang === "en" ? "Read online" : "在網站上閱讀";
+  const accent = emailAccent(entry.category);
 
-  const header = `<p style="margin:0 0 24px;font-size:13px;color:#6b6b6b;">
-<a href="${escapeHtml(readOnline)}" style="color:#6b6b6b;">${label} →</a>
-</p>
-<h1 style="margin:0 0 8px;font-size:24px;line-height:1.3;font-weight:700;color:#1a1a1a;">${escapeHtml(entry.title)}</h1>`;
+  const dateLabel = new Intl.DateTimeFormat(
+    entry.lang === "en" ? "en" : "zh-TW",
+    { dateStyle: "long", timeZone: "Asia/Taipei" },
+  ).format(entry.publishedAt);
 
+  const header =
+    `<h1 class="uwp-text" style="margin:0 0 ${SPACE[3]};font-family:${FONTS.display};` +
+    `font-size:28px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">` +
+    `${escapeHtml(entry.title)}</h1>` +
+    `<p class="uwp-subtle" style="margin:0 0 ${SPACE[6]};font-size:13px;color:${LIGHT.subtle};">` +
+    `${escapeHtml(dateLabel)}&nbsp;·&nbsp;` +
+    `<a href="${escapeHtml(readOnline)}" style="color:${LIGHT.subtle};text-decoration:underline;">${label} →</a>` +
+    `</p>`;
+
+  // Mirrors .post__tldr on the site: a surface card with a hairline and the
+  // category accent down the left edge.
   const tldr = entry.tldr
-    ? `<p style="margin:0 0 24px;padding:12px 16px;background:#f6f6f6;border-radius:6px;font-size:15px;line-height:1.7;color:#1a1a1a;">${escapeHtml(entry.tldr)}</p>`
-    : `<div style="height:16px;"></div>`;
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 ${SPACE[6]};">` +
+      `<tr><td class="uwp-sunken uwp-rule" style="padding:${SPACE[4]} ${SPACE[5]};background:${LIGHT.sunken};` +
+      `border:1px solid ${LIGHT.borderSubtle};border-left:3px solid ${accent};border-radius:${RADIUS.md};">` +
+      `<p class="uwp-text" style="margin:0;font-size:16px;line-height:1.7;color:${LIGHT.text};">${escapeHtml(entry.tldr)}</p>` +
+      `</td></tr></table>`
+    : "";
 
-  const content = inlineEmailStyles(entry.html);
+  const content = inlineEmailStyles(entry.html, accent);
 
   return emailShell({
     lang: entry.lang,
     // The inbox preview line. `description` is written as the SEO subtitle, so
     // it is already a one-line summary of the piece.
     preheader: entry.description,
+    // The category reads as a section label above the title, as it does on the
+    // site's post header.
+    eyebrow: entry.category,
+    accent,
     bodyHtml: `${header}${tldr}${content}`,
     footerHtml: PLACEHOLDERS.footerHtml,
   });

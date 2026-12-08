@@ -29,6 +29,13 @@ export interface NewsletterEntry {
   description: string;
   tldr?: string;
   tags: string[];
+  /**
+   * The post's category, which drives the email's accent colour (see
+   * emailAccent() in src/lib/newsletter/brand-email.ts) so a topic reads as
+   * the same colour in the inbox as on the site. Absent for `issues`, which
+   * are not part of the knowledge map and take the brand accent instead.
+   */
+  category?: string;
   publishedAt: Date;
   updatedAt: Date;
   /** Subject line for the email; falls back to the title. */
@@ -107,6 +114,7 @@ export async function getNewsletterEntries(
       description: post.data.description,
       tldr: post.data.tldr,
       tags: post.data.tags,
+      category: post.data.category,
       publishedAt: post.data.publishedAt,
       updatedAt: post.data.updatedAt,
       subject: post.data.newsletterSubject ?? post.data.title,

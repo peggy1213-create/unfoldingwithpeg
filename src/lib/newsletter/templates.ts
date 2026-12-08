@@ -1,5 +1,14 @@
 import type { Lang } from "../../utils/i18n";
 import {
+  CONTENT_WIDTH,
+  DARK,
+  FONTS,
+  LIGHT,
+  RADIUS,
+  SPACE,
+  emailAccent,
+} from "./brand-email";
+import {
   ORIGIN,
   SENDER,
   confirmUrl,
@@ -9,19 +18,33 @@ import {
 } from "./strings";
 
 /**
- * Email HTML, kept deliberately plain.
+ * Email HTML, styled to match the site.
  *
- * Single column, system fonts, no images, no web fonts, tables only where a
- * button needs one. This is a deliverability decision rather than an
- * aesthetic one: a heavily designed HTML email from a young domain is far more
- * likely to be filed as bulk than a plain one that looks like a person wrote
- * it. It also renders acceptably in every client without media queries.
+ * Colours, type and spacing come from src/lib/newsletter/brand-email.ts, which
+ * mirrors the `--uwp-*` tokens in global.css. The layout follows the site's
+ * own structure: the warm off-white page background (--uwp-color-bg) with the
+ * content on a white card (--uwp-color-surface), a masthead, and the
+ * category's accent colour running through the hairline, the numbered section
+ * headings and the blockquote rule.
  *
- * Issue bodies are NOT rendered here — they are generated at build time into
+ * Three constraints shape how that is expressed, all of them email's:
+ *
+ *   1. No CSS custom properties — Outlook drops `var()` and leaves the element
+ *      unstyled, so every value is literal.
+ *   2. No web fonts — Gmail strips `@font-face`. The stacks name the site's
+ *      faces anyway so they resolve where installed, but the CJK fallbacks are
+ *      what most readers will actually see.
+ *   3. Tables for anything that must hold its shape in Outlook, which ignores
+ *      most of modern CSS layout.
+ *
+ * The brand mark is set as TEXT, not an image: most clients block remote
+ * images by default, and a masthead that renders as a grey box for half the
+ * list is worse than no image at all.
+ *
+ * Issue bodies are not rendered here — they are generated at build time into
  * /newsletter/email/<key>.<lang>.json, because the Workers free plan allows
- * 10 ms of CPU per invocation and rendering Markdown per recipient would never
- * fit. This module holds only the transactional emails (confirmation), which
- * are short, fixed, and sent one at a time.
+ * 10 ms of CPU per invocation. This module holds the shell and the
+ * transactional emails.
  */
 
 /** Minimal HTML escaping for interpolated values. */
@@ -33,49 +56,122 @@ export function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-const BRAND = {
-  ink: "#1a1a1a",
-  muted: "#6b6b6b",
-  rule: "#e5e5e5",
-  link: "#1f5f8b",
-} as const;
-
 interface ShellOptions {
   lang: Lang;
   /** Shown in the preview pane; keep under ~100 characters. */
   preheader: string;
   bodyHtml: string;
   footerHtml: string;
+  /** Category accent. Defaults to the issues accent. */
+  accent?: string;
+  /** Small label above the title in the masthead, e.g. a category name. */
+  eyebrow?: string;
 }
 
-function shell({ lang, preheader, bodyHtml, footerHtml }: ShellOptions): string {
+/**
+ * Dark-mode overrides.
+ *
+ * Apple Mail, Outlook for Mac and a few others honour `prefers-color-scheme`;
+ * Gmail does not and will show the light version, which is fine. Every rule
+ * needs `!important` because it has to beat the inline styles that the rest of
+ * this file depends on. Deliberately limited to surfaces and text: recolouring
+ * every element is where dark-mode email usually goes wrong.
+ */
+function darkModeStyles(): string {
+  return `
+@media (prefers-color-scheme: dark) {
+  .uwp-page { background: ${DARK.bg} !important; }
+  .uwp-card { background: ${DARK.surface} !important; border-color: ${DARK.borderSubtle} !important; }
+  .uwp-text, .uwp-card p, .uwp-card li, .uwp-card h1, .uwp-card h2, .uwp-card h3, .uwp-card h4,
+  .uwp-card strong, .uwp-card b, .uwp-card em, .uwp-card i { color: ${DARK.text} !important; }
+  .uwp-muted, .uwp-card .uwp-muted, .uwp-card blockquote { color: ${DARK.muted} !important; }
+  .uwp-subtle, .uwp-card .uwp-subtle { color: ${DARK.subtle} !important; }
+  .uwp-card a { color: ${DARK.link} !important; }
+  .uwp-sunken { background: ${DARK.sunken} !important; }
+  .uwp-rule { border-color: ${DARK.borderSubtle} !important; }
+  .uwp-btn { background: ${DARK.buttonBg} !important; }
+  .uwp-btn a { color: ${DARK.buttonText} !important; }
+}`;
+}
+
+/**
+ * The masthead: the publication's name, set in the display face.
+ *
+ * Text rather than the SVG wordmark in public/assets/brand/, because remote
+ * images are blocked by default in Gmail, Outlook and Apple Mail's privacy
+ * mode. The accent rule beneath it is the one piece of colour that always
+ * renders, so it does the work the logo would.
+ */
+function masthead(accent: string, eyebrow?: string): string {
+  return `<tr>
+<td style="padding:${SPACE[6]} ${SPACE[8]} 0;">
+<p class="uwp-text" style="margin:0;font-family:${FONTS.display};font-size:15px;font-weight:600;letter-spacing:-0.01em;color:${LIGHT.text};">unfolding with Peg</p>
+<div style="height:3px;width:44px;margin-top:${SPACE[3]};background:${accent};border-radius:${RADIUS.pill};"></div>
+${
+  eyebrow
+    ? `<p class="uwp-subtle" style="margin:${SPACE[5]} 0 0;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${LIGHT.subtle};">${escapeHtml(eyebrow)}</p>`
+    : ""
+}
+</td>
+</tr>`;
+}
+
+function shell({
+  lang,
+  preheader,
+  bodyHtml,
+  footerHtml,
+  accent = emailAccent(),
+  eyebrow,
+}: ShellOptions): string {
   const htmlLang = lang === "zh-TW" ? "zh-Hant-TW" : "en";
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>unfolding with Peg</title>
+<style>${darkModeStyles()}</style>
 </head>
-<body style="margin:0;padding:0;background:#ffffff;color:${BRAND.ink};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.7;">
+<body class="uwp-page" style="margin:0;padding:0;background:${LIGHT.bg};color:${LIGHT.text};font-family:${FONTS.sans};font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased;">
 <!-- Preheader: shown in the inbox preview, hidden in the body. -->
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
-<div style="max-width:600px;margin:0 auto;padding:32px 20px;">
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${LIGHT.bg};">
+<tr>
+<td align="center" style="padding:${SPACE[8]} ${SPACE[4]};">
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${CONTENT_WIDTH}" class="uwp-card" style="width:100%;max-width:${CONTENT_WIDTH}px;background:${LIGHT.surface};border:1px solid ${LIGHT.borderSubtle};border-radius:${RADIUS.lg};">
+${masthead(accent, eyebrow)}
+<tr>
+<td style="padding:${SPACE[6]} ${SPACE[8]} ${SPACE[8]};">
 ${bodyHtml}
-<hr style="border:0;border-top:1px solid ${BRAND.rule};margin:32px 0 16px;">
-<div style="font-size:13px;line-height:1.6;color:${BRAND.muted};">
+</td>
+</tr>
+<tr>
+<td class="uwp-rule" style="padding:0 ${SPACE[8]};border-top:1px solid ${LIGHT.borderSubtle};"></td>
+</tr>
+<tr>
+<td class="uwp-subtle" style="padding:${SPACE[5]} ${SPACE[8]} ${SPACE[6]};font-size:13px;line-height:1.7;color:${LIGHT.subtle};">
 ${footerHtml}
-</div>
-</div>
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+</table>
 </body>
 </html>`;
 }
 
-/** A centred link styled as a button, in a table so Outlook honours it. */
+/** A link styled as a button, in a table so Outlook honours the background. */
 function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
-<tr><td style="background:${BRAND.ink};border-radius:6px;">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">${escapeHtml(label)}</a>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${SPACE[6]} 0;">
+<tr><td class="uwp-btn" style="background:${LIGHT.buttonBg};border-radius:${RADIUS.md};">
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:${SPACE[3]} ${SPACE[6]};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:16px;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -100,12 +196,12 @@ export function renderConfirmationEmail(
   const t = strings(lang);
   const url = confirmUrl(confirmToken);
 
-  const bodyHtml = `<h1 style="margin:0 0 16px;font-size:22px;line-height:1.4;">${escapeHtml(t.confirmHeading)}</h1>
-<p style="margin:0 0 8px;">${escapeHtml(t.confirmBody)}</p>
+  const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.confirmHeading)}</h1>
+<p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.confirmBody)}</p>
 ${button(url, t.confirmCta)}
-<p style="margin:0;font-size:14px;color:${BRAND.muted};">${escapeHtml(t.confirmIgnore)}</p>`;
+<p class="uwp-muted" style="margin:0;font-size:14px;line-height:1.7;color:${LIGHT.muted};">${escapeHtml(t.confirmIgnore)}</p>`;
 
-  const footerHtml = `<p style="margin:0 0 6px;">unfolding with Peg · <a href="${ORIGIN}/" style="color:${BRAND.link};">studiounfolding.cc</a></p>
+  const footerHtml = `<p style="margin:0 0 ${SPACE[1]};">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
 <p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
 
   const text = [
@@ -140,13 +236,13 @@ export function renderIssueFooter(lang: Lang, unsubscribeToken: string) {
   const unsubUrl = unsubscribePageUrl(unsubscribeToken);
   const prefsUrl = preferencesUrl(unsubscribeToken);
 
-  const html = `<p style="margin:0 0 8px;">${escapeHtml(t.emailFooterFrom)}</p>
+  const html = `<p style="margin:0 0 ${SPACE[2]};">${escapeHtml(t.emailFooterFrom)}</p>
 <p style="margin:0;">
-<a href="${escapeHtml(unsubUrl)}" style="color:${BRAND.muted};">${escapeHtml(t.emailUnsubscribe)}</a>
+<a href="${escapeHtml(unsubUrl)}" style="color:${LIGHT.subtle};text-decoration:underline;">${escapeHtml(t.emailUnsubscribe)}</a>
 &nbsp;·&nbsp;
-<a href="${escapeHtml(prefsUrl)}" style="color:${BRAND.muted};">${escapeHtml(t.emailPreferences)}</a>
+<a href="${escapeHtml(prefsUrl)}" style="color:${LIGHT.subtle};text-decoration:underline;">${escapeHtml(t.emailPreferences)}</a>
 &nbsp;·&nbsp;
-<a href="${ORIGIN}/" style="color:${BRAND.muted};">studiounfolding.cc</a>
+<a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a>
 </p>`;
 
   const text = [
@@ -181,4 +277,4 @@ export function personalize(
   };
 }
 
-export { shell as emailShell, button as emailButton, BRAND as EMAIL_BRAND };
+export { shell as emailShell, button as emailButton };

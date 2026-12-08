@@ -302,7 +302,7 @@ Gmail clips a message over ~102 KB; the script prints the size.
 ### Checks
 
 ```bash
-node --experimental-strip-types scripts/check-newsletter.ts
+node scripts/check-newsletter.mjs
 ```
 
 Smoke tests for the pure logic: language resolution, token shape,
