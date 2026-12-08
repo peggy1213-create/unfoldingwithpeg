@@ -154,6 +154,144 @@ workflow**; to publish immediately, give the post a past date.
 without editing its `publishedAt` — an edit that, left behind, would publish the
 post on the next build. `draft: true` still hides a post everywhere, dev included.
 
+## Newsletter
+
+Self-hosted, bilingual, double opt-in. Signup in D1, sending through Amazon
+SES, and every issue also a permanent indexable page under `/newsletter/` —
+which is the whole reason it is here rather than on a hosted platform.
+
+### How an issue gets sent
+
+1. **Write it.** Either a post with `newsletter: true` in its frontmatter
+   (which keeps its own `/posts/<slug>/` URL), or an entry in
+   `src/content/issues/` for something that is not an article — link roundups,
+   short notes. See `src/content/issues/_template.*.md`.
+2. **A build publishes it.** The public routes are prerendered, so the issue's
+   page and its email body (`/newsletter/email/<translationKey>.<lang>.json`)
+   only exist once a build has run. `.github/workflows/deploy.yml` builds at
+   01:17 / 05:17 / 13:17 UTC.
+3. **Create a campaign row** in `campaigns` with the `translation_key`, a
+   `scheduled_at`, and optionally `target_tiers`.
+4. **The cron tick sends it.** `src/worker.ts` runs
+   `runNewsletterTick()` every minute: it claims any campaign whose
+   `scheduled_at` has passed, checks the page is live, materialises
+   `deliveries` rows, and drains a batch.
+
+### Two schedulers, and the race between them
+
+This is the one piece of the design that is easy to get wrong. **GitHub Actions
+publishes the page; the Worker's cron sends the email.** They know nothing
+about each other, so a campaign scheduled too close to a build — or a build
+that runs late, which GitHub makes no promise about — would email everyone a
+link to a 404.
+
+Two defences, both in place:
+
+- the tick `HEAD`s the issue's page and refuses to send on anything but a 200,
+  releasing the campaign so a later tick retries. The send slides; nothing
+  breaks.
+- schedule 15–20 minutes *after* a build slot.
+
+For the intended Wednesday 11:00 Taipei slot:
+
+```
+Wed 01:00 UTC  (09:00 Taipei)  post publishedAt
+Wed 01:17 UTC  (09:17 Taipei)  build → page + email body go live
+Wed 03:00 UTC  (11:00 Taipei)  campaigns.scheduled_at → tick sends
+```
+
+Cron is UTC-only. Taiwan has no DST, so these stay correct year-round.
+
+### Why the email body is built, not rendered at send time
+
+The Workers **free** plan allows **10 ms of CPU** and **50 external
+subrequests** per invocation. Rendering Markdown, inlining styles and deriving
+a plain-text alternative once per recipient would never fit. So it happens once
+per language at build time, and the only per-recipient work left is one string
+replace for that subscriber's unsubscribe footer. The body is fetched through
+the `ASSETS` binding — an internal subrequest, which does not count against
+the 50.
+
+`NEWSLETTER_BATCH_SIZE` in `src/lib/newsletter/tick.ts` is **15**,
+deliberately conservative. `observability` is on, so raise it against measured
+CPU per tick rather than by guessing. On the paid plan (30 s CPU, 10,000
+subrequests) it can go to several hundred and a send finishes in one tick.
+
+### Two independent lists, never a fallback
+
+zh-TW and en are separate lists, not translations of one send — the same
+reasoning as the two RSS feeds (see `src/utils/feed.ts`). A campaign covers the
+translation *pair*, and if one language has no published counterpart the sender
+**skips** it rather than falling back. Sending Chinese to the English list is
+the one failure mode here that actually costs subscribers.
+
+`subscribers.lang` is always a guess until the subscriber says otherwise:
+resolved server-side from the signup page's path (never from the posted `lang`
+field, which is user input), and `lang_source` records which. Every email
+footer carries a preferences link, which is how a guess gets corrected.
+
+### Before the first real send
+
+These are not optional:
+
+- [ ] SES domain verified (DKIM), custom MAIL FROM on `bounce.` with exactly
+      one MX, SPF, DMARC
+- [ ] SES **production access** granted (the sandbox is 200/day to verified
+      addresses only)
+- [ ] `hello@` and `unsubscribe@` routed to a real inbox via Cloudflare Email
+      Routing
+- [ ] **The SNS webhook live and tested.** Without
+      `/api/newsletter/ses-events`, hard bounces and complaints accumulate
+      invisibly, every later send repeats them, and the rate that mailbox
+      providers judge the domain on climbs until SES suspends the account.
+- [ ] SES account-level suppression list enabled, as a second net
+- [ ] Secrets set — **never in `wrangler.jsonc`, this repo is public**:
+      ```
+      npx wrangler secret put AWS_ACCESS_KEY_ID
+      npx wrangler secret put AWS_SECRET_ACCESS_KEY
+      npx wrangler secret put SES_REGION            # us-east-1
+      npx wrangler secret put SES_CONFIGURATION_SET # newsletter
+      npx wrangler secret put TURNSTILE_SECRET_KEY
+      ```
+      With the AWS pair unset, sending degrades to `NoopMailer`, which logs
+      instead of sending — so the whole flow is testable before SES exists.
+- [ ] Warm up. A new domain sending to an imported list is the classic way to
+      burn reputation. Use `warmup_tier` / `target_tiers`, newest signups
+      first, and stop if tier 1 bounces above ~5% or draws any complaint.
+
+### Importing from Substack
+
+```bash
+node scripts/import-substack.mjs ~/substack-export.csv --tiers 50,150,400
+npx wrangler d1 execute job-tracker-db --file=scripts/import-subscribers.sql --remote
+```
+
+It writes SQL rather than touching D1, so the statements can be read first.
+Columns are located by matching the header row, since Substack's format
+varies — if it cannot find one it prints the header and the candidate list.
+
+Rows with a signup date are imported `active` with that date preserved as
+consent evidence. Rows with **no** date, and role addresses (`info@`,
+`support@`), are imported `pending` and are never sent to: there is no consent
+to rely on. Former subscribers in the export are skipped. Re-running is safe
+(`ON CONFLICT(email) DO NOTHING`), so it cannot resurrect anyone who has since
+unsubscribed, bounced or complained.
+
+The export carries no language, so everyone lands on zh-TW with
+`lang_source = 'default'`. That is why the migration announcement should be
+bilingual and lead with a "choose your language" link — the one email where
+that is the right call.
+
+### Checks
+
+```bash
+node --experimental-strip-types scripts/check-newsletter.ts
+```
+
+Smoke tests for the pure logic: language resolution, token shape,
+bounce/complaint interpretation, the SNS certificate host check, and the email
+HTML→text conversion. Run it after touching `src/lib/newsletter/`.
+
 ## Job Tracker
 
 A private job search tracker lives at `/tracker/`. It uses **Cloudflare D1**
@@ -206,3 +344,11 @@ grep for later. There are **no `[TRANSLATE:]` markers in the repo today.**
   when deploying.
 - The **About** page uses a temporary **"PH" monogram** in place of a headshot —
   drop a square photo into `public/assets/brand/` and wire it in.
+- **`/privacy/` needs review.** It is a factual description of what
+  `src/db/schema.ts` actually stores, not a legal document — read it against
+  個資法 / GDPR obligations before launch, and update it whenever the schema
+  changes.
+- **Newsletter:** work through the "Before the first real send" checklist
+  above. The signup flow, archive and sender all work without AWS (sending
+  degrades to a no-op that logs), so everything except delivery can be
+  exercised first.
