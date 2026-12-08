@@ -9,6 +9,10 @@ import { resolveSignupLang } from "../../../lib/newsletter/lang";
 import { startSignup } from "../../../lib/newsletter/queries";
 import { ORIGIN, strings } from "../../../lib/newsletter/strings";
 import { renderConfirmationEmail } from "../../../lib/newsletter/templates";
+// Worker bindings and secrets. `Astro.locals.runtime.env` was removed in
+// Astro 6; this is the supported way to reach them, and the same import
+// src/db/index.ts uses.
+import { env } from "cloudflare:workers";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
 import { verifyTurnstile } from "../../../lib/newsletter/turnstile";
 import { generateToken } from "../../../lib/newsletter/tokens";
@@ -29,9 +33,7 @@ export const prerender = false;
  * a response that distinguished them would let anyone test whether a given
  * address is on the list.
  */
-export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } }).runtime
-    ?.env ?? {};
+export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const contentType = request.headers.get("content-type") ?? "";
   const wantsJson =
@@ -71,9 +73,11 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     return respond(400, "signupInvalid");
   }
 
+  const secrets = env as unknown as Record<string, unknown>;
+
   const human = await verifyTurnstile(
     fields["cf-turnstile-response"] ?? null,
-    env.TURNSTILE_SECRET_KEY,
+    secrets.TURNSTILE_SECRET_KEY,
     clientAddress ?? null,
   );
   if (!human) {
@@ -101,7 +105,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
 
     if (outcome.kind === "needs_confirmation") {
       const mail = renderConfirmationEmail(lang, outcome.confirmToken);
-      const mailer = mailerFromEnv(env);
+      const mailer = mailerFromEnv(secrets);
       const result = await mailer.send({
         to: email,
         subject: mail.subject,
