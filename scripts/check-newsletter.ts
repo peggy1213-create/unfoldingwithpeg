@@ -1,0 +1,106 @@
+/**
+ * Smoke tests for the newsletter's pure logic.
+ *
+ *   node --experimental-strip-types scripts/check-newsletter.ts
+ *
+ * Covers only the modules with no Astro or Workers imports, which is
+ * deliberate: those are the ones where a silent mistake is dangerous rather
+ * than merely visible.
+ *
+ *   - language resolution, because a forged `lang` field or a crafted Referer
+ *     must not be able to move someone onto the wrong list
+ *   - token shape, because a token is the only credential in this system
+ *   - bounce/complaint interpretation, because suppressing too little gets the
+ *     sending domain blocked and suppressing too much silently loses readers
+ *   - the SNS signing-certificate host check, because a lookalike domain
+ *     passing it would let anyone forge a complaint
+ *   - the email HTML/text conversion, which runs at build time and is hard to
+ *     eyeball
+ *
+ * No test runner and no dependency: Node 22 (see package.json engines) strips
+ * the types itself. Run it after touching anything under src/lib/newsletter/.
+ */
+
+import { isPlausibleEmail, normalizeEmail, isRoleAddress } from "../src/lib/newsletter/email.ts";
+import { langFromReferer, langFromAcceptLanguage, parseLang } from "../src/lib/newsletter/lang.ts";
+import { isWellFormedToken, generateToken, timingSafeEqual } from "../src/lib/newsletter/tokens.ts";
+import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
+import { interpretSesNotification, isTrustedCertUrl } from "../src/lib/newsletter/sns.ts";
+
+let pass = 0, fail = 0;
+const ok = (name: string, cond: boolean) => { cond ? pass++ : (fail++, console.log("  FAIL:", name)); };
+
+const O = "https://studiounfolding.cc";
+
+// --- email ---
+ok("valid", isPlausibleEmail("a@b.co"));
+ok("plus tag kept", normalizeEmail(" A+Tag@Ex.COM ") === "a+tag@ex.com");
+ok("no at", !isPlausibleEmail("nope"));
+ok("double dot", !isPlausibleEmail("a..b@c.com"));
+ok("numeric tld", !isPlausibleEmail("a@b.c0"));
+ok("1char tld", !isPlausibleEmail("a@b.c"));
+ok("space", !isPlausibleEmail("a b@c.com"));
+ok("role", isRoleAddress("info@x.com") && !isRoleAddress("peggy@x.com"));
+
+// --- language (the security-relevant one) ---
+ok("referer en", langFromReferer(`${O}/en/posts/x/`, O) === "en");
+ok("referer zh", langFromReferer(`${O}/posts/x/`, O) === "zh-TW");
+ok("referer /en exact", langFromReferer(`${O}/en`, O) === "en");
+ok("referer /english not en", langFromReferer(`${O}/english/`, O) === "zh-TW");
+ok("offsite rejected", langFromReferer("https://evil.com/en/", O) === null);
+ok("garbage rejected", langFromReferer("not-a-url", O) === null);
+ok("null rejected", langFromReferer(null, O) === null);
+ok("accept-lang zh-CN maps zh-TW", langFromAcceptLanguage("zh-CN,zh;q=0.9") === "zh-TW");
+ok("accept-lang q order", langFromAcceptLanguage("en;q=0.4,zh-TW;q=0.9") === "zh-TW");
+ok("accept-lang en wins", langFromAcceptLanguage("en-GB,en;q=0.9") === "en");
+ok("accept-lang star skipped", langFromAcceptLanguage("*") === null);
+ok("accept-lang q=0 dropped", langFromAcceptLanguage("en;q=0") === null);
+ok("parseLang rejects junk", parseLang("de") === null && parseLang("en") === "en");
+
+// --- tokens ---
+const tok = generateToken();
+ok("token well formed", isWellFormedToken(tok));
+ok("token urlsafe", /^[A-Za-z0-9_-]+$/.test(tok));
+ok("token rejects path", !isWellFormedToken("../../etc/passwd"));
+ok("token rejects sql", !isWellFormedToken("' OR 1=1--"));
+ok("token rejects short", !isWellFormedToken("abc"));
+ok("token rejects nonstring", !isWellFormedToken(42));
+ok("timingSafe eq", timingSafeEqual("abc", "abc") && !timingSafeEqual("abc", "abd"));
+ok("tokens unique", generateToken() !== generateToken());
+
+// --- html/text ---
+const h = `<p>Hi <a href="https://x.com">there</a></p><h2>Head</h2><ul><li>one</li><li>two</li></ul>`;
+const txt = htmlToText(h);
+ok("text keeps url", txt.includes("there (https://x.com)"));
+ok("text underlines heading", txt.includes("Head\n----"));
+ok("text bullets", txt.includes("- one") && txt.includes("- two"));
+ok("text strips tags", !txt.includes("<"));
+const inl = inlineEmailStyles(h);
+ok("inlines p", /<p style="/.test(inl));
+ok("inlines a", /<a href="https:\/\/x.com" style="/.test(inl));
+ok("preserves existing style", inlineEmailStyles('<p style="color:red">x</p>').includes('style="color:red"'));
+ok("self-closing hr kept", /<hr style="[^"]+" \/>/.test(inlineEmailStyles("<hr />")));
+ok("pre>code no bg", inlineEmailStyles("<pre><code>x</code></pre>").includes("background:transparent"));
+
+// --- SNS / SES ---
+ok("permanent bounce suppresses", interpretSesNotification({
+  notificationType: "Bounce", mail: { messageId: "m1" },
+  bounce: { bounceType: "Permanent", bouncedRecipients: [{ emailAddress: "A@B.com" }] },
+}).suppress[0]?.email === "a@b.com");
+ok("transient bounce does NOT suppress", interpretSesNotification({
+  notificationType: "Bounce", mail: { messageId: "m2" },
+  bounce: { bounceType: "Transient", bouncedRecipients: [{ emailAddress: "a@b.com" }] },
+}).suppress.length === 0);
+ok("complaint always suppresses", interpretSesNotification({
+  notificationType: "Complaint", mail: { messageId: "m3" },
+  complaint: { complainedRecipients: [{ emailAddress: "c@d.com" }] },
+}).suppress[0]?.status === "complained");
+ok("delivery is noop", interpretSesNotification({ notificationType: "Delivery", mail: { messageId: "m" } }).suppress.length === 0);
+ok("cert url ok", isTrustedCertUrl("https://sns.us-east-1.amazonaws.com/x.pem"));
+ok("cert lookalike rejected", !isTrustedCertUrl("https://notamazonaws.com/x.pem"));
+ok("cert http rejected", !isTrustedCertUrl("http://sns.us-east-1.amazonaws.com/x.pem"));
+ok("cert non-pem rejected", !isTrustedCertUrl("https://sns.us-east-1.amazonaws.com/x.js"));
+ok("cert subdomain-suffix rejected", !isTrustedCertUrl("https://evil-amazonaws.com/x.pem"));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,105 @@
+---
+// Server-rendered: reads the subscriber behind the token to pick a language.
+export const prerender = false;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDb } from "../../db";
+import { getByUnsubscribeToken } from "../../lib/newsletter/queries";
+import { isWellFormedToken } from "../../lib/newsletter/tokens";
+import { strings } from "../../lib/newsletter/strings";
+import type { Lang } from "../../utils/i18n";
+
+/**
+ * Human-facing unsubscribe confirmation.
+ *
+ * Deliberately a two-step flow for a person: this page only asks, and the
+ * POST to /api/newsletter/unsubscribe does the work. A GET must never
+ * unsubscribe, because mail clients and link scanners prefetch URLs in email
+ * and a one-step GET would quietly remove people who only hovered a link.
+ *
+ * A mailbox provider's one-click control bypasses this page entirely and POSTs
+ * straight to the API route, as RFC 8058 requires.
+ */
+const token = Astro.url.searchParams.get("token") ?? "";
+
+let lang: Lang = "zh-TW";
+let found = false;
+let alreadyGone = false;
+
+if (isWellFormedToken(token)) {
+  try {
+    const subscriber = await getByUnsubscribeToken(getDb(), token);
+    if (subscriber) {
+      found = true;
+      lang = subscriber.lang;
+      alreadyGone = subscriber.status === "unsubscribed";
+    }
+  } catch (err) {
+    console.error("[newsletter] unsubscribe lookup failed", err);
+  }
+}
+
+const t = strings(lang);
+const homeHref = lang === "en" ? "/en/newsletter/" : "/newsletter/";
+---
+
+<BaseLayout
+  lang={lang}
+  title={found ? t.unsubHeading : t.unsubInvalidHeading}
+  description={found ? t.unsubConfirmBody : t.unsubInvalidBody}
+  noindex
+>
+  <div class="wrap nl-status">
+    {
+      !found ? (
+        <>
+          <h1>{t.unsubInvalidHeading}</h1>
+          <p>{t.unsubInvalidBody}</p>
+        </>
+      ) : alreadyGone ? (
+        <>
+          <h1>{t.unsubDoneHeading}</h1>
+          <p>{t.unsubDoneBody}</p>
+        </>
+      ) : (
+        <>
+          <h1>{t.unsubHeading}</h1>
+          <p>{t.unsubConfirmBody}</p>
+          <form method="POST" action="/api/newsletter/unsubscribe">
+            <input type="hidden" name="token" value={token} />
+            <button class="nl-status__submit" type="submit">
+              {t.unsubConfirmCta}
+            </button>
+          </form>
+        </>
+      )
+    }
+    <p><a class="uwp-link" href={homeHref}>studiounfolding.cc</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .nl-status {
+    padding-block: var(--uwp-space-12) var(--uwp-space-16);
+    max-width: 38rem;
+  }
+  .nl-status h1 {
+    font-size: var(--uwp-text-2xl);
+    margin-bottom: var(--uwp-space-4);
+  }
+  .nl-status p {
+    color: var(--uwp-color-text-muted);
+    line-height: 1.8;
+  }
+  .nl-status__submit {
+    margin-block: var(--uwp-space-4);
+    padding: var(--uwp-space-2) var(--uwp-space-5);
+    font: inherit;
+    font-weight: var(--uwp-weight-medium);
+    color: var(--uwp-color-primary-soft-text);
+    background: var(--uwp-color-primary-soft);
+    border: 1px solid transparent;
+    border-radius: var(--uwp-radius-md, 8px);
+    cursor: pointer;
+  }
+</style>

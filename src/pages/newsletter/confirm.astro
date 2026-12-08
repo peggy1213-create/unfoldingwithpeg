@@ -1,0 +1,77 @@
+---
+// Server-rendered: completes the double opt-in, which writes to D1.
+export const prerender = false;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDb } from "../../db";
+import { confirmSubscriber } from "../../lib/newsletter/queries";
+import { isWellFormedToken } from "../../lib/newsletter/tokens";
+import { strings } from "../../lib/newsletter/strings";
+import type { Lang } from "../../utils/i18n";
+
+/**
+ * Confirmation landing page.
+ *
+ * The page the confirmation email's button points at. It performs the
+ * state change itself rather than posting to an API route, because the
+ * incoming request is a GET from an email client and there is nothing to
+ * post — the token in the URL *is* the action.
+ *
+ * Shown in the subscriber's own language, read from their row rather than the
+ * URL: they picked it when they signed up, and the confirmation is the first
+ * chance to prove the system remembered.
+ */
+const token = Astro.url.searchParams.get("token") ?? "";
+
+let lang: Lang = "zh-TW";
+let ok = false;
+
+if (isWellFormedToken(token)) {
+  try {
+    const subscriber = await confirmSubscriber(getDb(), token);
+    if (subscriber) {
+      ok = true;
+      lang = subscriber.lang;
+    }
+  } catch (err) {
+    console.error("[newsletter] confirm failed", err);
+  }
+}
+
+const t = strings(lang);
+const heading = ok ? t.confirmedHeading : t.confirmInvalidHeading;
+const body = ok ? t.confirmedBody : t.confirmInvalidBody;
+const homeHref = lang === "en" ? "/en/newsletter/" : "/newsletter/";
+const archiveLabel = lang === "en" ? "Browse the archive" : "瀏覽過去的電子報";
+
+// Not indexable: it is a one-shot, token-bearing URL with no content value,
+// and a crawler that fetched it would consume someone's confirmation link.
+---
+
+<BaseLayout
+  lang={lang}
+  title={heading}
+  description={body}
+  noindex
+>
+  <div class="wrap nl-status">
+    <h1>{heading}</h1>
+    <p>{body}</p>
+    <p><a class="uwp-link" href={homeHref}>{archiveLabel}</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .nl-status {
+    padding-block: var(--uwp-space-12) var(--uwp-space-16);
+    max-width: 38rem;
+  }
+  .nl-status h1 {
+    font-size: var(--uwp-text-2xl);
+    margin-bottom: var(--uwp-space-4);
+  }
+  .nl-status p {
+    color: var(--uwp-color-text-muted);
+    line-height: 1.8;
+  }
+</style>

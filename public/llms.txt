@@ -17,12 +17,20 @@ education and safety, and shipping products as a solo builder.
 - [About (English)](https://studiounfolding.cc/en/about/): Background and approach in English.
 - [Writing (繁中)](https://studiounfolding.cc/posts/): All posts, newest first.
 - [Writing (English)](https://studiounfolding.cc/en/posts/): All posts in English.
+<!-- NEWSLETTER (add back when NEWSLETTER_PUBLIC is true in src/utils/flags.ts)
+- [Newsletter (繁中)](https://studiounfolding.cc/newsletter/): Weekly newsletter on AI, learning design, product and solo building. Sent each Wednesday; every issue is archived here in full.
+- [Newsletter (English)](https://studiounfolding.cc/en/newsletter/): The same newsletter in English. The two languages are independent lists, not translations of one send.
+-->
 
 ## Reference
 
 - [Sitemap](https://studiounfolding.cc/sitemap.xml): Full list of indexable URLs.
-- [RSS (繁中)](https://studiounfolding.cc/rss.xml): Chinese posts, newest first.
-- [RSS (English)](https://studiounfolding.cc/en/rss.xml): English posts, newest first.
+- [RSS (繁中)](https://studiounfolding.cc/rss.xml): Chinese posts and newsletter issues, newest first.
+- [RSS (English)](https://studiounfolding.cc/en/rss.xml): English posts and newsletter issues, newest first.
+<!-- NEWSLETTER (add back when NEWSLETTER_PUBLIC is true in src/utils/flags.ts)
+- [Privacy (繁中)](https://studiounfolding.cc/privacy/): What the site and the newsletter store, and for how long.
+- [Privacy (English)](https://studiounfolding.cc/en/privacy/): The same, in English.
+-->
 - [LinkedIn](https://www.linkedin.com/in/peggy-pei-chun-hsieh/)
 - [GitHub](https://github.com/peggy1213-create)
 

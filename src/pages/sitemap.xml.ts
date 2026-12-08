@@ -6,6 +6,8 @@ import {
   postSlug,
   type Lang,
 } from "../utils/i18n";
+import { getIssueEntries } from "../utils/newsletter";
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 
 // Prerendered at build time so it ships as a static /sitemap.xml asset.
 export const prerender = true;
@@ -32,6 +34,15 @@ export const GET: APIRoute = async () => {
     ["/", "/en/"],
     ["/about/", "/en/about/"],
     ["/posts/", "/en/posts/"],
+    // The newsletter pages are noindex until NEWSLETTER_PUBLIC, so listing
+    // them would contradict the page's own robots meta. Privacy goes with
+    // them: while the newsletter is hidden, nothing links to it.
+    ...(NEWSLETTER_PUBLIC
+      ? [
+          ["/newsletter/", "/en/newsletter/"],
+          ["/privacy/", "/en/privacy/"],
+        ]
+      : []),
   ];
   for (const [zh, en] of bilingualPairs) {
     const alternates = [
@@ -81,6 +92,26 @@ export const GET: APIRoute = async () => {
     // advertised as content worth indexing.
     for (const group of await getCategoryGroups(lang)) {
       entries.push({ path: `${prefix}/category/${group.slug}/` });
+    }
+
+    // Newsletter issues from the `issues` collection, which have pages of
+    // their own at /newsletter/<slug>/. Posts marked `newsletter: true` are
+    // NOT listed again here — they are already above under /posts/, and one
+    // canonical URL per piece is the point.
+    //
+    // The hreflang pair is unconditional, unlike posts: the `issues` schema
+    // requires a translationKey and validate-translations fails the build
+    // unless both languages exist, so a counterpart is guaranteed.
+    for (const issue of NEWSLETTER_PUBLIC ? await getIssueEntries(lang) : []) {
+      entries.push({
+        path: issue.href,
+        lastmod: issue.updatedAt.toISOString(),
+        alternates: [
+          { hreflang: "zh-Hant-TW", path: `/newsletter/${issue.slug}/` },
+          { hreflang: "en", path: `/en/newsletter/${issue.slug}/` },
+          { hreflang: "x-default", path: `/newsletter/${issue.slug}/` },
+        ],
+      });
     }
   }
 

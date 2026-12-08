@@ -1,4 +1,5 @@
 ---
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 import LangSwitcher from "./LangSwitcher.astro";
 
 interface Props {
@@ -14,11 +15,22 @@ const zh = lang === "zh-TW";
 const base = zh ? "" : "/en";
 const home = zh ? "/" : "/en/";
 
-// Primary nav — Home · Writing · About, then the language switch. Category
-// and tag pages are reached from posts and the posts index, not from here.
+// Primary nav — Home · Writing · Newsletter · About, then the language switch.
+// Category and tag pages are reached from posts and the posts index, not from
+// here.
 const items = [
   { key: "/", href: home, label: zh ? "首頁" : "Home" },
   { key: "/posts/", href: `${base}/posts/`, label: zh ? "文章" : "Posts" },
+  // Hidden until the newsletter is public — see NEWSLETTER_PUBLIC.
+  ...(NEWSLETTER_PUBLIC
+    ? [
+        {
+          key: "/newsletter/",
+          href: `${base}/newsletter/`,
+          label: zh ? "電子報" : "Newsletter",
+        },
+      ]
+    : []),
   { key: "/about/", href: `${base}/about/`, label: zh ? "關於" : "About" },
 ];
 

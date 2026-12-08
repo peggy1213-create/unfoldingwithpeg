@@ -3,10 +3,18 @@
 	// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
 	//
 	// The @astrojs/cloudflare adapter (via @cloudflare/vite-plugin) supplies the
-	// Worker entry (`main`) and the static-assets binding automatically at build
-	// time, so they are intentionally NOT set here.
+	// static-assets binding automatically at build time, so it is intentionally
+	// NOT set here.
+	//
+	// `main` IS set, unlike the assets binding: the adapter's default entrypoint
+	// exports only a `fetch` handler, and the newsletter sender needs a
+	// `scheduled` one beside it. src/worker.ts re-exports the adapter's `fetch`
+	// unchanged and adds `scheduled`. The adapter merges
+	// `main: config.main ?? "@astrojs/cloudflare/entrypoints/server"`, so this
+	// takes precedence.
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "unfoldingwithpeg",
+	"main": "src/worker.ts",
 	"compatibility_date": "2025-09-01",
 	"compatibility_flags": [
 		"nodejs_compat"
@@ -23,7 +31,23 @@
 		{ "pattern": "www.studiounfolding.cc", "custom_domain": true }
 	],
 
-	// D1 database — job tracker
+	// Cron trigger — the newsletter sender.
+	//
+	// A generic per-minute ticker, NOT the editorial schedule: which campaign
+	// goes out when is `campaigns.scheduled_at` in D1. Running every minute is
+	// what makes the sender self-correcting — a campaign whose page is not yet
+	// built is deferred and retried on the next tick rather than failing, and a
+	// batch cut short by the free plan's 10 ms CPU limit resumes a minute later.
+	//
+	// 1,440 invocations a day, against the free plan's 100,000 daily requests.
+	// Cron expressions are UTC-only; the free plan allows 5 triggers per account.
+	"triggers": {
+		"crons": [
+			"* * * * *"
+		]
+	},
+
+	// D1 database — job tracker and newsletter (one database, separate tables)
 	"d1_databases": [
 		{
 			"binding": "DB",

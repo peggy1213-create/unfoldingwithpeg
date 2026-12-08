@@ -1,0 +1,133 @@
+---
+export const prerender = true;
+
+import { render } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NewsletterForm from "../../components/NewsletterForm.astro";
+import { ORIGIN } from "../../lib/newsletter/strings";
+import { RESERVED_NEWSLETTER_SLUGS } from "../../utils/newsletter";
+import { OG_IMAGE } from "../../utils/brand";
+import { postSlug, type Post } from "../../utils/i18n";
+
+/**
+ * A single newsletter issue from the `issues` collection, at
+ * /newsletter/<slug>/.
+ *
+ * Posts marked `newsletter: true` are NOT served here — they keep their own
+ * /posts/<slug>/ URL, because an issue that is also an article should have one
+ * canonical page, not two. The archive index links to whichever is right.
+ *
+ * Static routes under /newsletter/ (confirm, unsubscribe, preferences…) take
+ * precedence over this dynamic one in Astro, so an issue whose slug collided
+ * with one would be silently unreachable. getStaticPaths throws on that
+ * rather than shipping a dead archive link.
+ */
+export async function getStaticPaths() {
+  const issues = await getCollection(
+    "issues",
+    (entry: CollectionEntry<"issues">) =>
+      !entry.data.draft && entry.data.lang === "zh-TW",
+  );
+
+  return issues.map((entry) => {
+    const slug = postSlug(entry as unknown as Post);
+    if (RESERVED_NEWSLETTER_SLUGS.has(slug)) {
+      throw new Error(
+        `Issue slug "${slug}" collides with a reserved /newsletter/ route. ` +
+          `Rename src/content/issues/${slug}.zh-tw.md.`,
+      );
+    }
+    return { params: { slug }, props: { entry } };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<"issues">;
+}
+
+const { entry } = Astro.props as Props;
+const { Content } = await render(entry);
+
+const url = `${ORIGIN}/newsletter/${postSlug(entry as unknown as Post)}/`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: entry.data.publishedAt.toISOString(),
+  dateModified: entry.data.updatedAt.toISOString(),
+  inLanguage: "zh-Hant-TW",
+  url,
+  author: { "@type": "Person", name: "謝佩君 Peggy Pei-Chun Hsieh" },
+  image: `${ORIGIN}${OG_IMAGE.path}`,
+  // Ties the issue to the publication, which is what lets a search or AI
+  // engine present it as one of a series rather than a stray page.
+  isPartOf: {
+    "@type": "Periodical",
+    name: "unfolding with Peg 電子報",
+    url: `${ORIGIN}/newsletter/`,
+  },
+};
+
+const df = new Intl.DateTimeFormat("zh-TW", { dateStyle: "long" });
+---
+
+<BaseLayout
+  lang="zh-TW"
+  title={entry.data.title}
+  description={entry.data.description}
+  ogType="article"
+  publishedTime={entry.data.publishedAt.toISOString()}
+  modifiedTime={entry.data.updatedAt.toISOString()}
+  jsonLd={jsonLd}
+>
+  <article class="wrap nl-issue">
+    <header class="nl-issue__head">
+      <p class="nl-issue__meta">
+        <a class="uwp-link" href="/newsletter/">電子報</a>
+        <span aria-hidden="true">·</span>
+        <time datetime={entry.data.publishedAt.toISOString()}>
+          {df.format(entry.data.publishedAt)}
+        </time>
+      </p>
+      <h1>{entry.data.title}</h1>
+      {entry.data.tldr && <p class="nl-issue__tldr">{entry.data.tldr}</p>}
+    </header>
+
+    <div class="uwp-prose">
+      <Content />
+    </div>
+
+    <NewsletterForm lang="zh-TW" compact />
+  </article>
+</BaseLayout>
+
+<style>
+  .nl-issue {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+    max-width: 44rem;
+  }
+  .nl-issue__meta {
+    display: flex;
+    gap: var(--uwp-space-2);
+    align-items: baseline;
+    margin: 0 0 var(--uwp-space-3);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-subtle);
+  }
+  .nl-issue__head h1 {
+    font-size: var(--uwp-text-3xl, 2rem);
+    line-height: 1.25;
+    margin: 0 0 var(--uwp-space-4);
+  }
+  .nl-issue__tldr {
+    margin: 0 0 var(--uwp-space-6);
+    padding: var(--uwp-space-4);
+    background: var(--uwp-color-surface-subtle, #f6f6f6);
+    border-radius: var(--uwp-radius-md, 8px);
+    color: var(--uwp-color-text);
+    line-height: 1.7;
+  }
+</style>

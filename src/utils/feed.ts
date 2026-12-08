@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getPostsByLang, postHref, type Lang, type Post } from "./i18n";
+import { getIssueEntries, type NewsletterEntry } from "./newsletter";
 import { FEED_IMAGE } from "./brand";
 
 /**
@@ -82,6 +83,35 @@ function itemXml(post: Post, abs: (path: string) => string): string {
   ].join("\n");
 }
 
+/**
+ * A feed item for a newsletter issue from the `issues` collection.
+ *
+ * Separate from `itemXml` because an issue has no `category` — it is not part
+ * of the knowledge map — so the category elements come from its tags plus a
+ * literal "newsletter", which lets a reader filter issues out of the mixed
+ * feed if they only want articles.
+ */
+function issueItemXml(
+  issue: NewsletterEntry,
+  abs: (path: string) => string,
+): string {
+  const url = abs(issue.href);
+  const summary = issue.tldr ?? issue.description;
+  const categories = ["newsletter", ...issue.tags].map(
+    (c) => `    <category>${xml(c)}</category>`,
+  );
+  return [
+    "  <item>",
+    `    <title>${xml(issue.title)}</title>`,
+    `    <link>${xml(url)}</link>`,
+    `    <guid isPermaLink="true">${xml(url)}</guid>`,
+    `    <pubDate>${issue.publishedAt.toUTCString()}</pubDate>`,
+    `    <description>${xml(summary)}</description>`,
+    ...categories,
+    "  </item>",
+  ].join("\n");
+}
+
 /** Build the GET handler for one language's feed. */
 export function feedRoute(lang: Lang): APIRoute {
   return async (context) => {
@@ -90,13 +120,33 @@ export function feedRoute(lang: Lang): APIRoute {
     const channel = FEED_CHANNELS[lang];
 
     const posts = await getPostsByLang(lang); // published, newest first
+    // Newsletter issues share the feed rather than getting one of their own:
+    // a subscriber to this language wants everything published in it, and a
+    // second feed per language would be four feeds to explain. Posts marked
+    // `newsletter: true` are already in `posts`, so only the `issues`
+    // collection is added here.
+    const issues = await getIssueEntries(lang);
+
+    // One merged, newest-first stream.
+    const feedItems = [
+      ...posts.map((post) => ({
+        at: post.data.publishedAt.getTime(),
+        xml: itemXml(post, abs),
+      })),
+      ...issues.map((issue) => ({
+        at: issue.publishedAt.getTime(),
+        xml: issueItemXml(issue, abs),
+      })),
+    ].sort((a, b) => b.at - a.at);
 
     // Derived from the content rather than from `Date.now()`, so rebuilding
     // without publishing produces a byte-identical feed.
-    const lastBuildDate = posts.length
-      ? new Date(
-          Math.max(...posts.map((p) => p.data.updatedAt.getTime())),
-        ).toUTCString()
+    const updatedTimes = [
+      ...posts.map((p) => p.data.updatedAt.getTime()),
+      ...issues.map((i) => i.updatedAt.getTime()),
+    ];
+    const lastBuildDate = updatedTimes.length
+      ? new Date(Math.max(...updatedTimes)).toUTCString()
       : undefined;
 
     const body = [
@@ -120,7 +170,7 @@ export function feedRoute(lang: Lang): APIRoute {
       `    <width>${FEED_IMAGE.width}</width>`,
       `    <height>${FEED_IMAGE.height}</height>`,
       "  </image>",
-      ...posts.map((post) => itemXml(post, abs)),
+      ...feedItems.map((item) => item.xml),
       "</channel>",
       "</rss>",
       "",

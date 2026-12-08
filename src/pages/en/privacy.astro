@@ -1,0 +1,125 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+/**
+ * English counterpart of /privacy/. Kept in step with the zh-TW version by
+ * hand — both describe the same schema, so a change to src/db/schema.ts should
+ * be reflected in both.
+ *
+ * NOT legal advice and not a jurisdiction-specific policy. Read it against
+ * 個資法 / GDPR obligations before relying on it.
+ */
+const title = "Privacy — unfolding with Peg";
+const description =
+  "What this site and its newsletter store, why, how long for, and how to have it deleted.";
+---
+
+<BaseLayout lang="en" title={title} description={description}>
+  <article class="wrap prose-page uwp-prose">
+    <h1>Privacy</h1>
+    <p class="prose-page__lede">
+      This describes what actually happens, not a template. The short version:
+      I keep only what is needed to send you the newsletter, I don't track you,
+      and I don't share anything with third parties.
+    </p>
+
+    <h2>Newsletter subscriptions</h2>
+    <p>When you subscribe, I store:</p>
+    <ul>
+      <li><strong>Your email address</strong> — used to send the newsletter and nothing else.</li>
+      <li>
+        <strong>Your language</strong> (Chinese or English), and whether you chose
+        it yourself or it was inferred from the page you subscribed on.
+      </li>
+      <li>
+        <strong>When you subscribed and confirmed</strong> — the record that you
+        did in fact consent.
+      </li>
+      <li>
+        <strong>The path of the page you subscribed from</strong>, e.g.
+        <code>/posts/…</code>.
+      </li>
+      <li>
+        <strong>A hash of your IP address</strong>, not the address itself. It is
+        salted with a random value that is never stored, so the field cannot be
+        reversed to your IP and cannot be used to group subscribers by network.
+        Its only purpose is spotting abuse of the signup form.
+      </li>
+      <li><strong>Your browser's User-Agent string</strong> (first 300 characters).</li>
+    </ul>
+
+    <h2>What I don't do</h2>
+    <ul>
+      <li>
+        <strong>No open tracking.</strong> There is no tracking pixel in the
+        newsletter, so I don't know whether or when you opened it.
+      </li>
+      <li>
+        <strong>No link rewriting.</strong> Links in the email are the real
+        links; clicking one does not pass through my server first.
+      </li>
+      <li><strong>No sharing, selling or trading</strong> of your address.</li>
+      <li>
+        <strong>No third-party analytics.</strong> There is no Google Analytics
+        or equivalent on this site.
+      </li>
+    </ul>
+
+    <h2>Unsubscribing and changing your preferences</h2>
+    <p>
+      Every issue has an unsubscribe link and a change-language link in its
+      footer. Both are one click, with no login and no reply needed. The emails
+      also carry a <code>List-Unsubscribe</code> header, so the built-in
+      unsubscribe button in Gmail, Apple Mail and others works too.
+    </p>
+    <p>
+      When you unsubscribe I mark your record as unsubscribed but
+      <strong>do not immediately delete it</strong> — keeping it is what
+      guarantees a later import or a manual mistake can't put you back on the
+      list. If you'd like the record erased entirely, email
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> and
+      I'll do it.
+    </p>
+
+    <h2>Where the data lives</h2>
+    <p>
+      Subscriber data is stored in Cloudflare D1 (this site runs on Cloudflare
+      Workers). The newsletter is sent through Amazon SES, so your address is
+      passed to SES to deliver it. Those are the only third-party services
+      involved.
+    </p>
+    <p>
+      SES reports bounces and complaints back. If your address hard-bounces, or
+      you mark the newsletter as spam, I automatically set it to never be sent
+      to again — which protects the sending reputation and is what you wanted
+      anyway.
+    </p>
+
+    <h2>The site itself</h2>
+    <p>
+      Ordinary browsing needs no cookies and creates no record. The signup form
+      uses Cloudflare Turnstile to block automated submissions; it runs a check
+      in your browser and is designed to work without tracking individuals.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      Email me:
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+    max-width: 44rem;
+  }
+  .prose-page__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg);
+    line-height: 1.7;
+  }
+</style>

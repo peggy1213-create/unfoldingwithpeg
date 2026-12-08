@@ -23,3 +23,6 @@ Thumbs.db
 !.claude/skills/
 # Skill zip is a build artifact for uploading to claude.ai — don't commit it.
 .claude/skills/*.zip
+
+# Local email previews (scripts/preview-email.mjs)
+preview/

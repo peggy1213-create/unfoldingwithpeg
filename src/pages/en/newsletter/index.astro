@@ -1,0 +1,141 @@
+---
+export const prerender = true;
+
+import { NEWSLETTER_PUBLIC } from "../../../utils/flags";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import NewsletterForm from "../../../components/NewsletterForm.astro";
+import { getNewsletterEntries } from "../../../utils/newsletter";
+import { ORIGIN } from "../../../lib/newsletter/strings";
+
+/**
+ * The newsletter's home: signup form plus the full archive.
+ *
+ * Every issue is a real, indexable page on this domain — which is the whole
+ * reason for running the newsletter here rather than on a hosted platform.
+ * The archive accrues link equity to studiounfolding.cc, Pagefind indexes it
+ * with the rest of the site for free, and the `Periodical` JSON-LD below is
+ * what tells search and AI answer engines that these pages are issues of one
+ * publication rather than unrelated posts.
+ */
+const lang = "en";
+const entries = await getNewsletterEntries(lang);
+
+const title = "Newsletter — unfolding with Peg";
+const description =
+  "AI, learning design, product and solo building. One issue every Wednesday, archived here in full.";
+
+const df = new Intl.DateTimeFormat("en", { dateStyle: "long" });
+
+// `Periodical` + `hasPart` is the structured-data shape for a publication and
+// its issues. Stated explicitly because the issues live across two
+// collections (posts marked `newsletter: true` and the `issues` collection),
+// so nothing about the URL structure would imply the relationship.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Periodical",
+  name: "unfolding with Peg newsletter",
+  description,
+  url: `${ORIGIN}/en/newsletter/`,
+  inLanguage: "en",
+  publisher: { "@type": "Person", name: "謝佩君 Peggy Pei-Chun Hsieh" },
+  hasPart: entries.slice(0, 50).map((entry) => ({
+    "@type": "Article",
+    headline: entry.title,
+    description: entry.description,
+    datePublished: entry.publishedAt.toISOString(),
+    dateModified: entry.updatedAt.toISOString(),
+    url: `${ORIGIN}${entry.href}`,
+  })),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  {...(NEWSLETTER_PUBLIC ? {} : { noindex: true })}
+>
+  <div class="wrap nl-page">
+    <header class="nl-page__head">
+      <h1>Newsletter</h1>
+      <p class="nl-page__lede">{description}</p>
+    </header>
+
+    <NewsletterForm lang={lang} />
+
+    <section class="nl-page__archive">
+      <h2>Past issues</h2>
+      {
+        entries.length === 0 ? (
+          <p class="nl-page__empty">The first issue is on its way. Subscribe so you don't miss it.</p>
+        ) : (
+          <ul class="nl-archive">
+            {entries.map((entry) => (
+              <li class="nl-archive__item">
+                <p class="nl-archive__meta">
+                  <time datetime={entry.publishedAt.toISOString()}>
+                    {df.format(entry.publishedAt)}
+                  </time>
+                </p>
+                <h3 class="nl-archive__title">
+                  <a class="uwp-link" href={entry.href}>{entry.title}</a>
+                </h3>
+                <p class="nl-archive__desc">{entry.description}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .nl-page {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+  }
+  .nl-page__head h1 {
+    font-size: var(--uwp-text-3xl, 2rem);
+    margin-bottom: var(--uwp-space-3);
+  }
+  .nl-page__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg);
+    line-height: 1.7;
+    max-width: 44rem;
+  }
+  .nl-page__archive {
+    margin-top: var(--uwp-space-12);
+  }
+  .nl-page__archive h2 {
+    font-size: var(--uwp-text-xl);
+    margin-bottom: var(--uwp-space-5);
+  }
+  .nl-page__empty {
+    color: var(--uwp-color-text-subtle);
+  }
+  .nl-archive {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .nl-archive__item {
+    padding-block: var(--uwp-space-5);
+    border-top: 1px solid var(--uwp-color-border-subtle);
+  }
+  .nl-archive__meta {
+    margin: 0 0 var(--uwp-space-1);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-subtle);
+  }
+  .nl-archive__title {
+    margin: 0 0 var(--uwp-space-2);
+    font-size: var(--uwp-text-lg);
+  }
+  .nl-archive__desc {
+    margin: 0;
+    color: var(--uwp-color-text-muted);
+    line-height: 1.7;
+  }
+</style>

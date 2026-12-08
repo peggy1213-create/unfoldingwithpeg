@@ -9,8 +9,9 @@
  * view. Both are enhancements: without JavaScript the outline is still a list
  * of working anchor links.
  *
- * Below the article sit the post's neighbourhood graph (PostGraph.astro, shown
- * only when another post shares a tag) and the related-post cards.
+ * Below the article sit the newsletter signup, the post's neighbourhood graph
+ * (PostGraph.astro, shown only when another post shares a tag) and the
+ * related-post cards.
  *
  * The outline, tags and related posts are excluded from the Pagefind index so
  * search results quote the article text only.
@@ -18,6 +19,8 @@
 import { render } from "astro:content";
 import RelatedPosts from "./RelatedPosts.astro";
 import PostGraph from "./PostGraph.astro";
+import NewsletterForm from "./NewsletterForm.astro";
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
 import {
   categorySlug,
   categoryHref,
@@ -147,6 +150,19 @@ const t = {
 </article>
 
 <div class="wrap">
+  {/*
+    Newsletter signup, at the end of a post rather than in a banner or a modal:
+    someone who has just finished reading is the one person with evidence for
+    wanting more. `data-pagefind-ignore` keeps its copy out of the site search
+    index, where it would otherwise match on every post.
+  */}
+  {
+    NEWSLETTER_PUBLIC && (
+      <div data-pagefind-ignore>
+        <NewsletterForm lang={lang} compact />
+      </div>
+    )
+  }
   <PostGraph post={post} lang={lang} />
   <RelatedPosts post={post} lang={lang} />
   <p class="post__back">

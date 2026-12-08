@@ -1,0 +1,515 @@
+import { and, eq, inArray, lte, sql } from "drizzle-orm";
+import {
+  campaigns,
+  deliveries,
+  emailEvents,
+  subscribers,
+} from "../../db/schema";
+import type { getDb } from "../../db";
+import type { Lang } from "../../utils/i18n";
+import { generateToken } from "./tokens";
+import type { LangSource } from "./lang";
+
+type Db = ReturnType<typeof getDb>;
+
+/** Statuses that must never be revived by a re-signup or an import. */
+const SUPPRESSED = ["bounced", "complained"] as const;
+
+// ---------------------------------------------------------------------------
+// Subscribers
+// ---------------------------------------------------------------------------
+
+export interface SignupInput {
+  email: string;
+  lang: Lang;
+  lang_source: LangSource;
+  source?: string | null;
+  ip_hash?: string | null;
+  user_agent?: string | null;
+}
+
+/** What `startSignup` decided to do. The caller must not reveal this. */
+export type SignupOutcome =
+  /** New row, or a previous pending row reissued a token. Send the email. */
+  | { kind: "needs_confirmation"; confirmToken: string }
+  /** Already `active`. Send nothing; say the same thing to the visitor. */
+  | { kind: "already_active" }
+  /** Hard-bounced or complained before. Send nothing, ever. */
+  | { kind: "suppressed" };
+
+/**
+ * Begin a double opt-in signup.
+ *
+ * Idempotent by design: the same address can be submitted repeatedly without
+ * creating duplicates or sending a second email to someone already subscribed.
+ * The caller must return an identical response for every outcome — the form is
+ * public, so distinguishing "new" from "already subscribed" would turn it into
+ * an oracle for testing whether an address is on the list.
+ *
+ * A previously unsubscribed address CAN sign up again: that is a fresh,
+ * deliberate act of consent. A bounced or complained address cannot, because
+ * re-sending to it is what gets a domain blocked.
+ */
+export async function startSignup(
+  db: Db,
+  input: SignupInput,
+): Promise<SignupOutcome> {
+  const existing = await db
+    .select({
+      id: subscribers.id,
+      status: subscribers.status,
+      confirm_token: subscribers.confirm_token,
+    })
+    .from(subscribers)
+    .where(eq(subscribers.email, input.email))
+    .then((r) => r[0]);
+
+  const now = new Date().toISOString();
+
+  if (existing) {
+    if ((SUPPRESSED as readonly string[]).includes(existing.status)) {
+      return { kind: "suppressed" };
+    }
+    if (existing.status === "active") {
+      return { kind: "already_active" };
+    }
+
+    // pending or unsubscribed -> (re)issue a confirmation token. A new token
+    // invalidates any older link, so a forwarded email cannot confirm later.
+    const confirmToken = generateToken();
+    await db
+      .update(subscribers)
+      .set({
+        status: "pending",
+        lang: input.lang,
+        lang_source: input.lang_source,
+        source: input.source ?? null,
+        confirm_token: confirmToken,
+        confirmed_at: null,
+        ip_hash: input.ip_hash ?? null,
+        user_agent: input.user_agent ?? null,
+        updated_at: now,
+      })
+      .where(eq(subscribers.id, existing.id));
+    return { kind: "needs_confirmation", confirmToken };
+  }
+
+  const confirmToken = generateToken();
+  await db.insert(subscribers).values({
+    id: crypto.randomUUID(),
+    email: input.email,
+    lang: input.lang,
+    lang_source: input.lang_source,
+    status: "pending",
+    source: input.source ?? null,
+    confirm_token: confirmToken,
+    // Permanent: it goes in the List-Unsubscribe header of every future email.
+    unsubscribe_token: generateToken(),
+    consent_source: "form",
+    consent_at: now,
+    // Signups through the form arrive after the warm-up, so they are tier 1.
+    warmup_tier: 1,
+    ip_hash: input.ip_hash ?? null,
+    user_agent: input.user_agent ?? null,
+    created_at: now,
+    updated_at: now,
+  });
+
+  return { kind: "needs_confirmation", confirmToken };
+}
+
+/**
+ * Complete double opt-in. Returns the subscriber, or null when the token is
+ * unknown or already spent.
+ *
+ * The token is cleared in the same statement that flips the status, and the
+ * WHERE clause requires it to still be present — so two clicks on the same
+ * link (a mail client prefetch followed by the human) cannot both succeed.
+ */
+export async function confirmSubscriber(db: Db, token: string) {
+  const now = new Date().toISOString();
+  const rows = await db
+    .update(subscribers)
+    .set({
+      status: "active",
+      confirmed_at: now,
+      confirm_token: null,
+      updated_at: now,
+    })
+    .where(
+      and(eq(subscribers.confirm_token, token), eq(subscribers.status, "pending")),
+    )
+    .returning({
+      id: subscribers.id,
+      email: subscribers.email,
+      lang: subscribers.lang,
+      unsubscribe_token: subscribers.unsubscribe_token,
+    });
+
+  if (rows.length > 0) return rows[0];
+
+  // Already confirmed? Treat a second click as success rather than an error:
+  // the subscriber's intent was satisfied, and showing them a failure page
+  // after they did the right thing is worse than being idempotent. Only a
+  // token that matches nothing at all is a real failure.
+  return null;
+}
+
+/** Look up a subscriber by their permanent unsubscribe/preferences token. */
+export async function getByUnsubscribeToken(db: Db, token: string) {
+  return db
+    .select()
+    .from(subscribers)
+    .where(eq(subscribers.unsubscribe_token, token))
+    .then((r) => r[0] ?? null);
+}
+
+/**
+ * Unsubscribe by token. Idempotent: unsubscribing twice succeeds.
+ *
+ * Must stay cheap and side-effect-free beyond the status change, because it is
+ * called by mailbox providers' one-click machinery (RFC 8058) with no human
+ * present and no chance to retry.
+ */
+export async function unsubscribeByToken(db: Db, token: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  const rows = await db
+    .update(subscribers)
+    .set({ status: "unsubscribed", updated_at: now })
+    .where(eq(subscribers.unsubscribe_token, token))
+    .returning({ id: subscribers.id });
+  return rows.length > 0;
+}
+
+/** Set the language a subscriber receives, recording that they chose it. */
+export async function setLangByToken(
+  db: Db,
+  token: string,
+  lang: Lang,
+): Promise<boolean> {
+  const rows = await db
+    .update(subscribers)
+    .set({ lang, lang_source: "user", updated_at: new Date().toISOString() })
+    .where(eq(subscribers.unsubscribe_token, token))
+    .returning({ id: subscribers.id });
+  return rows.length > 0;
+}
+
+/**
+ * Force-suppress an address after SES reports a hard bounce or a complaint.
+ *
+ * Keyed on email rather than id because an SNS notification carries the
+ * address, not our row id. Unconditional: a complaint from an active
+ * subscriber must suppress them even mid-campaign.
+ */
+export async function suppressByEmail(
+  db: Db,
+  email: string,
+  status: "bounced" | "complained",
+): Promise<void> {
+  await db
+    .update(subscribers)
+    .set({ status, updated_at: new Date().toISOString() })
+    .where(eq(subscribers.email, email));
+}
+
+// ---------------------------------------------------------------------------
+// Campaigns
+// ---------------------------------------------------------------------------
+
+/**
+ * Atomically claim every campaign that is due.
+ *
+ * The conditional UPDATE is the whole concurrency story: two cron ticks that
+ * overlap (or a tick racing a manual send) both run this, and only one sees
+ * the row in `scheduled` state, so only one gets it back from RETURNING. No
+ * lock table, no advisory lock, no chance of a double send.
+ */
+export async function claimDueCampaigns(db: Db, nowIso: string) {
+  return db
+    .update(campaigns)
+    .set({ status: "sending", updated_at: nowIso })
+    .where(
+      and(
+        eq(campaigns.status, "scheduled"),
+        lte(campaigns.scheduled_at, nowIso),
+      ),
+    )
+    .returning();
+}
+
+/** Campaigns currently mid-send, oldest first — the tick's drain list. */
+export async function getSendingCampaigns(db: Db) {
+  return db
+    .select()
+    .from(campaigns)
+    .where(eq(campaigns.status, "sending"))
+    .orderBy(campaigns.scheduled_at);
+}
+
+export async function getCampaignById(db: Db, id: string) {
+  return db
+    .select()
+    .from(campaigns)
+    .where(eq(campaigns.id, id))
+    .then((r) => r[0] ?? null);
+}
+
+/** Put a claimed campaign back, so a later tick retries it unchanged. */
+export async function releaseCampaign(db: Db, id: string): Promise<void> {
+  await db
+    .update(campaigns)
+    .set({ status: "scheduled", updated_at: new Date().toISOString() })
+    .where(and(eq(campaigns.id, id), eq(campaigns.status, "sending")));
+}
+
+export async function markCampaignSent(
+  db: Db,
+  id: string,
+  stats: Record<string, unknown>,
+): Promise<void> {
+  const now = new Date().toISOString();
+  await db
+    .update(campaigns)
+    .set({
+      status: "sent",
+      sent_at: now,
+      stats_json: JSON.stringify(stats),
+      updated_at: now,
+    })
+    .where(eq(campaigns.id, id));
+}
+
+// ---------------------------------------------------------------------------
+// Deliveries
+// ---------------------------------------------------------------------------
+
+/** Warm-up tiers a campaign targets. NULL / unparseable means all of them. */
+export function parseTargetTiers(raw: string | null): number[] | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const tiers = parsed.filter(
+      (n): n is number => typeof n === "number" && Number.isInteger(n),
+    );
+    return tiers.length > 0 ? tiers : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Create the delivery rows for one language of a campaign.
+ *
+ * Returns how many rows were newly created. `onConflictDoNothing` against the
+ * (campaign_id, subscriber_id) unique index makes this safe to call twice: a
+ * tick that dies after enqueueing and before marking progress simply re-runs
+ * and adds nothing.
+ */
+export async function enqueueDeliveries(
+  db: Db,
+  campaignId: string,
+  lang: Lang,
+  tiers: number[] | null,
+): Promise<number> {
+  const audience = await db
+    .select({ id: subscribers.id })
+    .from(subscribers)
+    .where(
+      and(
+        eq(subscribers.status, "active"),
+        eq(subscribers.lang, lang),
+        tiers ? inArray(subscribers.warmup_tier, tiers) : undefined,
+      ),
+    );
+
+  if (audience.length === 0) return 0;
+
+  const now = new Date().toISOString();
+  let created = 0;
+
+  // Chunked because D1 caps the number of bound parameters per statement, and
+  // a few hundred subscribers would exceed it in one INSERT.
+  const CHUNK = 50;
+  for (let i = 0; i < audience.length; i += CHUNK) {
+    const rows = audience.slice(i, i + CHUNK).map((s) => ({
+      id: crypto.randomUUID(),
+      campaign_id: campaignId,
+      subscriber_id: s.id,
+      lang,
+      status: "queued" as const,
+      created_at: now,
+    }));
+    const inserted = await db
+      .insert(deliveries)
+      .values(rows)
+      .onConflictDoNothing()
+      .returning({ id: deliveries.id });
+    created += inserted.length;
+  }
+
+  return created;
+}
+
+/**
+ * The next batch to send: queued deliveries joined to the address they go to.
+ *
+ * `limit` is deliberately small — on the Workers free plan each invocation has
+ * 10 ms of CPU and 50 external subrequests, and every send is one subrequest.
+ * See NEWSLETTER_BATCH_SIZE in src/lib/newsletter/tick.ts.
+ */
+export async function getQueuedBatch(db: Db, campaignId: string, limit: number) {
+  return db
+    .select({
+      delivery_id: deliveries.id,
+      lang: deliveries.lang,
+      email: subscribers.email,
+      unsubscribe_token: subscribers.unsubscribe_token,
+    })
+    .from(deliveries)
+    .innerJoin(subscribers, eq(deliveries.subscriber_id, subscribers.id))
+    .where(
+      and(
+        eq(deliveries.campaign_id, campaignId),
+        eq(deliveries.status, "queued"),
+        // A subscriber who unsubscribed or bounced after the campaign was
+        // enqueued must not be sent to. Checked here rather than only at
+        // enqueue time because a long send can span an unsubscribe.
+        eq(subscribers.status, "active"),
+      ),
+    )
+    .limit(limit);
+}
+
+/** Queued rows whose subscriber is no longer active — skip without sending. */
+export async function cancelStaleQueued(
+  db: Db,
+  campaignId: string,
+): Promise<number> {
+  const stale = await db
+    .select({ id: deliveries.id })
+    .from(deliveries)
+    .innerJoin(subscribers, eq(deliveries.subscriber_id, subscribers.id))
+    .where(
+      and(
+        eq(deliveries.campaign_id, campaignId),
+        eq(deliveries.status, "queued"),
+        sql`${subscribers.status} <> 'active'`,
+      ),
+    );
+
+  if (stale.length === 0) return 0;
+
+  await db
+    .update(deliveries)
+    .set({ status: "failed", error: "subscriber no longer active" })
+    .where(
+      inArray(
+        deliveries.id,
+        stale.map((s) => s.id),
+      ),
+    );
+  return stale.length;
+}
+
+export async function markDeliverySent(
+  db: Db,
+  id: string,
+  sesMessageId: string,
+): Promise<void> {
+  await db
+    .update(deliveries)
+    .set({
+      status: "sent",
+      ses_message_id: sesMessageId,
+      sent_at: new Date().toISOString(),
+    })
+    .where(eq(deliveries.id, id));
+}
+
+export async function markDeliveryFailed(
+  db: Db,
+  id: string,
+  error: string,
+): Promise<void> {
+  await db
+    .update(deliveries)
+    .set({ status: "failed", error: error.slice(0, 500) })
+    .where(eq(deliveries.id, id));
+}
+
+/** How many deliveries remain queued for a campaign. */
+export async function countQueued(db: Db, campaignId: string): Promise<number> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(deliveries)
+    .where(
+      and(eq(deliveries.campaign_id, campaignId), eq(deliveries.status, "queued")),
+    );
+  return row?.count ?? 0;
+}
+
+/** Per-status, per-language counts for a finished campaign. */
+export async function getCampaignStats(db: Db, campaignId: string) {
+  const rows = await db
+    .select({
+      lang: deliveries.lang,
+      status: deliveries.status,
+      count: sql<number>`count(*)`,
+    })
+    .from(deliveries)
+    .where(eq(deliveries.campaign_id, campaignId))
+    .groupBy(deliveries.lang, deliveries.status);
+
+  const stats: Record<string, number> = {};
+  for (const r of rows) stats[`${r.lang}:${r.status}`] = r.count;
+  return stats;
+}
+
+// ---------------------------------------------------------------------------
+// Email events (SES -> SNS webhook)
+// ---------------------------------------------------------------------------
+
+export async function recordEmailEvent(
+  db: Db,
+  type: typeof emailEvents.$inferInsert.type,
+  sesMessageId: string | null,
+  payload: unknown,
+): Promise<void> {
+  await db.insert(emailEvents).values({
+    id: crypto.randomUUID(),
+    ses_message_id: sesMessageId,
+    type,
+    payload_json: JSON.stringify(payload),
+    created_at: new Date().toISOString(),
+  });
+}
+
+/** Mark the delivery a bounce/complaint refers to, if we have its row. */
+export async function markDeliveryFeedback(
+  db: Db,
+  sesMessageId: string,
+  status: "bounced" | "complained",
+): Promise<void> {
+  await db
+    .update(deliveries)
+    .set({ status })
+    .where(eq(deliveries.ses_message_id, sesMessageId));
+}
+
+/** Subscribers still awaiting confirmation, for a pending-signup cleanup. */
+export async function getStalePending(db: Db, olderThanIso: string) {
+  return db
+    .select({ id: subscribers.id, email: subscribers.email })
+    .from(subscribers)
+    .where(
+      and(
+        eq(subscribers.status, "pending"),
+        lte(subscribers.created_at, olderThanIso),
+        // Imported rows parked as pending have no token and are not stale
+        // signups — leave them for the re-permission campaign.
+        sql`${subscribers.confirm_token} IS NOT NULL`,
+      ),
+    );
+}
