@@ -9,6 +9,9 @@ dist/
 .astro/
 .wrangler/
 .dev.vars
+.env
+.env.*
+!.env.example
 *.tsbuildinfo
 
 # OS / editor junk

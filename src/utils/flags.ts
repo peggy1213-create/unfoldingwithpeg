@@ -9,27 +9,25 @@
  */
 
 /**
- * Whether the newsletter is offered to the public.
+ * Whether the newsletter is offered to the public. Now `true`.
  *
  * While this is `false`:
- *   - the nav item and the in-post signup form do not render
+ *   - the header subscribe button, the homepage entry and the in-post
+ *     signup form do not render
  *   - /newsletter/ and /en/newsletter/ are `noindex, nofollow`
  *   - the newsletter and privacy routes are left out of the sitemap
  *   - the API routes and the pages themselves still work, so the whole
  *     signup → confirm → send → unsubscribe loop can be tested by visiting
  *     /newsletter/ directly
  *
- * Why it exists: in the SES sandbox, mail can only be delivered to verified
- * addresses. A visitor who signed up would be told to check their inbox and
- * would never receive anything. So the form stays hidden until SES production
- * access is granted.
+ * Why it existed: in the SES sandbox, mail is only delivered to verified
+ * addresses, so a visitor who signed up would have been told to check their
+ * inbox and would have received nothing. SES has production access in
+ * ap-southeast-2, so that no longer applies.
  *
- * TO GO LIVE — all three, in one commit:
- *   1. set this to `true`
- *   2. add the newsletter entries back to public/llms.txt (it is a static
- *      file, so it cannot read this flag). See the block marked
- *      "NEWSLETTER (add back when NEWSLETTER_PUBLIC is true)" in that file.
- *   3. confirm the five secrets are set (see README) and that SES is out of
- *      the sandbox — `wrangler secret list`
+ * Setting it back to `false` is the kill switch if sending has to stop. Do
+ * that together with re-commenting the newsletter entries in
+ * public/llms.txt, which is static and cannot read this flag — see the block
+ * marked "NEWSLETTER (add back when NEWSLETTER_PUBLIC is true)" there.
  */
 export const NEWSLETTER_PUBLIC = true;

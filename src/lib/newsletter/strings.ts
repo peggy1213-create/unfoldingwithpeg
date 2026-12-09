@@ -34,6 +34,7 @@ export const EMAIL_STRINGS = {
     //     address is on the list) ---
     signupOk: "請查看你的收件匣，點擊確認信中的連結即可完成訂閱。",
     signupInvalid: "這個電子郵件地址看起來不正確，請再檢查一次。",
+    signupBotCheck: "驗證沒有通過，請重新整理頁面再試一次。",
     signupRateLimited: "請求太頻繁，請稍後再試。",
     signupError: "系統出了點問題，請稍後再試。",
 
@@ -94,6 +95,8 @@ export const EMAIL_STRINGS = {
     // --- Signup outcomes ---
     signupOk: "Check your inbox and click the link in the confirmation email.",
     signupInvalid: "That email address doesn't look right — please check it.",
+    signupBotCheck:
+      "That check didn't pass. Please refresh the page and try again.",
     signupRateLimited: "Too many requests. Please try again shortly.",
     signupError: "Something went wrong on my side. Please try again shortly.",
 

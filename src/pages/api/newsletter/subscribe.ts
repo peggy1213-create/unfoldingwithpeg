@@ -85,7 +85,13 @@ export const POST: APIRoute = async ({ request }) => {
     clientIp,
   );
   if (!human) {
-    return respond(400, "signupInvalid");
+    // Not "signupInvalid": a failed challenge has nothing to do with the
+    // address, and telling someone their correct email looks wrong sends
+    // them editing a field that was never the problem. Turnstile fails on
+    // real people often enough -- a stale token, a privacy extension, a
+    // shared IP -- that this path has to be legible to them. It gives a bot
+    // nothing either way; the honest message is just as opaque.
+    return respond(400, "signupBotCheck");
   }
 
   try {
@@ -135,7 +141,10 @@ export const POST: APIRoute = async ({ request }) => {
 
   // -------------------------------------------------------------------------
 
-  function respond(status: number, key: "signupOk" | "signupInvalid" | "signupError") {
+  function respond(
+    status: number,
+    key: "signupOk" | "signupInvalid" | "signupBotCheck" | "signupError",
+  ) {
     const message = strings(lang)[key];
     if (wantsJson) {
       return new Response(JSON.stringify({ ok: status < 400, message }), {
@@ -146,7 +155,14 @@ export const POST: APIRoute = async ({ request }) => {
     // No-JS path: back to the newsletter page with the outcome in the query
     // string, which that page renders as a message.
     const base = lang === "en" ? "/en/newsletter/" : "/newsletter/";
-    const state = status < 400 ? "ok" : key === "signupInvalid" ? "invalid" : "error";
+    const state =
+      status < 400
+        ? "ok"
+        : key === "signupInvalid"
+          ? "invalid"
+          : key === "signupBotCheck"
+            ? "botcheck"
+            : "error";
     return new Response(null, {
       status: 303,
       headers: { Location: `${base}?signup=${state}` },
