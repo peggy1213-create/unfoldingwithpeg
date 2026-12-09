@@ -2,7 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getDb } from "../../db";
+import { getNewsletterDb } from "../../db";
 import { getByUnsubscribeToken } from "../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../lib/newsletter/tokens";
 import { strings, unsubscribePageUrl } from "../../lib/newsletter/strings";
@@ -31,7 +31,7 @@ let found = false;
 
 if (isWellFormedToken(token)) {
   try {
-    const subscriber = await getByUnsubscribeToken(getDb(), token);
+    const subscriber = await getByUnsubscribeToken(getNewsletterDb(), token);
     if (subscriber && subscriber.status !== "unsubscribed") {
       found = true;
       lang = subscriber.lang;

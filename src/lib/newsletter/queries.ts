@@ -4,13 +4,13 @@ import {
   deliveries,
   emailEvents,
   subscribers,
-} from "../../db/schema";
-import type { getDb } from "../../db";
+} from "../../db/newsletter-schema";
+import type { getNewsletterDb } from "../../db";
 import type { Lang } from "../../utils/i18n";
 import { generateToken } from "./tokens";
 import type { LangSource } from "./lang";
 
-type Db = ReturnType<typeof getDb>;
+type Db = ReturnType<typeof getNewsletterDb>;
 
 /** Statuses that must never be revived by a re-signup or an import. */
 const SUPPRESSED = ["bounced", "complained"] as const;

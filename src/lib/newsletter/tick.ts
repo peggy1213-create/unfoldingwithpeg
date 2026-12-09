@@ -1,4 +1,4 @@
-import { getDb } from "../../db";
+import { getNewsletterDb } from "../../db";
 import {
   cancelStaleQueued,
   claimDueCampaigns,
@@ -17,7 +17,7 @@ import { mailerFromEnv, type Mailer } from "./ses";
 import { personalize } from "./templates";
 import { ORIGIN, unsubscribeUrl } from "./strings";
 import type { Lang } from "../../utils/i18n";
-import type { campaigns } from "../../db/schema";
+import type { campaigns } from "../../db/newsletter-schema";
 
 type Campaign = typeof campaigns.$inferSelect;
 
@@ -89,7 +89,7 @@ export async function runNewsletterTick(
   batchSize = NEWSLETTER_BATCH_SIZE,
 ): Promise<TickResult> {
   const result: TickResult = { claimed: 0, sent: 0, failed: 0, skipped: 0, deferred: 0 };
-  const db = getDb();
+  const db = getNewsletterDb();
   const now = new Date().toISOString();
 
   // --- 1. Claim ------------------------------------------------------------

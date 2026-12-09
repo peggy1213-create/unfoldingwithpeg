@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getDb } from "../../../db";
+import { getNewsletterDb } from "../../../db";
 import { parseLang } from "../../../lib/newsletter/lang";
 import { setLangByToken } from "../../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../../lib/newsletter/tokens";
@@ -44,7 +44,7 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response("Bad Request", { status: 400 });
   }
 
-  const updated = await setLangByToken(getDb(), token, lang);
+  const updated = await setLangByToken(getNewsletterDb(), token, lang);
   if (!updated) {
     return new Response(null, {
       status: 303,
