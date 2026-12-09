@@ -229,28 +229,6 @@ const t = {
       }
     </ul>
 
-    {/*
-      Every theme as a link to its own page. Unlike the tag chips below, which
-      filter the list in place, these navigate: a theme has a page of its own.
-      Rendered server-side, so themes stay reachable on a phone and with no
-      JavaScript, where the graph does not run.
-    */}
-    <div class="kthemes">
-      <p class="kthemes__label">{t.themes}</p>
-      <ul class="kthemes__list">
-        {
-          data.themes.map((theme) => (
-            <li>
-              <a class="uwp-tag uwp-tag--rose" href={theme.href}>
-                {theme.label}
-                <span class="kthemes__count">{theme.n}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
     <p class="kmap__hint">
       <span class="kmap__hint-graph">{t.graphHint}</span>
       <span data-knote></span>
@@ -258,9 +236,33 @@ const t = {
   </details>
 
   {/*
-    The tag list sits OUTSIDE the fold on purpose. Closing the map puts the
-    graph away, but these chips are the filter for the post list below, and a
-    reader who collapsed a drawing should not lose the controls with it.
+    Every theme as a link to its own page. Outside the fold, with the tag
+    chips: both are ways into the archive, and closing the drawing should not
+    take them away. Unlike the tags, which filter the list in place, these
+    navigate — a theme has a page of its own. Rendered server-side, so themes
+    stay reachable on a phone and with no JavaScript, where the graph does not
+    run.
+  */}
+  <div class="kthemes">
+    <p class="kthemes__label">{t.themes}</p>
+    <ul class="kthemes__list">
+      {
+        data.themes.map((theme) => (
+          <li>
+            <a class="uwp-tag uwp-tag--rose" href={theme.href}>
+              {theme.label}
+              <span class="kthemes__count">{theme.n}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {/*
+    The tag list, likewise outside the fold. Closing the map puts the graph
+    away, but these chips are the filter for the post list below, and a reader
+    who collapsed a drawing should not lose the controls with it.
   */}
   <div class="ktags" data-ktags>
     <ul class="ktags__list" aria-label={t.tags}>
