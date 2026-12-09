@@ -32,4 +32,4 @@
  *   3. confirm the five secrets are set (see README) and that SES is out of
  *      the sandbox — `wrangler secret list`
  */
-export const NEWSLETTER_PUBLIC = false;
+export const NEWSLETTER_PUBLIC = true;
