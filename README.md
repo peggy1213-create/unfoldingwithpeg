@@ -286,11 +286,20 @@ These are not optional:
       With the AWS pair unset, sending degrades to `NoopMailer`, which logs
       instead of sending — so the whole flow is testable before SES exists.
       As of 2026-12-09 the first four are set and **`TURNSTILE_SECRET_KEY` is
-      not**. With it unset `verifyTurnstile` returns `true` for everyone, so
+      not**. Set `PUBLIC_TURNSTILE_SITE_KEY` (below) and deploy BEFORE
+      setting this secret: with the secret set and no site key in the page
+      there is no token to check, and every signup is rejected. With it unset `verifyTurnstile` returns `true` for everyone, so
       the public form has no bot protection beyond the honeypot and each bot
       signup costs a real send. `wrangler secret list` shows names only, never
       values, so confirm `SES_REGION` reads `ap-southeast-2` by overwriting it
       rather than by reading it back.
+- [ ] **`PUBLIC_TURNSTILE_SITE_KEY` set as a GitHub repository _variable_**
+      (Settings -> Secrets and variables -> Actions -> Variables), not a
+      secret: it is rendered into the page. `deploy.yml` passes it to the
+      build, and `NewsletterForm.astro` defaults to it, so no call site has
+      to pass it. Unset, the widget never renders and `verifyTurnstile` is
+      skipped -- the form looks identical either way, which is why this is
+      easy to miss. Copy `.env.example` to `.env` to render it locally.
 - [ ] `NEWSLETTER_PUBLIC` flipped to `true` and the `llms.txt` blocks uncommented
 - [ ] Warm up. A new domain sending to an imported list is the classic way to
       burn reputation. Use `warmup_tier` / `target_tiers`, newest signups

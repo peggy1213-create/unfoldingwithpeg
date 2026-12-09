@@ -10,29 +10,47 @@ interface Props {
    */
   compact?: boolean;
   /**
-   * Turnstile site key. Public by design (it is rendered into the page); the
-   * matching secret lives in `wrangler secret`. Omitted, the widget is not
-   * rendered and the server skips verification — which is what happens in
-   * local development.
+   * Turnstile site key. Public by design — it is rendered into the page —
+   * while the matching secret is a Worker secret.
+   *
+   * Defaults to PUBLIC_TURNSTILE_SITE_KEY rather than being passed in. There
+   * are seven call sites, and one that forgot would be a signup form with no
+   * bot check and nothing on the page to show it: the widget is invisible
+   * when it passes, so a missing one looks exactly like a working one.
+   *
+   * With no key the widget is not rendered and the server skips
+   * verification, which is what local development relies on. Note how the
+   * two halves pair up, because only one combination is broken:
+   *
+   *   no key, no secret    → verification skipped (local dev)
+   *   key, no secret       → widget renders, verification skipped
+   *   key and secret       → verification enforced (production)
+   *   no key, secret set   → EVERY signup rejected: no token to check
+   *
+   * So this must be deployed before TURNSTILE_SECRET_KEY is set, never after.
    */
   turnstileSiteKey?: string;
 }
 
-const { lang, compact = false, turnstileSiteKey } = Astro.props;
+const {
+  lang,
+  compact = false,
+  turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
+} = Astro.props;
 const t = strings(lang);
 
 // Signup outcome for the no-JavaScript path: /api/newsletter/subscribe
-// redirects back with ?signup=ok|invalid|error and this renders the message.
+// redirects back with ?signup=ok|invalid|botcheck|error and this renders the
+// message.
 const signupState = Astro.url.searchParams.get("signup");
-const message =
-  signupState === "ok"
-    ? t.signupOk
-    : signupState === "invalid"
-      ? t.signupInvalid
-      : signupState === "error"
-        ? t.signupError
-        : null;
-const messageIsError = signupState === "invalid" || signupState === "error";
+const messages: Record<string, string> = {
+  ok: t.signupOk,
+  invalid: t.signupInvalid,
+  botcheck: t.signupBotCheck,
+  error: t.signupError,
+};
+const message = signupState ? (messages[signupState] ?? null) : null;
+const messageIsError = message !== null && signupState !== "ok";
 
 const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
 
