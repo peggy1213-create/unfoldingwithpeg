@@ -8,6 +8,8 @@ publishedAt: "2026-12-08T09:00:00+08:00"
 draft: false
 lang: "en"
 translationKey: "workshop-and-coaching-follow-through"
+newsletter: true
+newsletterSendAt: 2026-12-09T14:10:00+08:00
 ---
 
 Many workshops end with high energy and glowing feedback scores, yet two weeks later, daily habits on the job look almost identical. For workshop facilitators, coaches, and mentors, this gap rarely comes from weak facilitation in the room. It happens when we treat a single live session as the finish line rather than the starting point of a learning journey.
