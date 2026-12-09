@@ -16,6 +16,8 @@
  *     passing it would let anyone forge a complaint
  *   - the email HTML/text conversion, which runs at build time and is hard to
  *     eyeball
+ *   - the schedule reconciler's decisions, because that is what turns a line
+ *     of frontmatter into real email leaving for real people
  *
  * No test runner and no dependency: Node 22 (see package.json engines) strips
  * the types itself. Run it after touching anything under src/lib/newsletter/.
@@ -28,6 +30,7 @@ import { clientIpFrom, isValidIp } from "../src/lib/newsletter/client-ip.ts";
 import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
 import { interpretSesNotification, isTrustedCertUrl } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
+import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 
@@ -170,6 +173,84 @@ for (const [label, url] of [
   ok(`${label} link resolves to a route`, routeFile(pathname) !== null);
   ok(`${label} link carries the token`, searchParams.get("token") === token);
 }
+
+// --- schedule reconciliation ---
+// The dangerous module: every action it emits either sends email or stops a
+// send. Each case below is something that must not go wrong in production.
+
+const T0 = Date.parse("2026-12-10T03:00:00.000Z");
+const HOUR = 3600_000;
+const at = (h: number) => new Date(T0 + h * HOUR).toISOString();
+const future = at(2);
+
+const manifest = (sendAt: string, key = "k1") => [
+  { translationKey: key, collection: "posts" as const, sendAt },
+];
+const row = (over: Partial<CampaignState> = {}): CampaignState => ({
+  id: managedCampaignId("posts", "k1"),
+  translation_key: "k1",
+  collection: "posts",
+  status: "scheduled",
+  scheduled_at: future,
+  source: "frontmatter",
+  ...over,
+});
+const plan = (m: Parameters<typeof planScheduleReconcile>[0], e: CampaignState[]) =>
+  planScheduleReconcile(m, e, T0);
+
+// Manifest validation: anything not fully understood must mean "change nothing".
+ok("manifest ok", parseScheduleManifest({ version: SCHEDULE_VERSION, issues: [] })?.length === 0);
+ok("manifest wrong version rejected", parseScheduleManifest({ version: 99, issues: [] }) === null);
+ok("manifest without issues array rejected", parseScheduleManifest({ version: SCHEDULE_VERSION }) === null);
+ok("manifest null rejected", parseScheduleManifest(null) === null);
+ok("manifest drops bad entries, keeps good", parseScheduleManifest({
+  version: SCHEDULE_VERSION,
+  issues: [
+    { translationKey: "", collection: "posts", sendAt: future },
+    { translationKey: "a", collection: "nope", sendAt: future },
+    { translationKey: "b", collection: "posts", sendAt: "not a date" },
+    { translationKey: "c", collection: "posts", sendAt: future },
+  ],
+})?.length === 1);
+
+// Creating.
+ok("new send time creates a campaign", plan(manifest(future), []).actions[0]?.kind === "create");
+ok("created id is deterministic", managedCampaignId("posts", "k1") === "fm:posts:k1");
+
+// Idempotence. The tick runs this every minute, so "nothing to do" has to be
+// the common case or the table would churn on every pass.
+ok("unchanged schedule is a no-op", plan(manifest(future), [row()]).actions.length === 0);
+
+// Moving and reviving.
+ok("changed time moves it", plan(manifest(at(5)), [row()]).actions.some((a) => a.kind === "move"));
+ok("cancelled campaign revives", plan(manifest(future), [row({ status: "canceled" })]).actions.some((a) => a.kind === "move"));
+ok("draft campaign gets scheduled", plan(manifest(future), [row({ status: "draft", scheduled_at: null })]).actions.some((a) => a.kind === "move"));
+
+// The no-touch rules.
+ok("mid-send campaign untouched", plan(manifest(at(9)), [row({ status: "sending" })]).actions.length === 0);
+ok("sent campaign untouched", plan(manifest(at(9)), [row({ status: "sent" })]).actions.length === 0);
+ok("manual campaign untouched", plan(manifest(at(9)), [row({ source: "manual", id: "by-hand" })]).actions.length === 0);
+ok("manual campaign never cancelled", plan([], [row({ source: "manual", id: "by-hand" })]).actions.length === 0);
+
+// Auto-cancel.
+ok("removed send time cancels", plan([], [row()]).actions[0]?.kind === "cancel");
+ok("empty manifest never un-sends", plan([], [row({ status: "sent" })]).actions.length === 0);
+ok("empty manifest never stops a send in flight", plan([], [row({ status: "sending" })]).actions.length === 0);
+
+// Stale dates: the guard against a back-dated article blasting the list.
+ok("23h late still sends", plan(manifest(at(-23)), []).actions.length === 1);
+ok("25h late is ignored", plan(manifest(at(-25)), []).actions.length === 0);
+ok("stale entry does not cancel its own campaign", plan(manifest(at(-25)), [row()]).actions.every((a) => a.kind !== "cancel"));
+
+// Several issues in one pass, and keys namespaced per collection.
+{
+  const { actions } = plan([{ translationKey: "k2", collection: "issues", sendAt: future }], [row()]);
+  ok("independent issues handled together",
+    actions.length === 2 && actions.some((a) => a.kind === "create") && actions.some((a) => a.kind === "cancel"));
+}
+ok("same key in another collection is a different issue",
+  plan([{ translationKey: "k1", collection: "issues", sendAt: future }], [row()])
+    .actions.filter((a) => a.kind === "create").length === 1);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

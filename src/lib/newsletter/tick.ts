@@ -1,9 +1,12 @@
 import { getNewsletterDb } from "../../db";
 import {
+  cancelManagedCampaign,
   cancelStaleQueued,
   claimDueCampaigns,
   countQueued,
+  createScheduledCampaign,
   enqueueDeliveries,
+  getCampaignSchedules,
   getCampaignStats,
   getQueuedBatch,
   getSendingCampaigns,
@@ -12,10 +15,16 @@ import {
   markDeliverySent,
   parseTargetTiers,
   releaseCampaign,
+  rescheduleManagedCampaign,
 } from "./queries";
 import { mailerFromEnv, type Mailer } from "./ses";
 import { personalize } from "./templates";
 import { ORIGIN, unsubscribeUrl } from "./strings";
+import {
+  SCHEDULE_PATH,
+  parseScheduleManifest,
+  planScheduleReconcile,
+} from "./schedule";
 import type { Lang } from "../../utils/i18n";
 import type { campaigns } from "../../db/newsletter-schema";
 
@@ -41,6 +50,15 @@ type Campaign = typeof campaigns.$inferSelect;
 export const NEWSLETTER_BATCH_SIZE = 15;
 const MAX_BATCH_FREE_PLAN = 40;
 
+/** What one reconcile pass did. */
+export interface ReconcileResult {
+  created: number;
+  moved: number;
+  canceled: number;
+  /** Entries ignored: stale date, or a key a human already owns. */
+  skipped: number;
+}
+
 /** Languages a campaign is sent in, in a fixed order for reproducibility. */
 const LANGS: Lang[] = ["zh-TW", "en"];
 
@@ -62,6 +80,8 @@ interface EmailBody {
 }
 
 export interface TickResult {
+  /** What reconciling the frontmatter schedule changed, if it ran. */
+  reconciled: ReconcileResult | null;
   claimed: number;
   sent: number;
   failed: number;
@@ -75,6 +95,8 @@ export interface TickResult {
  * handler every minute.
  *
  * Shape of a pass:
+ *   0. Reconcile `campaigns` against the build-time schedule manifest, so an
+ *      issue's `newsletterSendAt` is the only place a send time is written.
  *   1. Claim any campaign whose `scheduled_at` has passed, with a conditional
  *      UPDATE so two overlapping ticks cannot both take it.
  *   2. For each campaign now `sending`, check its page is actually live, then
@@ -88,9 +110,28 @@ export async function runNewsletterTick(
   env: Record<string, unknown>,
   batchSize = NEWSLETTER_BATCH_SIZE,
 ): Promise<TickResult> {
-  const result: TickResult = { claimed: 0, sent: 0, failed: 0, skipped: 0, deferred: 0 };
+  const result: TickResult = {
+    reconciled: null,
+    claimed: 0,
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+    deferred: 0,
+  };
   const db = getNewsletterDb();
   const now = new Date().toISOString();
+
+  // --- 0. Reconcile --------------------------------------------------------
+  // Deliberately ahead of the claim: an issue whose manifest time has just
+  // passed is then created and sent on the same tick, rather than waiting a
+  // minute for the next one.
+  try {
+    result.reconciled = await reconcileSchedule(env, db, now);
+  } catch (err) {
+    // Never fatal. Reconciling is how new campaigns appear, but a failure
+    // here must not stop a campaign that is already mid-send.
+    console.error("[newsletter] reconcile failed", err);
+  }
 
   // --- 1. Claim ------------------------------------------------------------
   try {
@@ -244,4 +285,125 @@ async function loadBodies(
   }
 
   return bodies;
+}
+
+// ---------------------------------------------------------------------------
+// Schedule reconciliation
+// ---------------------------------------------------------------------------
+
+/**
+ * Bring `campaigns` into line with what the published content says.
+ *
+ * The content files decide whether and when an issue is emailed; this is the
+ * only thing that writes that decision into the database. It is a reconciler
+ * rather than a handler fired at publish time, which is what makes it safe to
+ * run every minute: it reads the whole desired state and makes the table
+ * match, so a missed build, a Worker restart or a replayed deploy all
+ * converge on the same place. There is no event to lose.
+ *
+ * What it will and will not change is decided in planScheduleReconcile()
+ * (src/lib/newsletter/schedule.ts); this function only fetches, applies and
+ * logs.
+ *
+ * Returns null when it declined to act at all. A manifest it cannot fetch or
+ * parse means a broken or old build — never "the content now asks for
+ * nothing" — and cancelling the week's send over an asset that 404'd would be
+ * the worst available reading of an ambiguous signal.
+ */
+export async function reconcileSchedule(
+  env: Record<string, unknown>,
+  db: ReturnType<typeof getNewsletterDb>,
+  nowIso: string,
+): Promise<ReconcileResult | null> {
+  const manifest = await loadSchedule(env);
+  if (!manifest) return null;
+
+  const existing = await getCampaignSchedules(db);
+  const { actions, skipped } = planScheduleReconcile(
+    manifest,
+    existing,
+    Date.parse(nowIso),
+  );
+
+  for (const reason of skipped) {
+    console.warn(`[newsletter] reconcile skipped ${reason}`);
+  }
+
+  const result: ReconcileResult = {
+    created: 0,
+    moved: 0,
+    canceled: 0,
+    skipped: skipped.length,
+  };
+
+  for (const action of actions) {
+    try {
+      if (action.kind === "create") {
+        await createScheduledCampaign(db, {
+          id: action.id,
+          translationKey: action.translationKey,
+          collection: action.collection,
+          scheduledAt: action.scheduledAt,
+        });
+        result.created++;
+        console.log(
+          `[newsletter] reconcile: scheduled ${action.id} for ${action.scheduledAt}`,
+        );
+      } else if (action.kind === "move") {
+        // The UPDATE re-checks status and source, so a campaign that began
+        // sending between the read above and this write is left alone rather
+        // than yanked back to `scheduled` mid-send.
+        if (await rescheduleManagedCampaign(db, action.id, action.scheduledAt)) {
+          result.moved++;
+          console.log(
+            `[newsletter] reconcile: moved ${action.id} to ${action.scheduledAt} ` +
+              `(was ${action.from ?? "-"})`,
+          );
+        }
+      } else if (await cancelManagedCampaign(db, action.id)) {
+        result.canceled++;
+        console.log(
+          `[newsletter] reconcile: canceled ${action.id} — its ` +
+            `newsletterSendAt is gone from the published content`,
+        );
+      }
+    } catch (err) {
+      // One failed action must not abandon the rest: a unique-constraint
+      // collision on a create is self-healing (the row is already there),
+      // and the next tick retries anything else.
+      console.error(`[newsletter] reconcile action failed`, action.kind, err);
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Fetch the build-time manifest, or null if it cannot be trusted.
+ *
+ * Through the ASSETS binding where available: an internal subrequest, so
+ * reading this every minute costs nothing against the free plan's 50 external
+ * ones.
+ */
+async function loadSchedule(env: Record<string, unknown>) {
+  const assets = env.ASSETS as { fetch: typeof fetch } | undefined;
+  const url = `${ORIGIN}${SCHEDULE_PATH}`;
+
+  try {
+    const res = assets ? await assets.fetch(new Request(url)) : await fetch(url);
+    if (!res.ok) {
+      // A 404 is the normal state on a build that predates this feature, and
+      // mid-deploy.
+      console.warn(`[newsletter] schedule manifest unavailable (${res.status})`);
+      return null;
+    }
+    const parsed = parseScheduleManifest(await res.json());
+    if (!parsed) {
+      console.warn("[newsletter] schedule manifest malformed — ignoring it");
+    }
+    return parsed;
+  } catch (err) {
+    console.warn("[newsletter] schedule manifest fetch failed", err);
+    return null;
+  }
 }

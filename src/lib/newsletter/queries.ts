@@ -217,6 +217,124 @@ export async function suppressByEmail(
 // Campaigns
 // ---------------------------------------------------------------------------
 
+/** One campaign as the schedule reconciler sees it. */
+export interface CampaignScheduleRow {
+  id: string;
+  translation_key: string;
+  collection: "posts" | "issues";
+  status: "draft" | "scheduled" | "sending" | "sent" | "canceled";
+  scheduled_at: string | null;
+  source: "frontmatter" | "manual";
+}
+
+/**
+ * Every campaign, as the reconciler needs to see it.
+ *
+ * Unfiltered on purpose. The table holds one row per issue ever sent, which
+ * is a handful a year, so a full scan is cheaper than the three filtered
+ * queries it would otherwise take — and the reconciler needs the terminal
+ * rows too, precisely so it leaves them alone.
+ */
+export async function getCampaignSchedules(
+  db: Db,
+): Promise<CampaignScheduleRow[]> {
+  return db
+    .select({
+      id: campaigns.id,
+      translation_key: campaigns.translation_key,
+      collection: campaigns.collection,
+      status: campaigns.status,
+      scheduled_at: campaigns.scheduled_at,
+      source: campaigns.source,
+    })
+    .from(campaigns);
+}
+
+/**
+ * Create a campaign from a frontmatter send time.
+ *
+ * `source` is what marks it as the reconciler's to manage later; a row
+ * written by hand defaults to "manual" and is never touched again.
+ */
+export async function createScheduledCampaign(
+  db: Db,
+  input: {
+    id: string;
+    translationKey: string;
+    collection: "posts" | "issues";
+    scheduledAt: string;
+  },
+): Promise<void> {
+  const now = new Date().toISOString();
+  await db.insert(campaigns).values({
+    id: input.id,
+    translation_key: input.translationKey,
+    collection: input.collection,
+    status: "scheduled",
+    scheduled_at: input.scheduledAt,
+    source: "frontmatter",
+    created_at: now,
+    updated_at: now,
+  });
+}
+
+/**
+ * Move a frontmatter-managed campaign to a new time, or revive a cancelled
+ * one.
+ *
+ * The WHERE clause is the safety: it refuses any row that is already
+ * `sending` or `sent`, and any row a human wrote. A campaign that began
+ * sending between the reconciler's read and this write is therefore left
+ * alone rather than yanked back to `scheduled` mid-send.
+ *
+ * Returns whether a row actually moved.
+ */
+export async function rescheduleManagedCampaign(
+  db: Db,
+  id: string,
+  scheduledAt: string,
+): Promise<boolean> {
+  const now = new Date().toISOString();
+  const rows = await db
+    .update(campaigns)
+    .set({ status: "scheduled", scheduled_at: scheduledAt, updated_at: now })
+    .where(
+      and(
+        eq(campaigns.id, id),
+        eq(campaigns.source, "frontmatter"),
+        inArray(campaigns.status, ["draft", "scheduled", "canceled"]),
+      ),
+    )
+    .returning({ id: campaigns.id });
+  return rows.length > 0;
+}
+
+/**
+ * Cancel a frontmatter-managed campaign whose send time was removed.
+ *
+ * Same guard as above, and it matters more here: once a send has started,
+ * removing the frontmatter field must not stop it halfway and leave half the
+ * list with an email the other half never gets. Un-sending is not a thing
+ * this system offers, so a campaign past `scheduled` is final.
+ */
+export async function cancelManagedCampaign(
+  db: Db,
+  id: string,
+): Promise<boolean> {
+  const rows = await db
+    .update(campaigns)
+    .set({ status: "canceled", updated_at: new Date().toISOString() })
+    .where(
+      and(
+        eq(campaigns.id, id),
+        eq(campaigns.source, "frontmatter"),
+        inArray(campaigns.status, ["draft", "scheduled"]),
+      ),
+    )
+    .returning({ id: campaigns.id });
+  return rows.length > 0;
+}
+
 /**
  * Atomically claim every campaign that is due.
  *

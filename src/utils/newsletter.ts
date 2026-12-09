@@ -40,6 +40,15 @@ export interface NewsletterEntry {
   updatedAt: Date;
   /** Subject line for the email; falls back to the title. */
   subject: string;
+  /**
+   * When this issue should be emailed, or undefined to never email it.
+   *
+   * Set as `newsletterSendAt` in frontmatter. The build writes every entry
+   * that has one into /newsletter/email/schedule.json, which the Worker tick
+   * reconciles into `campaigns` rows. Absence is the default and means the
+   * entry is published to the site but never sent.
+   */
+  sendAt?: Date;
   /** Root-relative canonical path of the entry's own page. */
   href: string;
   /** Rendered Markdown, available at build time. */
@@ -118,6 +127,7 @@ export async function getNewsletterEntries(
       publishedAt: post.data.publishedAt,
       updatedAt: post.data.updatedAt,
       subject: post.data.newsletterSubject ?? post.data.title,
+      sendAt: post.data.newsletterSendAt,
       href: postHrefFor(slug, lang),
       html: post.rendered?.html ?? "",
     });
@@ -143,6 +153,7 @@ export async function getNewsletterEntries(
       publishedAt: issue.data.publishedAt,
       updatedAt: issue.data.updatedAt,
       subject: issue.data.newsletterSubject ?? issue.data.title,
+      sendAt: issue.data.newsletterSendAt,
       href: issueHref(slug, lang),
       html: issue.rendered?.html ?? "",
     });
@@ -188,4 +199,80 @@ export async function getNewsletterBuildTargets(): Promise<
     }
   }
   return out;
+}
+
+/** One scheduled send, as the build publishes it for the Worker to act on. */
+export interface ScheduledIssue {
+  translationKey: string;
+  collection: "posts" | "issues";
+  /** ISO 8601 UTC. */
+  sendAt: string;
+  /** Languages that actually have a published body, for the log line. */
+  langs: Lang[];
+}
+
+/**
+ * Every issue that frontmatter says to email, keyed on the translation pair.
+ *
+ * This is the whole of the scheduling input. It is emitted at build time to
+ * /newsletter/email/schedule.json and reconciled into `campaigns` by the
+ * Worker tick, so an article's send time lives in the same file, and the same
+ * commit, as the article.
+ *
+ * Note what the build order gives us for free: the manifest only exists once
+ * the issue's page and email body have been built, so a campaign created from
+ * it can never be scheduled against an unpublished page. The race between the
+ * GitHub Actions build and the Worker's cron — the thing a hand-written
+ * campaign row has to be timed around — simply does not arise here.
+ *
+ * Throws when the two languages of one key disagree about the send time.
+ * There is no sensible winner: a campaign sends the pair, so an ambiguous
+ * time has to be a build error rather than a coin toss.
+ */
+export async function getNewsletterSchedule(): Promise<ScheduledIssue[]> {
+  const byKey = new Map<
+    string,
+    { entry: ScheduledIssue; seen: { lang: Lang; iso: string }[] }
+  >();
+
+  for (const lang of ["zh-TW", "en"] as Lang[]) {
+    for (const entry of await getNewsletterEntries(lang)) {
+      if (!entry.sendAt) continue;
+      const iso = entry.sendAt.toISOString();
+      const id = `${entry.collection}:${entry.translationKey}`;
+      const existing = byKey.get(id);
+
+      if (!existing) {
+        byKey.set(id, {
+          entry: {
+            translationKey: entry.translationKey,
+            collection: entry.collection,
+            sendAt: iso,
+            langs: [lang],
+          },
+          seen: [{ lang, iso }],
+        });
+        continue;
+      }
+
+      if (existing.entry.sendAt !== iso) {
+        const where = [...existing.seen, { lang, iso }]
+          .map((s) => `${s.lang}=${s.iso}`)
+          .join(", ");
+        throw new Error(
+          `newsletterSendAt disagrees between languages for ` +
+            `${entry.collection} "${entry.translationKey}" (${where}). ` +
+            `A campaign sends both languages together, so the two files must ` +
+            `carry the same send time.`,
+        );
+      }
+
+      existing.entry.langs.push(lang);
+      existing.seen.push({ lang, iso });
+    }
+  }
+
+  return [...byKey.values()]
+    .map((v) => v.entry)
+    .sort((a, b) => a.sendAt.localeCompare(b.sendAt));
 }
