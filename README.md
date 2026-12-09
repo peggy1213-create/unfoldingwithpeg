@@ -371,6 +371,8 @@ These are not optional:
       `/api/newsletter/ses-events`, hard bounces and complaints accumulate
       invisibly, every later send repeats them, and the rate that mailbox
       providers judge the domain on climbs until SES suspends the account.
+      See "Wiring up the SNS webhook" below — two of its three steps have a
+      silent failure mode.
 - [ ] SES account-level suppression list enabled, as a second net
 - [ ] Secrets set — **never in `wrangler.jsonc`, this repo is public**:
       ```
@@ -401,6 +403,51 @@ These are not optional:
 - [ ] Warm up. A new domain sending to an imported list is the classic way to
       burn reputation. Use `warmup_tier` / `target_tiers`, newest signups
       first, and stop if tier 1 bounces above ~5% or draws any complaint.
+
+### Wiring up the SNS webhook
+
+Three steps, all in `ap-southeast-2`. Two of them fail silently, which is worth
+knowing before rather than after.
+
+1. **SNS -> Topics -> Create topic**, Standard, `newsletter-ses-events`.
+2. **Create subscription** on that topic. Protocol **HTTPS**, endpoint
+   `https://studiounfolding.cc/api/newsletter/ses-events`, and leave
+   **raw message delivery OFF** -- raw delivery strips the SNS envelope that
+   carries `Signature` and `SigningCertURL`, so every message would fail
+   verification and be refused with a 403.
+3. **SES -> Configuration sets -> `newsletter` -> Event destinations.** Bounce
+   and Complaint at minimum; Delivery, Reject and Rendering failure cost
+   nothing and are recorded without acting. Destination: the topic above.
+
+The subscription confirms itself: the handshake is signature-verified, recorded
+in `email_events`, and the `SubscribeURL` fetched, all inside the route. So
+"Confirmed" in the console with nothing in `email_events` means the handshake
+went somewhere else -- check the subscription's **Protocol** column, because
+the dropdown does not default to HTTPS and an `EMAIL` subscription confirmed by
+clicking a link in an inbox looks identical afterwards.
+
+Proof it works is a row in the table, not a green console:
+
+```
+npx wrangler d1 execute newsletter-db --remote --command "SELECT type, created_at FROM email_events ORDER BY created_at DESC LIMIT 5;"
+```
+
+#### Why the Worker relabels the Content-Type
+
+SNS posts `Content-Type: text/plain; charset=UTF-8` and sends no `Origin`
+header. Astro turns on `security.checkOrigin` by default for
+`output: "server"`, and that check refuses any POST carrying a Content-Type an
+HTML form could have produced unless an `Origin` matches the site -- so every
+notification was rejected with "Cross-site POST form submissions are forbidden"
+*before* the route ran. Nothing reached the handler, nothing was logged by it,
+and the subscription sat at "Pending confirmation" with no explanation.
+
+`src/worker.ts` therefore relabels the Content-Type as JSON for that one path
+(see `needsJsonRelabel` in `src/lib/newsletter/sns.ts`, which the checks cover).
+The site-wide check stays on, because it still guards the signup and
+preferences forms. Nothing is weakened: this endpoint's real defence is RSA
+signature verification against the SNS signing certificate, which an `Origin`
+header could never provide, and it holds a session for nobody.
 
 ### Splitting the newsletter out of job-tracker-db
 
@@ -487,8 +534,10 @@ node scripts/check-newsletter.mjs
 ```
 
 Smoke tests for the pure logic: language resolution, token shape,
-bounce/complaint interpretation, the SNS certificate host check, and the email
-HTML→text conversion. Run it after touching `src/lib/newsletter/`.
+bounce/complaint interpretation, the SNS certificate host check, the
+Content-Type relabel the webhook depends on, the schedule reconciler's
+decisions, and the email HTML→text conversion. Run it after touching
+`src/lib/newsletter/`.
 
 ## Job Tracker
 

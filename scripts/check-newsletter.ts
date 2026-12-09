@@ -28,7 +28,7 @@ import { langFromReferer, langFromAcceptLanguage, parseLang } from "../src/lib/n
 import { isWellFormedToken, generateToken, timingSafeEqual } from "../src/lib/newsletter/tokens.ts";
 import { clientIpFrom, isValidIp } from "../src/lib/newsletter/client-ip.ts";
 import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
-import { interpretSesNotification, isTrustedCertUrl } from "../src/lib/newsletter/sns.ts";
+import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENTS_PATH } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { existsSync } from "node:fs";
@@ -251,6 +251,26 @@ ok("stale entry does not cancel its own campaign", plan(manifest(at(-25)), [row(
 ok("same key in another collection is a different issue",
   plan([{ translationKey: "k1", collection: "issues", sendAt: future }], [row()])
     .actions.filter((a) => a.kind === "create").length === 1);
+
+// The Content-Type relabel that lets SNS past Astro's origin check. This one
+// is a regression guard with a story: without it, `security.checkOrigin`
+// refused every notification before the route ran, the subscription sat at
+// "Pending confirmation" with nothing in the logs, and no bounce or complaint
+// could reach the suppression list.
+const relabel = (ct: string | null, path = SES_EVENTS_PATH, method = "POST") =>
+  needsJsonRelabel(method, path, ct);
+
+ok("SNS text/plain is relabelled", relabel("text/plain; charset=UTF-8"));
+ok("bare text/plain is relabelled", relabel("text/plain"));
+ok("a missing Content-Type is relabelled", relabel(null));
+ok("JSON is left alone", !relabel("application/json"));
+ok("JSON with a charset is left alone", !relabel("application/json; charset=utf-8"));
+ok("the trailing-slash path is covered", relabel("text/plain", `${SES_EVENTS_PATH}/`));
+ok("a lowercase method still matches", relabel("text/plain", SES_EVENTS_PATH, "post"));
+ok("GET is left alone", !relabel("text/plain", SES_EVENTS_PATH, "GET"));
+ok("no other route is touched", !relabel("text/plain", "/api/newsletter/subscribe"));
+ok("a path merely starting with it is not touched",
+  !relabel("text/plain", `${SES_EVENTS_PATH}-other`));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
