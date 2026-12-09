@@ -1204,12 +1204,16 @@ a.card-link > .uwp-card { height: 100%; }
 }
 .fg line {
   stroke: var(--uwp-color-border-strong);
-  stroke-width: 1.5;
+  /* --w is set per thread when it stands for more than one post. */
+  stroke-width: var(--w, 1.5px);
   opacity: 0.45;
   transition: opacity var(--uwp-transition);
 }
 .fg svg.is-focus line { opacity: 0.08; }
-.fg svg.is-focus line.is-on { opacity: 1; stroke-width: 2.25; }
+.fg svg.is-focus line.is-on {
+  opacity: 1;
+  stroke-width: calc(var(--w, 1.5px) * 1.5);
+}
 
 .fg-node,
 .fg-node:focus {
@@ -1248,14 +1252,14 @@ a.card-link > .uwp-card { height: 100%; }
 .fg-node--quiet:focus-visible text,
 .fg-node--quiet.is-on text { opacity: 1; }
 
-.fg-node--cat circle { fill: var(--c); }
-.fg-node--cat text {
+.fg-node--theme circle { fill: var(--c); }
+.fg-node--theme text {
   font-family: var(--uwp-font-display);
   font-size: 15px;
   font-weight: 700;
   fill: var(--uwp-color-text);
 }
-.fg-node--cat[aria-pressed="true"] circle:not(.fg-hit) {
+.fg-node--theme[aria-pressed="true"] circle:not(.fg-hit) {
   stroke: var(--uwp-color-text);
   stroke-width: 3;
 }

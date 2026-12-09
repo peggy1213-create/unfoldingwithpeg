@@ -12,7 +12,7 @@
 
 const NS = "http://www.w3.org/2000/svg";
 
-export type NodeKind = "cat" | "post" | "tag";
+export type NodeKind = "theme" | "post" | "tag";
 
 export interface NodeSpec {
   id: string;
@@ -21,7 +21,12 @@ export interface NodeSpec {
   label: string;
   /** Full text, shown as the native tooltip. */
   full: string;
-  href: string;
+  /**
+   * Where the node leads. Omitted on a node with no page of its own, which is
+   * then given a tabindex instead so it stays reachable by keyboard — the
+   * caller is expected to attach its own behaviour through `onNode`.
+   */
+  href?: string;
   /** Accent colour (a CSS value); threads owned by this node use it too. */
   color?: string;
   /** Drawn radius. */
@@ -39,15 +44,40 @@ export interface NodeSpec {
 export interface LinkSpec {
   a: string;
   b: string;
-  /** Id of the post this thread belongs to; decides its colour and tracing. */
-  owner: string;
+  /**
+   * Id of the post this thread belongs to, which gives it its colour and, in
+   * "posts" tracing, decides when it lights up. Omitted on a thread no single
+   * post owns — a co-occurrence edge between two themes stands for several.
+   */
+  owner?: string;
   /** Rest length in px. */
   len: number;
+  /**
+   * How much this thread stands for: 1 (or absent) draws the default hairline,
+   * higher draws thicker. Set as the `--w` custom property, so the stylesheet
+   * can scale it on hover instead of being overridden by an inline width.
+   */
+  weight?: number;
 }
+
+/**
+ * How hovering a node decides what lights up.
+ *
+ * "posts": follow the posts around the hovered node and light everything they
+ * touch — right for a graph whose nodes are posts joined through tags, where
+ * the interesting thing is a path.
+ *
+ * "neighbors": light the hovered node and what it links to directly — right
+ * for a graph whose edges mean something on their own, like two themes that
+ * co-occur, where a two-step path would say nothing.
+ */
+export type TraceMode = "posts" | "neighbors";
 
 export interface ForceGraphOptions {
   /** Called once per node after it is created (and after the drag guard). */
   onNode?: (el: SVGAElement, spec: NodeSpec) => void;
+  /** Hover behaviour; defaults to "posts". */
+  trace?: TraceMode;
 }
 
 export interface ForceGraph {
@@ -83,7 +113,7 @@ interface SimNode extends NodeSpec {
 interface SimLink {
   a: SimNode;
   b: SimNode;
-  owner: SimNode;
+  owner?: SimNode;
   len: number;
   line: SVGLineElement;
 }
@@ -115,6 +145,7 @@ export function createForceGraph(
   let running = false;
   let focus: SimNode | null = null;
   let dragged = false;
+  const trace = options.trace ?? "posts";
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function build(specs: NodeSpec[], linkSpecs: LinkSpec[]) {
@@ -129,7 +160,8 @@ export function createForceGraph(
     const byId = new Map<string, SimNode>();
     for (const spec of specs) {
       const el = document.createElementNS(NS, "a");
-      el.setAttribute("href", spec.href);
+      if (spec.href) el.setAttribute("href", spec.href);
+      else el.setAttribute("tabindex", "0");
       const classes = ["fg-node", `fg-node--${spec.kind}`];
       if (spec.quiet) classes.push("fg-node--quiet");
       if (spec.current) classes.push("fg-node--current");
@@ -170,10 +202,13 @@ export function createForceGraph(
     for (const spec of linkSpecs) {
       const a = byId.get(spec.a);
       const b = byId.get(spec.b);
-      const owner = byId.get(spec.owner);
-      if (!a || !b || !owner) continue;
+      const owner = spec.owner ? byId.get(spec.owner) : undefined;
+      if (!a || !b || (spec.owner && !owner)) continue;
       const line = document.createElementNS(NS, "line");
-      if (owner.color) line.style.stroke = owner.color;
+      if (owner?.color) line.style.stroke = owner.color;
+      if (spec.weight && spec.weight > 1) {
+        line.style.setProperty("--w", `${(1.5 + (spec.weight - 1) * 0.9).toFixed(2)}px`);
+      }
       linkLayer.appendChild(line);
       links.push({ a, b, owner, len: spec.len, line });
       a.adj.push(b);
@@ -276,16 +311,26 @@ export function createForceGraph(
     svg.classList.toggle("is-focus", !!node);
     const on = new Set<SimNode>();
     const lit = new Set<SimNode>(); // posts whose threads light up
+    const direct = new Set<SimLink>(); // threads of the focused node itself
     if (node) {
       on.add(node);
-      const related =
-        node.kind === "post" ? [node] : node.adj.filter((n) => n.kind === "post");
-      for (const post of related) {
-        lit.add(post);
-        on.add(post);
-        for (const n of post.adj) {
-          if (n.kind === "cat" || (n.kind === "tag" && node.kind !== "tag"))
-            on.add(n);
+      if (trace === "neighbors") {
+        for (const n of node.adj) on.add(n);
+        for (const l of links) {
+          if (l.a === node || l.b === node) direct.add(l);
+        }
+      } else {
+        const related =
+          node.kind === "post"
+            ? [node]
+            : node.adj.filter((n) => n.kind === "post");
+        for (const post of related) {
+          lit.add(post);
+          on.add(post);
+          for (const n of post.adj) {
+            if (n.kind === "theme" || (n.kind === "tag" && node.kind !== "tag"))
+              on.add(n);
+          }
         }
       }
     }
@@ -293,7 +338,9 @@ export function createForceGraph(
     for (const l of links) {
       l.line.classList.toggle(
         "is-on",
-        lit.has(l.owner) && on.has(l.a) && on.has(l.b),
+        trace === "neighbors"
+          ? direct.has(l)
+          : !!l.owner && lit.has(l.owner) && on.has(l.a) && on.has(l.b),
       );
     }
   }

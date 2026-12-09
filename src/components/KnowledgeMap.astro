@@ -1,33 +1,47 @@
 ---
 /**
- * Knowledge map for the posts index: topics, posts and tags as one graph.
+ * Knowledge map for the posts index: how the themes written about connect.
  *
  * With JavaScript, from 36rem up, it is a force-directed graph (see
  * src/scripts/forceGraph.ts). Without JavaScript, and on phones where a
- * labelled graph does not fit, the same data is a tree of real links: topic,
- * then its posts, then each post's tags.
+ * labelled graph does not fit, the same archive is a tree of real links:
+ * topic, then its posts, then each post's tags.
  *
- * The graph is built to stay readable as the archive grows:
- *  - past 10 posts (or 24 tags) it drops tags that sit on a single post, since
- *    they add a node but no connection;
- *  - past 12 posts it hides post titles until a post is hovered or traced;
- *  - clicking a topic redraws the graph with only that topic's posts, where
- *    both of those rules are applied again to the smaller set;
- *  - topics and tags are sized by how many posts they connect.
+ * WHAT THE GRAPH DRAWS, and why it is themes rather than posts or tags:
  *
- * Clicking a tag (graph or tree) toggles the hub's tag filter (TagFilter.astro)
- * rather than leaving the page. The whole map can be closed, and stays closed
- * on the next visit.
+ *  - Nodes are themes (src/utils/themes.ts), sized by how many posts carry
+ *    them and coloured by the category most of those posts sit in.
+ *  - An edge joins two themes that appear on the same post, and is drawn
+ *    thicker the more posts carry both. So the edges ARE the archive: a post
+ *    is a vote for a connection rather than a dot of its own.
+ *  - Clicking a theme opens it: that theme in the middle, its most recent
+ *    posts around it, and the other themes those posts carry, so the bridges
+ *    out of the theme stay visible.
+ *
+ * The point of all that is that the drawing stays the same size as the archive
+ * grows. The theme vocabulary is closed and small, so the overview is ~10
+ * nodes at 9 posts and ~10 nodes at 900, while every post makes its edges
+ * heavier and the shape of the whole more definite. The earlier version drew a
+ * node per post and per tag, which meant it had to start hiding things (single
+ * use tags, then post titles) at the exact point the archive got interesting.
+ *
+ * Tags are deliberately NOT in the graph. There are more of them than posts
+ * and most are used once, so they make nodes without making connections; they
+ * live in the complete, filterable chip list below instead.
+ *
+ * Clicking a tag (chip list or tree) toggles the hub's tag filter
+ * (TagFilter.astro) rather than leaving the page. The whole map can be closed,
+ * and stays closed on the next visit.
  */
 import {
   postHref,
   postSlug,
-  categoryHref,
   tagHref,
   type Lang,
   type CategoryGroup,
 } from "../utils/i18n";
 import { categoryColor } from "../utils/categoryColor";
+import { themeLabel, type Theme } from "../utils/themes";
 
 interface Props {
   groups: CategoryGroup[];
@@ -58,38 +72,63 @@ const allTags = [...tagCounts].sort(
 const TAGS_SHOWN = 12;
 const extraTags = Math.max(0, allTags.length - TAGS_SHOWN);
 
-// Everything the graph needs, handed to the browser as JSON.
+// Every theme in play, with the number of posts carrying it and a tally of
+// the categories those posts sit in. A theme is drawn in the colour of the
+// category most of its posts belong to, which keeps the graph in the site's
+// existing colour language without needing category nodes of its own.
+const themeStats = new Map<string, { n: number; cats: Map<string, number> }>();
+for (const g of groups) {
+  for (const post of g.posts) {
+    for (const theme of post.data.themes) {
+      const stat = themeStats.get(theme) ?? { n: 0, cats: new Map() };
+      stat.n += 1;
+      stat.cats.set(g.name, (stat.cats.get(g.name) ?? 0) + 1);
+      themeStats.set(theme, stat);
+    }
+  }
+}
+
+// Everything the graph needs, handed to the browser as JSON. The edges are
+// worked out in the browser rather than here, because opening a theme
+// recomputes them over a subset.
 const data = {
-  tagBase: en ? "/en/tag" : "/tag",
-  cats: groups.map((g) => ({
-    slug: g.slug,
-    name: g.name,
-    href: categoryHref(g.slug, lang),
-    color: categoryColor(g.name),
-  })),
+  themes: [...themeStats]
+    .sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))
+    .map(([slug, stat]) => ({
+      slug,
+      label: themeLabel(slug as Theme, lang),
+      n: stat.n,
+      color: categoryColor(
+        [...stat.cats].sort((a, b) => b[1] - a[1])[0][0],
+      ),
+    })),
   posts: groups.flatMap((g) =>
     g.posts.map((post) => ({
       slug: postSlug(post),
       title: post.data.title,
       href: postHref(post),
-      cat: g.slug,
-      tags: post.data.tags,
+      color: categoryColor(g.name),
+      themes: post.data.themes as string[],
+      date: post.data.publishedAt.toISOString(),
     })),
   ),
   text: en
     ? {
-        all: "Show all topics",
-        topicPage: "Open topic page",
+        all: "Show all themes",
         only: "Showing only",
-        singles: "Tags used on a single post are left out here.",
-        quiet: "Hover a post to see its title.",
+        post1: "1 post",
+        posts: "{n} posts",
+        weights: "A thicker thread means more posts carry both themes.",
+        trimmed:
+          "Drawing the {n} most recent posts in this theme; the list below has them all.",
       }
     : {
         all: "顯示全部主題",
-        topicPage: "前往主題頁",
         only: "只顯示",
-        singles: "只出現在一篇文章的標籤在這裡省略。",
-        quiet: "滑過文章節點可以看到標題。",
+        post1: "1 篇",
+        posts: "{n} 篇",
+        weights: "線越粗，表示同時帶這兩個主題的文章越多。",
+        trimmed: "只畫出這個主題最近 {n} 篇，完整清單在下方。",
       },
 };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
@@ -103,8 +142,8 @@ const t = {
     : "拖曳調整高度，連點兩下還原",
   moreTags: en ? "Show all tags" : "顯示全部標籤",
   graphHint: en
-    ? "Hover to trace connections, drag to rearrange, click a topic to focus on it. "
-    : "滑過節點看連結，拖曳可以重新排列，點主題可以只看該主題。",
+    ? "Hover to trace connections, drag to rearrange, click a theme to see its posts. "
+    : "滑過節點看連結，拖曳可以重新排列，點主題可以看它的文章。",
   hint: en ? "Click a tag to filter the list below." : "點標籤可以篩選下方文章。",
 };
 ---
@@ -123,7 +162,6 @@ const t = {
     <p class="kscope" data-kscope hidden>
       <span data-kscope-label></span>
       <button type="button" class="uwp-link" data-kscope-all></button>
-      <a class="uwp-link" data-kscope-link></a>
     </p>
 
     <div class="kgraph fg" data-kgraph>
@@ -251,24 +289,28 @@ const t = {
   } from "../scripts/forceGraph";
 
   interface MapData {
-    tagBase: string;
-    cats: { slug: string; name: string; href: string; color: string }[];
+    themes: { slug: string; label: string; n: number; color: string }[];
     posts: {
       slug: string;
       title: string;
       href: string;
-      cat: string;
-      tags: string[];
+      color: string;
+      themes: string[];
+      date: string;
     }[];
-    text: Record<"all" | "topicPage" | "only" | "singles" | "quiet", string>;
+    text: Record<
+      "all" | "only" | "post1" | "posts" | "weights" | "trimmed",
+      string
+    >;
   }
 
-  /** Past these sizes the graph stops drawing single-use tags / post titles. */
-  const SINGLES_MAX_POSTS = 10;
-  const SINGLES_MAX_TAGS = 24;
-  const TITLES_MAX_POSTS = 12;
-  /** Hard ceiling on tag nodes; the most-connected ones are kept. */
-  const MAX_TAGS = 40;
+  /**
+   * Most posts drawn around an opened theme. A theme can hold any number of
+   * them, but past a dozen the opened view is the hairball this map exists to
+   * avoid — and the tree below already lists every post, so nothing is lost by
+   * drawing the recent ones and saying so.
+   */
+  const MAX_OPEN_POSTS = 12;
 
   (() => {
     const wrap = document.querySelector<HTMLElement>("[data-kmap]");
@@ -341,22 +383,33 @@ const t = {
     const scopeBar = wrap.querySelector<HTMLElement>("[data-kscope]");
     const scopeLabel = wrap.querySelector<HTMLElement>("[data-kscope-label]");
     const scopeAll = wrap.querySelector<HTMLButtonElement>("[data-kscope-all]");
-    const scopeLink = wrap.querySelector<HTMLAnchorElement>("[data-kscope-link]");
     const note = wrap.querySelector<HTMLElement>("[data-knote]");
 
-    /** Topic slug the graph is narrowed to, or null for the whole archive. */
+    /** Theme the graph is opened on, or null for the whole archive. */
     let scope: string | null = null;
 
     const graph = createForceGraph(graphEl, svg, {
+      // Each edge means something on its own here (two themes on one post), so
+      // hovering should light exactly what the node touches, not a path.
+      trace: "neighbors",
       onNode(el, spec) {
-        if (spec.kind !== "cat") return;
-        // A topic node narrows the graph to that topic (and back again).
-        const slug = spec.id.slice(4);
+        if (spec.kind !== "theme") return;
+        // A theme node opens the theme (and closes it again).
+        const slug = spec.id.slice("theme:".length);
+        el.dataset.kmapTheme = slug;
         el.setAttribute("role", "button");
         el.setAttribute("aria-pressed", scope === slug ? "true" : "false");
+        const toggle = () => show(scope === slug ? null : slug);
         el.addEventListener("click", (e) => {
           e.preventDefault();
-          show(scope === slug ? null : slug);
+          toggle();
+        });
+        // A theme has no page of its own, so the node is not a real link and
+        // does not get Enter / Space for free.
+        el.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          toggle();
         });
       },
     });
@@ -423,95 +476,149 @@ const t = {
       });
     }
 
+    /** "3 posts" / "1 post", in the reader's language. */
+    const countLabel = (n: number) =>
+      n === 1 ? data.text.post1 : data.text.posts.replace("{n}", String(n));
+
+    type ThemeData = MapData["themes"][number];
+
+    /**
+     * Roughly how wide a theme label is drawn, in px: the labels are a word or
+     * two of display text at 15px, and a CJK character takes about twice the
+     * room of a Latin one. Used for the collision radius, because a theme name
+     * is far wider than its circle — "Building in public" needs three times
+     * the room "引導" does, and a fixed radius tuned for one overlaps in the
+     * other language.
+     */
+    const labelWidth = (label: string) =>
+      [...label].reduce(
+        (w, ch) => w + (/[\u2e80-\u9fff\uff00-\uffef]/.test(ch) ? 15 : 8),
+        0,
+      );
+
+    const themeNode = (t: ThemeData, current = false): NodeSpec => ({
+      id: `theme:${t.slug}`,
+      kind: "theme",
+      label: t.label,
+      full: `${t.label} · ${countLabel(t.n)}`,
+      color: t.color,
+      // Square root, so a theme holding 40 posts reads as bigger than one
+      // holding 4 without being ten times the circle — and without the flat
+      // ceiling the old category nodes hit at 10 posts, past which every hub
+      // looked identical however much it had grown.
+      r: 10 + Math.sqrt(t.n) * 4.2,
+      cr: Math.max(58, labelWidth(t.label) / 2 + 18),
+      current,
+    });
+
     function show(next: string | null) {
+      const previous = scope;
+      // Opening or closing a theme rebuilds every node, which drops keyboard
+      // focus on the floor: a reader who opened a theme with Enter would have
+      // no way back to it. Remember whether focus was in the graph, and put it
+      // back on the theme just opened or closed.
+      const refocus = !!document.activeElement && graphEl.contains(document.activeElement);
       scope = next;
-      const posts = scope
-        ? data.posts.filter((p) => p.cat === scope)
-        : data.posts;
-
-      const counts = new Map<string, number>();
-      for (const p of posts)
-        for (const tag of p.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-
-      const singles =
-        posts.length <= SINGLES_MAX_POSTS && counts.size <= SINGLES_MAX_TAGS;
-      const titles = posts.length <= TITLES_MAX_POSTS;
-      const tags = [...counts]
-        .filter(([, n]) => singles || n >= 2)
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-        .slice(0, MAX_TAGS);
-      const drawn = new Set(tags.map(([tag]) => tag));
-
+      const byTheme = new Map(data.themes.map((t) => [t.slug, t]));
       const nodes: NodeSpec[] = [];
       const links: LinkSpec[] = [];
-      for (const cat of data.cats) {
-        const size = posts.filter((p) => p.cat === cat.slug).length;
-        if (!size) continue;
-        nodes.push({
-          id: `cat:${cat.slug}`,
-          kind: "cat",
-          label: cat.name,
-          full: cat.name,
-          href: cat.href,
-          color: cat.color,
-          r: 14 + Math.min(size, 10),
-          cr: 46,
-        });
-      }
-      for (const p of posts) {
-        const cat = data.cats.find((c) => c.slug === p.cat);
-        const id = `post:${p.slug}`;
-        nodes.push({
-          id,
-          kind: "post",
-          label: clipTitle(p.title),
-          full: p.title,
-          href: p.href,
-          color: cat?.color,
-          r: 9,
-          cr: titles ? 66 : 24,
-          quiet: !titles,
-        });
-        links.push({ a: `cat:${p.cat}`, b: id, owner: id, len: 120 });
-        for (const tag of p.tags) {
-          if (drawn.has(tag))
-            links.push({ a: id, b: `tag:${tag}`, owner: id, len: 96 });
+      let hidden = 0;
+
+      if (!scope) {
+        // --- Overview: every theme, joined where they share a post --------
+        for (const t of data.themes) nodes.push(themeNode(t));
+
+        // How many posts carry both themes of a pair. That count IS the edge:
+        // it is what makes the drawing grow in weight rather than in size.
+        const pairs = new Map<string, number>();
+        for (const p of data.posts) {
+          const own = [...new Set(p.themes)].sort();
+          for (let i = 0; i < own.length; i++) {
+            for (let j = i + 1; j < own.length; j++) {
+              const key = `${own[i]}|${own[j]}`;
+              pairs.set(key, (pairs.get(key) ?? 0) + 1);
+            }
+          }
         }
-      }
-      for (const [tag, n] of tags) {
-        nodes.push({
-          id: `tag:${tag}`,
-          kind: "tag",
-          label: `#${tag}`,
-          full: `#${tag} (${n})`,
-          href: `${data.tagBase}/${tag}/`,
-          r: 4 + Math.min(n, 8) * 1.1,
-          cr: 34,
-          tag,
-        });
+        for (const [key, weight] of pairs) {
+          const [a, b] = key.split("|");
+          links.push({
+            a: `theme:${a}`,
+            b: `theme:${b}`,
+            // A stronger tie pulls the two themes closer together, so related
+            // themes end up as a cluster rather than an even ring.
+            len: 190 - Math.min(weight, 6) * 14,
+            weight,
+          });
+        }
+      } else {
+        // --- One theme opened: its posts, and where they bridge to --------
+        const all = data.posts
+          .filter((p) => p.themes.includes(scope as string))
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const posts = all.slice(0, MAX_OPEN_POSTS);
+        hidden = all.length - posts.length;
+
+        const centre = byTheme.get(scope);
+        if (centre) nodes.push(themeNode(centre, true));
+
+        // The other themes these posts carry: the bridges out of this one.
+        const bridges = new Set<string>();
+        for (const p of posts) {
+          for (const t of p.themes) if (t !== scope) bridges.add(t);
+        }
+        for (const slug of bridges) {
+          const t = byTheme.get(slug);
+          if (t) nodes.push(themeNode(t));
+        }
+
+        for (const p of posts) {
+          const id = `post:${p.slug}`;
+          nodes.push({
+            id,
+            kind: "post",
+            label: clipTitle(p.title),
+            full: p.title,
+            href: p.href,
+            color: p.color,
+            r: 9,
+            cr: 66,
+          });
+          for (const t of p.themes) {
+            links.push({
+              a: id,
+              b: `theme:${t}`,
+              owner: id,
+              len: t === scope ? 112 : 136,
+            });
+          }
+        }
       }
 
       graph.setData(nodes, links);
-      syncTags();
+      if (refocus) {
+        const slug = scope ?? previous;
+        graphEl
+          .querySelector<SVGAElement>(`[data-kmap-theme="${slug}"]`)
+          ?.focus();
+      }
 
-      // Say what the graph is leaving out, so nothing is silently missing.
-      const cat = data.cats.find((c) => c.slug === scope);
-      if (scopeBar && scopeLabel && scopeAll && scopeLink) {
-        scopeBar.hidden = !cat;
-        if (cat) {
-          scopeLabel.textContent = `${data.text.only}: ${cat.name} (${posts.length})`;
+      const open = scope ? byTheme.get(scope) : undefined;
+      if (scopeBar && scopeLabel && scopeAll) {
+        scopeBar.hidden = !open;
+        if (open) {
+          scopeLabel.textContent =
+            `${data.text.only}: ${open.label} (${countLabel(open.n)})`;
           scopeAll.textContent = data.text.all;
-          scopeLink.textContent = `${data.text.topicPage} →`;
-          scopeLink.href = cat.href;
         }
       }
+      // Say what the graph is leaving out, so nothing is silently missing.
       if (note) {
-        note.textContent = [
-          singles ? "" : data.text.singles,
-          titles ? "" : data.text.quiet,
-        ]
-          .filter(Boolean)
-          .join(" ");
+        note.textContent = scope
+          ? hidden > 0
+            ? data.text.trimmed.replace("{n}", String(MAX_OPEN_POSTS))
+            : ""
+          : data.text.weights;
       }
     }
 
