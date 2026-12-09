@@ -3,8 +3,8 @@ title: "When AI Does the Work, Who Teaches Us Taste?"
 tldr: "This week AI finished 41% of real freelance jobs at professional quality, and its best critic says what it still lacks is judgment and taste. People learn taste the same way, by doing junior work and having someone point at what's off. If AI takes the junior work, mentoring can't stay a perk. It has to become the curriculum, designed on purpose."
 description: "As AI takes the junior work that used to train our judgment, mentoring has to become a designed curriculum for taste, not a perk."
 category: "L&D"
-themes: ["coaching-mentoring", "ai-and-learning"]
-tags: ["judgment", "mentoring", "coaching", "learning-design", "ai-and-work", "apprenticeship"]
+themes: ["coaching-mentoring", "ai-and-learning", "learning-design"]
+tags: ["judgment", "mentoring", "coaching", "ai-and-work", "apprenticeship"]
 publishedAt: 2026-11-11
 draft: false
 lang: "en"
