@@ -1252,7 +1252,7 @@ a.card-link > .uwp-card { height: 100%; }
 .fg-node--quiet:focus-visible text,
 .fg-node--quiet.is-on text { opacity: 1; }
 
-.fg-node--theme circle { fill: var(--c); }
+.fg-node--theme circle { fill: var(--c, var(--uwp-color-text-subtle)); }
 .fg-node--theme text {
   font-family: var(--uwp-font-display);
   font-size: 15px;

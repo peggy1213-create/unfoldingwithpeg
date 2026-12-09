@@ -4,7 +4,7 @@ tldr: "AI 教練快速普及，數字看起來很漂亮，但多半是滿意度�
 description: "AI 教練的滿意度亮眼，但真正的考題是行為有沒有改變，要通過它需要為學習移轉而設計，而不是更好的機器人。"
 category: "L&D"
 themes: ["coaching-mentoring", "learning-design", "behavior-change"]
-tags: ["ai-coaching", "coaching", "learning-transfer", "kirkpatrick", "behavior-change", "learning-design", "self-efficacy"]
+tags: ["ai-coaching", "coaching", "learning-transfer", "kirkpatrick", "self-efficacy"]
 publishedAt: 2026-11-18
 draft: false
 lang: "zh-TW"

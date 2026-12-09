@@ -4,7 +4,7 @@ tldr: "We treat mindset, gratitude, and resilience as solo self-improvement proj
 description: "Why mindset, gratitude, and resilience depend on peer norms and social scaffolding rather than solo willpower alone."
 category: "L&D"
 themes: ["peer-learning", "personal-growth"]
-tags: ["growth-mindset", "peer-learning", "mentoring"]
+tags: ["growth-mindset", "mentoring"]
 publishedAt: 2026-11-26
 draft: false
 lang: "en"

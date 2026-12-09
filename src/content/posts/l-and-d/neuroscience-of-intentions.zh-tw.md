@@ -4,7 +4,7 @@ tldr: "設定意圖不是宇宙魔法。神經科學顯示，明確的目標會�
 description: "明確意圖能啟動前額葉並透過神經可塑性重塑習慣，讓顯化從空想變成有科學根據的注意力與行動訓練。"
 category: "L&D"
 themes: ["behavior-change", "personal-growth"]
-tags: ["neuroscience", "behavior-change", "habits", "goal-setting"]
+tags: ["neuroscience", "habits", "goal-setting"]
 publishedAt: 2026-12-02
 draft: false
 lang: "zh-TW"

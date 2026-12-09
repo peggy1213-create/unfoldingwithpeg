@@ -4,7 +4,7 @@ tldr: "Setting intentions isn't cosmic magic. Neuroscience shows clear goals eng
 description: "Clear intentions engage executive brain networks and neuroplasticity, turning manifestation from wishful thinking into deliberate attention and habit training."
 category: "L&D"
 themes: ["behavior-change", "personal-growth"]
-tags: ["neuroscience", "behavior-change", "habits", "goal-setting"]
+tags: ["neuroscience", "habits", "goal-setting"]
 publishedAt: 2026-12-02
 draft: false
 lang: "en"

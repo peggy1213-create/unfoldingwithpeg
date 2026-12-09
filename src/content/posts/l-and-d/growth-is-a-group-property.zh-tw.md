@@ -4,7 +4,7 @@ tldr: "我們常把心態、感恩與韌性當成個人的自我修煉。但橫�
 description: "為何成長心態、感恩與心理韌性不只是個人意志力的課題，而是高度依賴同儕環境與社會支持網絡。"
 category: "L&D"
 themes: ["peer-learning", "personal-growth"]
-tags: ["growth-mindset", "peer-learning", "mentoring"]
+tags: ["growth-mindset", "mentoring"]
 publishedAt: 2026-11-26
 draft: false
 lang: "zh-TW"

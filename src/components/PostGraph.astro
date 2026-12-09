@@ -1,24 +1,32 @@
 ---
 /**
- * Neighbourhood graph for a single post: the post in the centre, its tags
- * around it, and the other posts that share any of those tags, each joined
- * through the tag they have in common. It shows why posts are related, and
- * stays small however large the archive grows (it never draws more than
+ * Neighbourhood graph for a single post: the post in the centre, its themes
+ * and tags around it, and the other posts that share any of them, each joined
+ * through what they have in common. It shows why posts are related, and stays
+ * small however large the archive grows (it never draws more than
  * MAX_NEIGHBOURS other posts).
  *
- * Renders nothing when no other post shares a tag, since the graph would then
- * be the post and its own tags with nothing to connect to. Needs JavaScript and
- * 36rem of width; the related-post cards below it carry the same links as text.
+ * Themes count double when ranking neighbours, and are drawn larger: a theme
+ * says what a post is about, a tag only what it mentions. They also have to be
+ * here at all — a tag that merely repeated one of its post's themes has been
+ * removed, so two posts about the same thing may now share no tag.
+ *
+ * Renders nothing when no other post shares anything, since the graph would
+ * then be the post and its own labels with nothing to connect to. Needs
+ * JavaScript and 36rem of width; the related-post cards below it carry the
+ * same links as text.
  */
 import {
   getPostsByLang,
   postHref,
   postSlug,
   tagHref,
+  themeHref,
   type Post,
   type Lang,
 } from "../utils/i18n";
 import { categoryColor } from "../utils/categoryColor";
+import { themeLabel } from "../utils/themes";
 
 interface Props {
   post: Post;
@@ -29,13 +37,27 @@ const MAX_NEIGHBOURS = 12;
 
 const { post, lang } = Astro.props;
 const en = lang === "en";
-const mine = new Set(post.data.tags);
+const color = categoryColor(post.data.category);
+const myThemes = new Set<string>(post.data.themes);
+const myTags = new Set(post.data.tags);
 
+// What this post shares with each other post, as connector ids. Themes are
+// weighted double when picking which neighbours to draw.
 const neighbours = (await getPostsByLang(lang)) // newest first
-  .filter((p) => p.id !== post.id)
-  .map((p) => ({ p, shared: p.data.tags.filter((tag) => mine.has(tag)) }))
-  .filter((n) => n.shared.length > 0)
-  .sort((a, b) => b.shared.length - a.shared.length)
+  .map((p) => {
+    const themes = p.data.themes.filter((t) => myThemes.has(t));
+    const tags = p.data.tags.filter((t) => myTags.has(t));
+    return {
+      p,
+      shared: [
+        ...themes.map((t) => `theme:${t}`),
+        ...tags.map((t) => `tag:${t}`),
+      ],
+      score: themes.length * 2 + tags.length,
+    };
+  })
+  .filter((n) => n.p.id !== post.id && n.shared.length > 0)
+  .sort((a, b) => b.score - a.score)
   .slice(0, MAX_NEIGHBOURS);
 
 const data = {
@@ -43,9 +65,24 @@ const data = {
     slug: postSlug(post),
     title: post.data.title,
     href: postHref(post),
-    color: categoryColor(post.data.category),
+    color,
   },
-  tags: post.data.tags.map((tag) => ({ tag, href: tagHref(tag, lang) })),
+  connectors: [
+    ...post.data.themes.map((theme) => ({
+      id: `theme:${theme}`,
+      kind: "theme" as const,
+      label: themeLabel(theme, lang),
+      href: themeHref(theme, lang),
+      color,
+    })),
+    ...post.data.tags.map((tag) => ({
+      id: `tag:${tag}`,
+      kind: "tag" as const,
+      label: `#${tag}`,
+      href: tagHref(tag, lang),
+      tag,
+    })),
+  ],
   others: neighbours.map(({ p, shared }) => ({
     slug: postSlug(p),
     title: p.data.title,
@@ -58,8 +95,8 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
 const heading = en ? "How this post connects" : "這篇文章的連結";
 const hint = en
-  ? "Posts that share a tag with this one. Hover to trace a connection, drag to rearrange."
-  : "和這篇文章有共同標籤的文章。滑過節點看連結，拖曳可以重新排列。";
+  ? "Posts that share a theme or a tag with this one. Hover to trace a connection, drag to rearrange."
+  : "和這篇文章有共同主題或標籤的文章。滑過節點看連結，拖曳可以重新排列。";
 ---
 
 {
@@ -93,7 +130,14 @@ const hint = en
   }
   interface GraphData {
     current: PostRef;
-    tags: { tag: string; href: string }[];
+    connectors: {
+      id: string;
+      kind: "theme" | "tag";
+      label: string;
+      href: string;
+      color?: string;
+      tag?: string;
+    }[];
     others: (PostRef & { shared: string[] })[];
   }
 
@@ -122,19 +166,21 @@ const hint = en
     ];
     const links: LinkSpec[] = [];
 
-    for (const { tag, href } of data.tags) {
-      const uses = data.others.filter((o) => o.shared.includes(tag)).length;
+    for (const c of data.connectors) {
+      const uses = data.others.filter((o) => o.shared.includes(c.id)).length;
+      const isTheme = c.kind === "theme";
       nodes.push({
-        id: `tag:${tag}`,
-        kind: "tag",
-        label: `#${tag}`,
-        full: `#${tag}`,
-        href,
-        r: 4 + Math.min(uses, 8) * 1.1,
-        cr: 34,
-        tag,
+        id: c.id,
+        kind: c.kind,
+        label: c.label,
+        full: c.label,
+        href: c.href,
+        color: c.color,
+        r: (isTheme ? 7 : 4) + Math.min(uses, 8) * 1.1,
+        cr: isTheme ? 48 : 34,
+        tag: c.tag,
       });
-      links.push({ a: here, b: `tag:${tag}`, owner: here, len: 96 });
+      links.push({ a: here, b: c.id, owner: here, len: isTheme ? 104 : 96 });
     }
     for (const other of data.others) {
       const id = `post:${other.slug}`;
@@ -149,8 +195,8 @@ const hint = en
         cr: titles ? 66 : 24,
         quiet: !titles,
       });
-      for (const tag of other.shared)
-        links.push({ a: `tag:${tag}`, b: id, owner: id, len: 110 });
+      for (const connector of other.shared)
+        links.push({ a: connector, b: id, owner: id, len: 110 });
     }
 
     root.dataset.graph = "on";

@@ -4,7 +4,7 @@ tldr: "Felix Rieseberg names four kinds of AI ambition, speed, altitude, depth, 
 description: "AI ambition is a self-efficacy problem, and the strongest source of self-efficacy, mastery experience, is something we can design."
 category: "AI"
 themes: ["ai-and-learning", "learning-design"]
-tags: ["self-efficacy", "learning-design", "prompting", "peer-learning"]
+tags: ["self-efficacy", "prompting", "peer-learning"]
 publishedAt: 2026-11-04
 draft: false
 lang: "en"

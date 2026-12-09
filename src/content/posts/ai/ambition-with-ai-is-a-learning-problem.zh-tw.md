@@ -4,7 +4,7 @@ tldr: "Felix Rieseberg 把用 AI 的野心分成四種，速度、高度、深�
 description: "用 AI 的野心其實是自我效能感的問題，而自我效能感最強的來源，成功經驗，是可以被設計的。"
 category: "AI"
 themes: ["ai-and-learning", "learning-design"]
-tags: ["self-efficacy", "learning-design", "prompting", "peer-learning"]
+tags: ["self-efficacy", "prompting", "peer-learning"]
 publishedAt: 2026-11-04
 draft: false
 lang: "zh-TW"

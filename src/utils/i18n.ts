@@ -136,8 +136,12 @@ export async function getCategoryGroups(lang: Lang): Promise<CategoryGroup[]> {
  *
  * Candidates are all other published posts in the SAME language (its own
  * translation lives in the other language, so it never appears here). Each is
- * scored by topical overlap — every shared tag counts 3, a shared category 2 —
- * and ties break by recency. Posts that share nothing still rank (score 0) and
+ * scored by topical overlap — every shared theme counts 4, every shared tag 3,
+ * a shared category 2 — and ties break by recency. A theme outranks a tag
+ * because it says what a post is about rather than what it mentions, and
+ * because a tag that duplicated one of its post's themes has been removed:
+ * without counting themes, two posts about the same thing can now share
+ * nothing. Posts that share nothing still rank (score 0) and
  * are ordered by recency, so the block fills to `limit` as long as that many
  * other posts exist. Returns fewer only when the archive is smaller than that.
  *
@@ -151,13 +155,18 @@ export async function getRelatedPosts(
   const pool = await getPostsByLang(post.data.lang); // published, newest first
   const myCategory = categorySlug(post);
   const myTags = new Set(post.data.tags);
+  const myThemes = new Set<string>(post.data.themes);
 
   return pool
     .filter((p) => p.id !== post.id)
     .map((p) => {
+      const sharedThemes = p.data.themes.filter((t) => myThemes.has(t)).length;
       const sharedTags = p.data.tags.filter((t) => myTags.has(t)).length;
       const sameCategory = categorySlug(p) === myCategory ? 1 : 0;
-      return { post: p, score: sharedTags * 3 + sameCategory * 2 };
+      return {
+        post: p,
+        score: sharedThemes * 4 + sharedTags * 3 + sameCategory * 2,
+      };
     })
     .sort(
       (a, b) =>

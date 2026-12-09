@@ -4,7 +4,7 @@ tldr: "AI coaching is spreading fast, and its numbers look great. But most of th
 description: "AI coaching reports glowing satisfaction scores, but behavior change is the real test, and passing it takes design for transfer, not a better bot."
 category: "L&D"
 themes: ["coaching-mentoring", "learning-design", "behavior-change"]
-tags: ["ai-coaching", "coaching", "learning-transfer", "kirkpatrick", "behavior-change", "learning-design", "self-efficacy"]
+tags: ["ai-coaching", "coaching", "learning-transfer", "kirkpatrick", "self-efficacy"]
 publishedAt: 2026-11-18
 draft: false
 lang: "en"

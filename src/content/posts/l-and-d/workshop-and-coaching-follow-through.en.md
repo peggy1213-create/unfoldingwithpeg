@@ -4,7 +4,7 @@ tldr: "Most facilitators still measure satisfaction, and 43.5 percent say the mi
 description: "Exit surveys measure the room, not the work. How to agree on behavioral indicators upfront, book the follow-up before the session, and build peer support that keeps the habit alive."
 category: "L&D"
 themes: ["learning-design", "facilitation", "behavior-change"]
-tags: ["facilitation", "learning-design", "behavior-change", "learning-transfer", "follow-through", "coaching"]
+tags: ["learning-transfer", "follow-through", "coaching"]
 publishedAt: "2026-12-08T09:00:00+08:00"
 draft: false
 lang: "en"
