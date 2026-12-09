@@ -294,15 +294,15 @@ A one-time move, needed once per environment. The newsletter's four tables
 `job-tracker-db`; they now live in `newsletter-db`. Nothing is dropped until
 the copy has been checked.
 
-```powershell
-# 1. Create the database and paste the returned id into wrangler.jsonc,
-#    over "placeholder-replace-me" on the NEWSLETTER_DB binding.
-npx wrangler d1 create newsletter-db
+`newsletter-db` already exists in the Cloudflare account and its
+`database_id` is committed in `wrangler.jsonc`, so there is nothing to create.
+What remains:
 
-# 2. Create the tables, copy the rows, print the counts on both sides.
+```powershell
+# 1. Create the tables, copy the rows, print the counts on both sides.
 powershell -ExecutionPolicy Bypass -File scripts\split-newsletter-db.ps1
 
-# 3. Deploy, so the Worker reads and writes the new database.
+# 2. Deploy, so the Worker reads and writes the new database.
 npm run deploy
 ```
 

@@ -66,11 +66,10 @@
 		},
 		{
 			// Newsletter: subscribers, campaigns, deliveries, email_events.
-			// Create it with `npx wrangler d1 create newsletter-db` and paste the
-			// returned id over the placeholder below.
+			// Created with `npx wrangler d1 create newsletter-db`.
 			"binding": "NEWSLETTER_DB",
 			"database_name": "newsletter-db",
-			"database_id": "placeholder-replace-me",
+			"database_id": "e68f0c52-61ed-445a-bd87-9d443f72a1ac",
 			"migrations_dir": "migrations/newsletter"
 		}
 	]
