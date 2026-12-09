@@ -367,12 +367,15 @@ These are not optional:
       addresses only)
 - [ ] `hello@` and `unsubscribe@` routed to a real inbox via Cloudflare Email
       Routing
-- [ ] **The SNS webhook live and tested.** Without
-      `/api/newsletter/ses-events`, hard bounces and complaints accumulate
-      invisibly, every later send repeats them, and the rate that mailbox
-      providers judge the domain on climbs until SES suspends the account.
-      See "Wiring up the SNS webhook" below — two of its three steps have a
-      silent failure mode.
+- [x] **The SNS webhook live and tested** — confirmed 2026-12-09, topic
+      `ses-newsletter-events` in `ap-southeast-2`. Proven with the mailbox
+      simulator: SES sent, the bounce arrived 0.8s later, and the address
+      suppressed itself to `bounced` with the delivery marked to match.
+      It has to stay working: without `/api/newsletter/ses-events`, hard
+      bounces and complaints accumulate invisibly, every later send repeats
+      them, and the rate mailbox providers judge the domain on climbs until
+      SES suspends the account. See "Wiring up the SNS webhook" below before
+      changing anything about it.
 - [ ] SES account-level suppression list enabled, as a second net
 - [ ] Secrets set — **never in `wrangler.jsonc`, this repo is public**:
       ```
