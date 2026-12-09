@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { THEME_SLUGS } from "./utils/themes";
 
 // Kebab-case, lowercase, no leading/trailing/double dashes (e.g. "learning-design").
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -38,6 +39,21 @@ const posts = defineCollection({
         "Politics",
         "Career",
       ]),
+      // What the post is ABOUT: 1-3 values from the closed vocabulary in
+      // src/utils/themes.ts. This is the layer the knowledge map draws, so the
+      // graph stays a bounded size as the archive grows — see the comment at
+      // the top of that file for how themes differ from `category` and `tags`.
+      // Required on every post, and both language files must carry the same
+      // set (enforced by the "validate-translations" integration).
+      themes: z
+        .array(z.enum(THEME_SLUGS))
+        .min(1, "at least 1 theme is required")
+        .max(3, "at most 3 themes are allowed (pick what the post is about)")
+        .refine((t) => new Set(t).size === t.length, {
+          message: "themes must not repeat",
+        }),
+      // What the post MENTIONS: free specifics, used by the tag filter and
+      // /tag/… pages rather than by the map.
       tags: z
         .array(z.string().regex(KEBAB, "tags must be lowercase kebab-case"))
         .min(1, "at least 1 tag is required")
@@ -108,7 +124,8 @@ const posts = defineCollection({
  *   src/content/issues/<slug>.<lang>.md
  *
  * Deliberately close to `posts` but not the same collection:
- *   - no `category` (issues are not part of the knowledge map), and
+ *   - no `category` and no `themes` (issues are not part of the knowledge
+ *     map), and
  *   - `translationKey` is REQUIRED, not optional, because an issue only exists
  *     to be sent and a campaign sends the translation pair.
  *

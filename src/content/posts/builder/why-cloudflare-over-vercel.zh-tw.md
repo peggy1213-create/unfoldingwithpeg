@@ -3,7 +3,8 @@ title: "為什麼我選 Cloudflare 而不是 Vercel"
 tldr: "我最後選 Cloudflare 而不是 Vercel 來放個人網站，是因為之後想在網站上加一個聊天工具讓我可以「問我的網站」，而 Cloudflare 剛好把需要的元件都準備好了。Vercel 日常用起來還是比較舒服，我另一個網站就是放在 Vercel 上；如果只是要蓋一個單純的網站，Vercel 會是更好的選擇。"
 description: "一個非技術背景的創業者怎麼幫個人網站選主機，為什麼最後選了 Cloudflare。"
 category: "Builder"
-tags: [cloudflare, vercel, astro, hosting, stack-choice, builder, non-technical-founder]
+themes: ["building-in-public"]
+tags: ["cloudflare", "vercel", "astro", "hosting", "stack-choice", "non-technical-founder"]
 publishedAt: 2026-09-14
 updatedAt: 2026-09-14
 draft: false

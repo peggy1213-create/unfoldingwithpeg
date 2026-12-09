@@ -3,7 +3,8 @@ title: "Being Ambitious with AI Is a Learning Problem"
 tldr: "Felix Rieseberg names four kinds of AI ambition, speed, altitude, depth, range. The tactics are good, but the real blocker is self-efficacy, we don't try what we don't believe is possible. Bandura described four sources of that belief; Felix's stories cover three. The missing one, mastery experience, is the strongest, and it can be designed."
 description: "AI ambition is a self-efficacy problem, and the strongest source of self-efficacy, mastery experience, is something we can design."
 category: "AI"
-tags: ["ai-ambition", "self-efficacy", "learning-design", "prompting", "peer-learning"]
+themes: ["ai-and-learning", "learning-design"]
+tags: ["self-efficacy", "learning-design", "prompting", "peer-learning"]
 publishedAt: 2026-11-04
 draft: false
 lang: "en"

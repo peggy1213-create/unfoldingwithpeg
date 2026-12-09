@@ -3,6 +3,7 @@ title: "當白宮把 AI 安全陣營打成「邪教」，Google 正加速衝向 
 tldr: "白宮一份備忘錄把「有效利他主義」描述為助長 AI 末日論的邊緣教派，並點名 Anthropic 的 Dario Amodei 是核心人物；同一週，Google 卻毫不停歇地推進 Gemini 產品線：先是 Gemini 3.8 Live 上線會對嘴、有表情的動態虛擬人像，DeepMind 高層更透露 Gemini 4 已進入後訓練早期階段，盼提前發布。安全政治與產品競速，這週同時在加速。"
 description: "白宮備忘錄將 AI 安全陣營貼上邪教標籤、點名 Dario Amodei，同一週 Google 卻加速推進 Gemini 3.8 Live 與 Gemini 4，凸顯 AI 政治與產品競速的分裂節奏。"
 category: "AI"
+themes: ["ai-industry"]
 tags: ["ai-safety", "gemini", "anthropic", "ai-policy", "google-deepmind"]
 publishedAt: 2026-09-25
 draft: false

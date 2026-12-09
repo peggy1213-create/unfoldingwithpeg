@@ -3,7 +3,8 @@ title: "Manifestation Works Better When You Picture the Obstacle"
 tldr: "Strip manifestation of its magic and what remains is solid science, attention that notices what you rehearse, calm that makes planning possible, and small actions that compound. But the most popular step, vividly picturing the dream already come true, can quietly drain the energy you need. The missing ingredient is the obstacle, and a simple if-then plan for meeting it."
 description: "Manifestation's real mechanisms are attention, calm and repeated action, and its weakest step is the pure dream, which works better paired with the obstacle."
 category: "L&D"
-tags: ["manifestation", "personal-development", "goal-setting", "mental-contrasting", "habits", "self-efficacy", "learning-and-development"]
+themes: ["personal-growth", "behavior-change"]
+tags: ["manifestation", "goal-setting", "mental-contrasting", "habits", "self-efficacy"]
 publishedAt: 2026-11-21
 draft: false
 lang: "en"

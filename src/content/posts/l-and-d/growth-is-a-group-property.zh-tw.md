@@ -3,7 +3,8 @@ title: "成長是一種群體屬性"
 tldr: "我們常把心態、感恩與韌性當成個人的自我修煉。但橫跨 79 個國家、98 所大學諮商中心與 194 個世界衛生組織會員國的四項新研究顯示，個人成長高度仰賴同儕常模、多層次的社會鷹架，甚至日常的短暫互動。設計身處的環境，和鍛鍊意志力一樣重要。"
 description: "為何成長心態、感恩與心理韌性不只是個人意志力的課題，而是高度依賴同儕環境與社會支持網絡。"
 category: "L&D"
-tags: ["personal-development", "growth-mindset", "peer-learning", "mentoring"]
+themes: ["peer-learning", "personal-growth"]
+tags: ["growth-mindset", "peer-learning", "mentoring"]
 publishedAt: 2026-11-26
 draft: false
 lang: "zh-TW"

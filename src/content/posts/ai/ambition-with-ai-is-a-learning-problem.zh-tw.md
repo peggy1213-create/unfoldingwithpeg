@@ -3,7 +3,8 @@ title: "對 AI 更有野心，其實是一個學習問題"
 tldr: "Felix Rieseberg 把用 AI 的野心分成四種，速度、高度、深度、廣度。這些技巧都很實用，但真正卡住我們的是自我效能感，我們不會去嘗試自己不相信做得到的事。Bandura 提出自我效能感有四個來源，Felix 的故事涵蓋了其中三個。缺的那一個「成功經驗」偏偏最有力，而且是可以被設計的。"
 description: "用 AI 的野心其實是自我效能感的問題，而自我效能感最強的來源，成功經驗，是可以被設計的。"
 category: "AI"
-tags: ["ai-ambition", "self-efficacy", "learning-design", "prompting", "peer-learning"]
+themes: ["ai-and-learning", "learning-design"]
+tags: ["self-efficacy", "learning-design", "prompting", "peer-learning"]
 publishedAt: 2026-11-04
 draft: false
 lang: "zh-TW"

@@ -3,7 +3,8 @@ title: "Why I picked Cloudflare over Vercel for my Astro site"
 tldr: "I picked Cloudflare over Vercel for my personal site because I want to add a chat tool later that lets me query my own writing, and Cloudflare has all the pieces for that built in. Vercel is still the nicer everyday experience, I use it for my other site, and would be the better call for something simpler."
 description: "How a non-technical founder picked a hosting company for her personal site, and why Cloudflare turned out to be the right call."
 category: "Builder"
-tags: [cloudflare, vercel, astro, hosting, stack-choice, builder, non-technical-founder]
+themes: ["building-in-public"]
+tags: ["cloudflare", "vercel", "astro", "hosting", "stack-choice", "non-technical-founder"]
 publishedAt: 2026-09-14
 updatedAt: 2026-09-14
 draft: false

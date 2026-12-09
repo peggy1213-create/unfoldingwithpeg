@@ -3,6 +3,7 @@ title: "當 AI 把工作做完了，誰來教我們品味？"
 tldr: "這週 AI 以專業水準完成了 41% 的真實接案工作，而最懂它的評論者說，它還缺的是判斷力與品味。人學品味的方式其實一樣，靠做基層工作，再由有經驗的人指出哪裡不對。如果 AI 拿走了基層工作，mentoring 就不能再只是福利，它必須成為刻意設計的課程。"
 description: "當 AI 拿走過去訓練我們判斷力的基層工作，mentoring 就必須從福利變成一門刻意設計、專門培養品味的課程。"
 category: "L&D"
+themes: ["coaching-mentoring", "ai-and-learning"]
 tags: ["judgment", "mentoring", "coaching", "learning-design", "ai-and-work", "apprenticeship"]
 publishedAt: 2026-11-11
 draft: false

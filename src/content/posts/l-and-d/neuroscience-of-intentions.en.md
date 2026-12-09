@@ -3,7 +3,8 @@ title: "Your Brain Doesn't Manifest Wishes, It Trains Attention"
 tldr: "Setting intentions isn't cosmic magic. Neuroscience shows clear goals engage the prefrontal and anterior cingulate cortex, tune the salience network to spot relevant opportunities, and pair with process rehearsal and obstacle planning to rewire habits through neuroplasticity."
 description: "Clear intentions engage executive brain networks and neuroplasticity, turning manifestation from wishful thinking into deliberate attention and habit training."
 category: "L&D"
-tags: ["neuroscience", "behavior-change", "habits", "goal-setting", "learning"]
+themes: ["behavior-change", "personal-growth"]
+tags: ["neuroscience", "behavior-change", "habits", "goal-setting"]
 publishedAt: 2026-12-02
 draft: false
 lang: "en"

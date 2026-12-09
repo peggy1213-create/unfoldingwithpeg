@@ -3,7 +3,8 @@ title: "Growth Is a Group Property"
 tldr: "We treat mindset, gratitude, and resilience as solo self-improvement projects. Yet four new studies spanning 79 countries, 98 counseling centers, and 194 WHO nations show that personal growth depends heavily on peer norms, multi-layered social scaffolding, and even brief daily interactions. Designing your environment matters as much as training your willpower."
 description: "Why mindset, gratitude, and resilience depend on peer norms and social scaffolding rather than solo willpower alone."
 category: "L&D"
-tags: ["personal-development", "growth-mindset", "peer-learning", "mentoring"]
+themes: ["peer-learning", "personal-growth"]
+tags: ["growth-mindset", "peer-learning", "mentoring"]
 publishedAt: 2026-11-26
 draft: false
 lang: "en"

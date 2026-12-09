@@ -3,7 +3,8 @@ title: "有效的顯化，請把障礙也想進去"
 tldr: "把顯化的魔法成分拿掉，剩下的其實是扎實的科學，注意力會留意你反覆演練的事，平靜讓規劃成為可能，小行動會累積成改變。但最受歡迎的那一步，生動想像夢想已經成真，反而可能悄悄耗掉你需要的能量。缺少的那塊拼圖是障礙，以及一個面對它的「如果……就……」計畫。"
 description: "顯化真正的機制是注意力、平靜與重複行動，最弱的一環是只做美夢，把障礙一起想像進去才更有效。"
 category: "L&D"
-tags: ["manifestation", "personal-development", "goal-setting", "mental-contrasting", "habits", "self-efficacy", "learning-and-development"]
+themes: ["personal-growth", "behavior-change"]
+tags: ["manifestation", "goal-setting", "mental-contrasting", "habits", "self-efficacy"]
 publishedAt: 2026-11-21
 draft: false
 lang: "zh-TW"

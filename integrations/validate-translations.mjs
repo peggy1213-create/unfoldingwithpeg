@@ -40,6 +40,49 @@ function frontmatterValue(source, key) {
 }
 
 /**
+ * Pull a frontmatter *list* value out of the leading `---` block, in either
+ * YAML spelling:
+ *
+ *   themes: ["a", "b"]      (inline flow sequence — what the posts use)
+ *   themes:
+ *     - a
+ *     - b                   (block sequence)
+ *
+ * Returns undefined when the key is absent, or an array of unquoted strings.
+ * Deliberately a small hand parser rather than a YAML dependency: this runs at
+ * `astro:build:start`, before the content layer has parsed anything, and it
+ * only ever reads flat lists of slugs.
+ */
+function frontmatterList(source, key) {
+  const fm = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fm) return undefined;
+  const lines = fm[1].split(/\r?\n/);
+  const at = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l.trim()));
+  if (at === -1) return undefined;
+
+  const clean = (v) => v.trim().replace(/^["']|["']$/g, "");
+  const rest = lines[at].slice(lines[at].indexOf(":") + 1).trim();
+
+  if (rest.startsWith("[")) {
+    return rest
+      .replace(/^\[|\]$/g, "")
+      .split(",")
+      .map(clean)
+      .filter(Boolean);
+  }
+
+  // Block sequence: consume the "- item" lines that follow.
+  const out = [];
+  for (const line of lines.slice(at + 1)) {
+    const m = line.match(/^\s*-\s*(.+)$/);
+    if (!m) break;
+    const item = clean(m[1]);
+    if (item) out.push(item);
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+/**
  * Astro integration that fails the build when a post declares a
  * `translationKey` but no post in the *other* language shares it. Catches
  * broken translation links (typos, deleted counterparts) before they ship.
@@ -56,6 +99,8 @@ export default function validateTranslations() {
         const newsletterLangsByKey = new Map();
         // "<collection>:<key>" -> Map<lang, raw newsletterSendAt string>
         const sendAtByKey = new Map();
+        // "posts:<key>" -> Map<lang, sorted theme slugs joined by ", ">
+        const themesByKey = new Map();
 
         for (const [collection, dir] of Object.entries(COLLECTION_DIRS)) {
           for (const file of walk(dir)) {
@@ -105,6 +150,17 @@ export default function validateTranslations() {
             }
 
             if (collection === "posts" && lang) {
+              // A theme is a node on the knowledge map, and the map is built
+              // per language from the same pair of files. If the two languages
+              // carried different themes, the same article would sit in a
+              // different place on the zh-TW map than on the en one. Compared
+              // as a sorted set, so order and duplicates don't matter.
+              const themes = frontmatterList(source, "themes");
+              if (themes) {
+                if (!themesByKey.has(id)) themesByKey.set(id, new Map());
+                themesByKey.get(id).set(lang, [...new Set(themes)].sort().join(", "));
+              }
+
               if (!newsletterLangsByKey.has(id)) {
                 newsletterLangsByKey.set(id, new Set());
               }
@@ -175,11 +231,38 @@ export default function validateTranslations() {
           }
         }
 
+        for (const [id, byLang] of themesByKey) {
+          const key = id.slice("posts:".length);
+          const langs = [...byLang.keys()];
+
+          if (byLang.size === 1) {
+            const only = langs[0];
+            const missing = only === "en" ? "zh-TW" : "en";
+            errors.push(
+              `  posts translationKey "${key}" sets \`themes\` only in ` +
+                `${only} — the ${missing} file must carry the same themes: ` +
+                `both languages are drawn on the knowledge map from the same ` +
+                `pair; files: ${filesByKey.get(id)?.join(", ") ?? "?"}`,
+            );
+            continue;
+          }
+
+          if (new Set(byLang.values()).size > 1) {
+            const shown = langs.map((l) => `${l}=[${byLang.get(l)}]`).join(", ");
+            errors.push(
+              `  posts translationKey "${key}" has conflicting \`themes\` ` +
+                `(${shown}) — both files must carry the same set, or the ` +
+                `article sits in a different place on each language's map`,
+            );
+          }
+        }
+
         if (errors.length > 0) {
           const message =
             `Translation problem(s) — every translationKey must exist in ` +
-            `both zh-TW and en, and \`newsletter: true\` / ` +
-            `\`newsletterSendAt\` must be set on both or neither:\n` +
+            `both zh-TW and en, \`themes\` must match across the pair, and ` +
+            `\`newsletter: true\` / \`newsletterSendAt\` must be set on both ` +
+            `or neither:\n` +
             `${errors.join("\n")}`;
           logger.error(message);
           throw new Error(message);

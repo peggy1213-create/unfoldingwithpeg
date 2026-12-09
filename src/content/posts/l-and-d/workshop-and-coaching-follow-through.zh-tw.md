@@ -3,7 +3,8 @@ title: "別讓工作坊停在滿意度問卷，把課後跟進設計進議程"
 tldr: "多數引導者仍在衡量現場滿意度，而 43.5% 的人說，真正讓他們無法判斷有沒有改變的，是那場從未發生的會後對話。解法不是更精彩的現場帶動，而是設計。在會前約定一到兩個可觀察的行為、把 30 天後的回顧會議和邀請函一起放進行事曆、最後十分鐘發一張工作輔助卡，並把參與者配對成行動夥伴。"
 description: "滿意度問卷量的是現場，不是工作現場。如何在會前對齊行為指標、把跟進會議和邀請函一起送出，並用同儕結構讓新習慣活下來。"
 category: "L&D"
-tags: ["workshop-facilitation", "learning-experience-design", "behavior-change", "learning-transfer", "follow-through", "facilitation", "coaching"]
+themes: ["learning-design", "facilitation", "behavior-change"]
+tags: ["facilitation", "learning-design", "behavior-change", "learning-transfer", "follow-through", "coaching"]
 publishedAt: "2026-12-08T09:00:00+08:00"
 draft: false
 lang: "zh-TW"

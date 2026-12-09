@@ -3,7 +3,8 @@ title: "大腦不會顯化願望，它訓練的是注意力"
 tldr: "設定意圖不是宇宙魔法。神經科學顯示，明確的目標會啟動前額葉與前扣帶皮層，校準大腦的顯著性網絡去捕捉關鍵線索，並透過過程演練、障礙規劃與神經可塑性，把抽象渴望轉化為具體的習慣與行動改變。"
 description: "明確意圖能啟動前額葉並透過神經可塑性重塑習慣，讓顯化從空想變成有科學根據的注意力與行動訓練。"
 category: "L&D"
-tags: ["neuroscience", "behavior-change", "habits", "goal-setting", "learning"]
+themes: ["behavior-change", "personal-growth"]
+tags: ["neuroscience", "behavior-change", "habits", "goal-setting"]
 publishedAt: 2026-12-02
 draft: false
 lang: "zh-TW"

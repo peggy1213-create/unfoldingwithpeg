@@ -3,6 +3,7 @@ title: "Your AI Coach Is Being Graded on the Wrong Test"
 tldr: "AI coaching is spreading fast, and its numbers look great. But most of them are satisfaction scores, the first and weakest level of any learning evaluation. A new trial found an AI coach did no better than no coaching at all. The fix is not a better bot. It is designing for transfer, measuring behavior where work happens, and keeping humans where accountability lives."
 description: "AI coaching reports glowing satisfaction scores, but behavior change is the real test, and passing it takes design for transfer, not a better bot."
 category: "L&D"
+themes: ["coaching-mentoring", "learning-design", "behavior-change"]
 tags: ["ai-coaching", "coaching", "learning-transfer", "kirkpatrick", "behavior-change", "learning-design", "self-efficacy"]
 publishedAt: 2026-11-18
 draft: false

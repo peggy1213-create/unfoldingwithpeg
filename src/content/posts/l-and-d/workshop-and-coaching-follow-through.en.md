@@ -3,7 +3,8 @@ title: "Stop Measuring Workshops by Exit Surveys, Start Designing Follow-Through
 tldr: "Most facilitators still measure satisfaction, and 43.5 percent say the missing follow-up conversation is what stops them from knowing whether anything changed. The fix is design rather than charisma. Agree on one or two observable behaviors before the session, put the 30-day review on the calendar with the invite, hand out a one-page job aid, and pair people as action partners."
 description: "Exit surveys measure the room, not the work. How to agree on behavioral indicators upfront, book the follow-up before the session, and build peer support that keeps the habit alive."
 category: "L&D"
-tags: ["workshop-facilitation", "learning-experience-design", "behavior-change", "learning-transfer", "follow-through", "facilitation", "coaching"]
+themes: ["learning-design", "facilitation", "behavior-change"]
+tags: ["facilitation", "learning-design", "behavior-change", "learning-transfer", "follow-through", "coaching"]
 publishedAt: "2026-12-08T09:00:00+08:00"
 draft: false
 lang: "en"
