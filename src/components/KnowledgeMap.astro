@@ -251,48 +251,54 @@ const t = {
       </ul>
     </div>
 
-    <div class="ktags" data-ktags>
-      <ul class="ktags__list" aria-label={t.tags}>
-        {
-          allTags.map(([tag, n], i) => (
-            <li>
-              <a
-                class="ktags__chip"
-                href={tagHref(tag, lang)}
-                data-tag={tag}
-                data-extra={i >= TAGS_SHOWN ? "" : undefined}
-              >
-                #{tag}
-                {n > 1 && <span class="ktags__count">{n}</span>}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      {
-        extraTags > 0 && (
-          <button
-            type="button"
-            class="ktags__toggle"
-            aria-expanded="false"
-            aria-label={t.moreTags}
-            data-ktags-toggle
-          >
-            <span class="ktags__more">+{extraTags}</span>
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
-        )
-      }
-    </div>
-
     <p class="kmap__hint">
       <span class="kmap__hint-graph">{t.graphHint}</span>
-      {t.hint}
       <span data-knote></span>
     </p>
   </details>
+
+  {/*
+    The tag list sits OUTSIDE the fold on purpose. Closing the map puts the
+    graph away, but these chips are the filter for the post list below, and a
+    reader who collapsed a drawing should not lose the controls with it.
+  */}
+  <div class="ktags" data-ktags>
+    <ul class="ktags__list" aria-label={t.tags}>
+      {
+        allTags.map(([tag, n], i) => (
+          <li>
+            <a
+              class="ktags__chip"
+              href={tagHref(tag, lang)}
+              data-tag={tag}
+              data-extra={i >= TAGS_SHOWN ? "" : undefined}
+            >
+              #{tag}
+              {n > 1 && <span class="ktags__count">{n}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      extraTags > 0 && (
+        <button
+          type="button"
+          class="ktags__toggle"
+          aria-expanded="false"
+          aria-label={t.moreTags}
+          data-ktags-toggle
+        >
+          <span class="ktags__more">+{extraTags}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </button>
+      )
+    }
+  </div>
+
+  <p class="kmap__hint kmap__hint--tags">{t.hint}</p>
 
   <script is:inline>
     // Restore the reader's last open/closed choice before first paint.
@@ -534,9 +540,11 @@ const t = {
       // Square root, so a theme holding 40 posts reads as bigger than one
       // holding 4 without being ten times the circle — and without the flat
       // ceiling the old category nodes hit at 10 posts, past which every hub
-      // looked identical however much it had grown.
-      r: 10 + Math.sqrt(t.n) * 4.2,
-      cr: Math.max(58, labelWidth(t.label) / 2 + 18),
+      // looked identical however much it had grown. Kept small: the label is
+      // what you read, the circle only has to carry the colour and the
+      // relative weight.
+      r: 8 + Math.sqrt(t.n) * 3,
+      cr: Math.max(52, labelWidth(t.label) / 2 + 18),
       current,
     });
 
@@ -904,7 +912,7 @@ const t = {
     box-shadow: inset var(--uwp-shadow-focus);
   }
 
-  /* --- Tag list under the graph ------------------------------------------ */
+  /* --- Tag list under the graph (outside the fold: see the markup) ------- */
   .ktags {
     display: flex;
     align-items: flex-start;
