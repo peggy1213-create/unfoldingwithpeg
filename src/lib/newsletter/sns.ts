@@ -11,6 +11,35 @@
  * message points at, which must live on an amazonaws.com host.
  */
 
+/** Path of the SES/SNS feedback webhook route. */
+export const SES_EVENTS_PATH = "/api/newsletter/ses-events";
+
+/**
+ * Whether a request to the webhook needs its Content-Type relabelled as JSON
+ * before Astro sees it. Applied in src/worker.ts; the long explanation lives
+ * there.
+ *
+ * In short: Astro's `security.checkOrigin` refuses a POST carrying a
+ * Content-Type an HTML form could have produced unless an `Origin` header
+ * matches the site, and SNS posts `text/plain; charset=UTF-8` with no
+ * `Origin`. Left alone, every notification is refused before the route runs,
+ * which is silent — the subscription simply never confirms.
+ *
+ * Narrow on purpose: this one path, POST only, and only when the
+ * Content-Type is not already JSON.
+ */
+export function needsJsonRelabel(
+  method: string,
+  pathname: string,
+  contentType: string | null,
+): boolean {
+  if (method.toUpperCase() !== "POST") return false;
+  if (pathname !== SES_EVENTS_PATH && pathname !== `${SES_EVENTS_PATH}/`) {
+    return false;
+  }
+  return !(contentType ?? "").includes("application/json");
+}
+
 export type SnsMessageType =
   | "SubscriptionConfirmation"
   | "Notification"
