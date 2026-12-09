@@ -21,12 +21,7 @@ export interface NodeSpec {
   label: string;
   /** Full text, shown as the native tooltip. */
   full: string;
-  /**
-   * Where the node leads. Omitted on a node with no page of its own, which is
-   * then given a tabindex instead so it stays reachable by keyboard — the
-   * caller is expected to attach its own behaviour through `onNode`.
-   */
-  href?: string;
+  href: string;
   /** Accent colour (a CSS value); threads owned by this node use it too. */
   color?: string;
   /** Drawn radius. */
@@ -160,8 +155,7 @@ export function createForceGraph(
     const byId = new Map<string, SimNode>();
     for (const spec of specs) {
       const el = document.createElementNS(NS, "a");
-      if (spec.href) el.setAttribute("href", spec.href);
-      else el.setAttribute("tabindex", "0");
+      el.setAttribute("href", spec.href);
       const classes = ["fg-node", `fg-node--${spec.kind}`];
       if (spec.quiet) classes.push("fg-node--quiet");
       if (spec.current) classes.push("fg-node--current");

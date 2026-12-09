@@ -25,10 +25,12 @@ import {
   categorySlug,
   categoryHref,
   tagHref,
+  themeHref,
   type Post,
   type Lang,
 } from "../utils/i18n";
 import { categoryColor } from "../utils/categoryColor";
+import { themeLabel } from "../utils/themes";
 
 interface Props {
   post: Post;
@@ -70,6 +72,7 @@ const t = {
   read: en ? `${minutes} min read` : `${minutes} 分鐘閱讀`,
   summary: en ? "Summary" : "摘要",
   outline: en ? "In this post" : "本文大綱",
+  themes: en ? "Themes" : "主題",
   tags: en ? "Tags" : "標籤",
   back: en ? "All posts" : "所有文章",
 };
@@ -134,7 +137,24 @@ const t = {
   </div>
 
   <footer class="post__foot" data-pagefind-ignore>
-    <p class="post__foot-label">{t.tags}</p>
+    {/*
+      What the post is about, before what it mentions: themes link to a page
+      of their own, tags to a filtered listing. See src/utils/themes.ts.
+    */}
+    <p class="post__foot-label">{t.themes}</p>
+    <ul class="post__tags">
+      {
+        post.data.themes.map((theme) => (
+          <li>
+            <a class="uwp-tag uwp-tag--rose" href={themeHref(theme, lang)}>
+              {themeLabel(theme, lang)}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="post__foot-label post__foot-label--split">{t.tags}</p>
     <ul class="post__tags">
       {
         post.data.tags.map((tag) => (
@@ -502,6 +522,9 @@ const t = {
     text-transform: uppercase;
     color: var(--uwp-color-text-subtle);
     margin-bottom: var(--uwp-space-3);
+  }
+  .post__foot-label--split {
+    margin-top: var(--uwp-space-5);
   }
   .post__tags {
     display: flex;

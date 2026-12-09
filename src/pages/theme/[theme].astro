@@ -1,0 +1,114 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import {
+  getThemeGroups,
+  relatedThemes,
+  themeHref,
+  type ThemeGroup,
+} from "../../utils/i18n";
+import { themeLabel, themeBlurb } from "../../utils/themes";
+
+const lang = "zh-TW";
+
+// One page per theme carried by ≥1 non-draft post in this language. A theme
+// the vocabulary defines but nothing uses yet is never generated, so its URL
+// 404s instead of rendering an empty page.
+//
+// Unlike tag pages, these are indexable: there are at most ten of them, each
+// is a real grouping with several posts and a description of its own, and they
+// are what the knowledge map points at.
+export async function getStaticPaths() {
+  const groups = await getThemeGroups("zh-TW");
+  return groups.map((group) => ({
+    params: { theme: group.theme },
+    props: { group },
+  }));
+}
+
+const { group } = Astro.props as { group: ThemeGroup };
+const label = themeLabel(group.theme, lang);
+const blurb = themeBlurb(group.theme, lang);
+const related = relatedThemes(group);
+---
+
+<BaseLayout lang={lang} title={`${label} — 主題 — Peggy`} description={blurb}>
+  <div class="wrap wrap--prose">
+    <section class="section--tight">
+      <p class="section__kicker">主題</p>
+      <h1>{label}</h1>
+      <p class="lede">{blurb}</p>
+      <p class="count">{group.posts.length} 篇文章</p>
+    </section>
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <p class="related__label">常一起出現的主題</p>
+          <ul class="related__list">
+            {related.map(({ theme, n }) => (
+              <li>
+                <a class="uwp-tag uwp-tag--rose" href={themeHref(theme, lang)}>
+                  {themeLabel(theme, lang)}
+                  <span class="related__n">{n}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="theme-list">
+      {
+        group.posts.map((post) => (
+          <PostCard post={post} lang={lang} showCategory />
+        ))
+      }
+    </div>
+
+    <p class="back">
+      <a class="uwp-link" href="/posts/">← 回到所有文章</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .lede {
+    margin-top: var(--uwp-space-2);
+    color: var(--uwp-color-text-muted);
+  }
+  .count {
+    margin-top: var(--uwp-space-2);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-subtle);
+  }
+  .related {
+    margin-top: var(--uwp-space-6);
+  }
+  .related__label {
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+  }
+  .related__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2);
+    margin-top: var(--uwp-space-2);
+    padding: 0;
+    list-style: none;
+  }
+  .related__n {
+    margin-left: var(--uwp-space-1);
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+  }
+  .theme-list {
+    margin-top: var(--uwp-space-8);
+  }
+  .back {
+    margin-top: var(--uwp-space-10);
+  }
+</style>

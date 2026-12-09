@@ -37,6 +37,7 @@ import {
   postHref,
   postSlug,
   tagHref,
+  themeHref,
   type Lang,
   type CategoryGroup,
 } from "../utils/i18n";
@@ -97,6 +98,7 @@ const data = {
     .map(([slug, stat]) => ({
       slug,
       label: themeLabel(slug as Theme, lang),
+      href: themeHref(slug as Theme, lang),
       n: stat.n,
       color: categoryColor(
         [...stat.cats].sort((a, b) => b[1] - a[1])[0][0],
@@ -115,6 +117,7 @@ const data = {
   text: en
     ? {
         all: "Show all themes",
+        themePage: "Open theme page",
         only: "Showing only",
         post1: "1 post",
         posts: "{n} posts",
@@ -124,6 +127,7 @@ const data = {
       }
     : {
         all: "顯示全部主題",
+        themePage: "前往主題頁",
         only: "只顯示",
         post1: "1 篇",
         posts: "{n} 篇",
@@ -135,6 +139,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
 const t = {
   label: en ? "Knowledge map" : "知識地圖",
+  themes: en ? "Themes" : "主題",
   tags: en ? "Tags" : "標籤",
   resize: en ? "Graph height" : "圖表高度",
   resizeHint: en
@@ -162,6 +167,7 @@ const t = {
     <p class="kscope" data-kscope hidden>
       <span data-kscope-label></span>
       <button type="button" class="uwp-link" data-kscope-all></button>
+      <a class="uwp-link" data-kscope-link></a>
     </p>
 
     <div class="kgraph fg" data-kgraph>
@@ -222,6 +228,28 @@ const t = {
         ))
       }
     </ul>
+
+    {/*
+      Every theme as a link to its own page. Unlike the tag chips below, which
+      filter the list in place, these navigate: a theme has a page of its own.
+      Rendered server-side, so themes stay reachable on a phone and with no
+      JavaScript, where the graph does not run.
+    */}
+    <div class="kthemes">
+      <p class="kthemes__label">{t.themes}</p>
+      <ul class="kthemes__list">
+        {
+          data.themes.map((theme) => (
+            <li>
+              <a class="uwp-tag uwp-tag--rose" href={theme.href}>
+                {theme.label}
+                <span class="kthemes__count">{theme.n}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
     <div class="ktags" data-ktags>
       <ul class="ktags__list" aria-label={t.tags}>
@@ -289,7 +317,13 @@ const t = {
   } from "../scripts/forceGraph";
 
   interface MapData {
-    themes: { slug: string; label: string; n: number; color: string }[];
+    themes: {
+      slug: string;
+      label: string;
+      href: string;
+      n: number;
+      color: string;
+    }[];
     posts: {
       slug: string;
       title: string;
@@ -299,7 +333,7 @@ const t = {
       date: string;
     }[];
     text: Record<
-      "all" | "only" | "post1" | "posts" | "weights" | "trimmed",
+      "all" | "themePage" | "only" | "post1" | "posts" | "weights" | "trimmed",
       string
     >;
   }
@@ -383,6 +417,7 @@ const t = {
     const scopeBar = wrap.querySelector<HTMLElement>("[data-kscope]");
     const scopeLabel = wrap.querySelector<HTMLElement>("[data-kscope-label]");
     const scopeAll = wrap.querySelector<HTMLButtonElement>("[data-kscope-all]");
+    const scopeLink = wrap.querySelector<HTMLAnchorElement>("[data-kscope-link]");
     const note = wrap.querySelector<HTMLElement>("[data-knote]");
 
     /** Theme the graph is opened on, or null for the whole archive. */
@@ -394,22 +429,15 @@ const t = {
       trace: "neighbors",
       onNode(el, spec) {
         if (spec.kind !== "theme") return;
-        // A theme node opens the theme (and closes it again).
+        // The node is a real link to the theme's page, so Enter, middle-click
+        // and "open in new tab" all do the obvious thing. A plain click opens
+        // the theme in the graph instead, which is the cheaper move; the scope
+        // bar then offers the page.
         const slug = spec.id.slice("theme:".length);
         el.dataset.kmapTheme = slug;
-        el.setAttribute("role", "button");
-        el.setAttribute("aria-pressed", scope === slug ? "true" : "false");
-        const toggle = () => show(scope === slug ? null : slug);
         el.addEventListener("click", (e) => {
           e.preventDefault();
-          toggle();
-        });
-        // A theme has no page of its own, so the node is not a real link and
-        // does not get Enter / Space for free.
-        el.addEventListener("keydown", (e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          toggle();
+          show(scope === slug ? null : slug);
         });
       },
     });
@@ -501,6 +529,7 @@ const t = {
       kind: "theme",
       label: t.label,
       full: `${t.label} · ${countLabel(t.n)}`,
+      href: t.href,
       color: t.color,
       // Square root, so a theme holding 40 posts reads as bigger than one
       // holding 4 without being ten times the circle — and without the flat
@@ -604,12 +633,14 @@ const t = {
       }
 
       const open = scope ? byTheme.get(scope) : undefined;
-      if (scopeBar && scopeLabel && scopeAll) {
+      if (scopeBar && scopeLabel && scopeAll && scopeLink) {
         scopeBar.hidden = !open;
         if (open) {
           scopeLabel.textContent =
             `${data.text.only}: ${open.label} (${countLabel(open.n)})`;
           scopeAll.textContent = data.text.all;
+          scopeLink.textContent = `${data.text.themePage} →`;
+          scopeLink.href = open.href;
         }
       }
       // Say what the graph is leaving out, so nothing is silently missing.
@@ -679,6 +710,28 @@ const t = {
   }
   .kmap-fold:not([open]) > summary {
     border-bottom: 1px solid var(--uwp-color-border-subtle);
+  }
+
+  /* --- Theme chips -------------------------------------------------------- */
+  .kthemes {
+    margin-top: var(--uwp-space-5);
+  }
+  .kthemes__label {
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+  }
+  .kthemes__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2);
+    margin-top: var(--uwp-space-2);
+    padding: 0;
+    list-style: none;
+  }
+  .kthemes__count {
+    margin-left: var(--uwp-space-1);
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
   }
 
   /* --- Graph (36rem and up, when the script has run) ---------------------- */

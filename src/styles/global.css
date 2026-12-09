@@ -1259,7 +1259,7 @@ a.card-link > .uwp-card { height: 100%; }
   font-weight: 700;
   fill: var(--uwp-color-text);
 }
-.fg-node--theme[aria-pressed="true"] circle:not(.fg-hit) {
+.fg-node--theme[aria-current] circle:not(.fg-hit) {
   stroke: var(--uwp-color-text);
   stroke-width: 3;
 }

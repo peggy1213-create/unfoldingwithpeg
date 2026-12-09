@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import {
   getPostsByLang,
   getCategoryGroups,
+  getThemeGroups,
   getTranslation,
   postSlug,
   type Lang,
@@ -28,6 +29,14 @@ function abs(path: string): string {
 
 export const GET: APIRoute = async () => {
   const entries: Entry[] = [];
+
+  // Which themes have posts in each language, so a theme page is only given
+  // an hreflang pair when its counterpart actually exists — a post may be
+  // written in one language only, and then so is its theme page.
+  const themesByLang = {
+    "zh-TW": await getThemeGroups("zh-TW"),
+    en: await getThemeGroups("en"),
+  } satisfies Record<Lang, Awaited<ReturnType<typeof getThemeGroups>>>;
 
   // --- Static pages present in both languages, as hreflang-linked pairs. ---
   const bilingualPairs: [string, string][] = [
@@ -92,6 +101,26 @@ export const GET: APIRoute = async () => {
     // advertised as content worth indexing.
     for (const group of await getCategoryGroups(lang)) {
       entries.push({ path: `${prefix}/category/${group.slug}/` });
+    }
+
+    // Theme index pages. Listed, unlike tag pages: there are at most ten per
+    // language rather than dozens, each gathers several posts under a
+    // description of its own, and they are the pages the knowledge map points
+    // at — so they are the grouping worth having indexed.
+    const other: Lang = lang === "en" ? "zh-TW" : "en";
+    const inOther = new Set(themesByLang[other].map((g) => g.theme));
+    for (const group of themesByLang[lang]) {
+      const path = `${prefix}/theme/${group.theme}/`;
+      entries.push({
+        path,
+        alternates: inOther.has(group.theme)
+          ? [
+              { hreflang: "zh-Hant-TW", path: `/theme/${group.theme}/` },
+              { hreflang: "en", path: `/en/theme/${group.theme}/` },
+              { hreflang: "x-default", path: `/theme/${group.theme}/` },
+            ]
+          : undefined,
+      });
     }
 
     // Newsletter issues from the `issues` collection, which have pages of

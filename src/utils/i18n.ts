@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { Theme } from "./themes";
 
 export type Lang = "zh-TW" | "en";
 export type Post = CollectionEntry<"posts">;
@@ -94,6 +95,11 @@ export function tagHref(tag: string, lang: Lang): string {
   return lang === "en" ? `/en/tag/${tag}/` : `/tag/${tag}/`;
 }
 
+/** URL of a theme index page in the given language. */
+export function themeHref(theme: Theme, lang: Lang): string {
+  return lang === "en" ? `/en/theme/${theme}/` : `/theme/${theme}/`;
+}
+
 /** One category's posts (newest first), keyed by folder slug + display name. */
 export interface CategoryGroup {
   slug: string; // folder slug, e.g. "l-and-d"
@@ -186,4 +192,58 @@ export async function getTagGroups(lang: Lang): Promise<TagGroup[]> {
   return [...groups.entries()]
     .map(([tag, posts]) => ({ tag, posts }))
     .sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
+/** One theme's posts (newest first). */
+export interface ThemeGroup {
+  theme: Theme;
+  posts: Post[]; // newest first
+}
+
+/**
+ * Published posts in `lang` grouped by theme (a post appears under each of
+ * its 1-3 themes). Posts within a group are newest first; groups are ordered
+ * by how many posts carry the theme, then by slug, so the biggest themes come
+ * first — unlike tags, which sort alphabetically because their long tail makes
+ * a ranked list meaningless.
+ *
+ * A theme with no posts in this language is left out, so its URL 404s rather
+ * than rendering an empty page. That is why the vocabulary in themes.ts can
+ * carry a theme (`product-and-startup`) that nothing uses yet.
+ */
+export async function getThemeGroups(lang: Lang): Promise<ThemeGroup[]> {
+  const posts = await getPostsByLang(lang); // already newest first
+  const groups = new Map<Theme, Post[]>();
+  for (const post of posts) {
+    for (const theme of post.data.themes) {
+      const arr = groups.get(theme);
+      if (arr) arr.push(post);
+      else groups.set(theme, [post]);
+    }
+  }
+  return [...groups.entries()]
+    .map(([theme, posts]) => ({ theme, posts }))
+    .sort((a, b) => b.posts.length - a.posts.length || a.theme.localeCompare(b.theme));
+}
+
+/**
+ * The themes that most often share a post with this one, strongest first:
+ * the same co-occurrence the knowledge map draws as an edge, in a form a
+ * theme page (and a reader with no JavaScript) can use.
+ */
+export function relatedThemes(
+  group: ThemeGroup,
+  limit = 3,
+): { theme: Theme; n: number }[] {
+  const counts = new Map<Theme, number>();
+  for (const post of group.posts) {
+    for (const theme of post.data.themes) {
+      if (theme === group.theme) continue;
+      counts.set(theme, (counts.get(theme) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([theme, n]) => ({ theme, n }))
+    .sort((a, b) => b.n - a.n || a.theme.localeCompare(b.theme))
+    .slice(0, limit);
 }
