@@ -9,7 +9,6 @@ draft: false
 lang: "zh-TW"
 translationKey: "workshop-and-coaching-follow-through"
 newsletter: true
-newsletterSendAt: 2026-12-09T14:10:00+08:00
 ---
 
 許多工作坊在結束時氣氛熱絡、滿意度問卷拿到高分，但兩週後回到日常工作場景，參與者的行為卻幾乎沒有改變。對工作坊引導者、教練與導師（Mentor）來說，這往往不是現場帶動不夠精彩，而是我們從一開始就把「一場活動」當成了學習的終點。
