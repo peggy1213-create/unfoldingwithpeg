@@ -51,8 +51,8 @@ const posts = defineCollection({
       // a counterpart in the other language) is enforced at build time by the
       // "validate-translations" integration in astro.config.mjs.
       translationKey: z.string().optional(),
-      // Mark this post as a newsletter issue: it is then offered in the send
-      // admin and gets a build-time email body at
+      // Mark this post as a newsletter issue: it then appears in the
+      // /newsletter/ archive and gets a build-time email body at
       // /newsletter/email/<translationKey>.<lang>.json. Requires a
       // translationKey, since a campaign is keyed on the translation pair —
       // enforced by the refine() below.
@@ -62,12 +62,37 @@ const posts = defineCollection({
         .string()
         .max(120, "newsletterSubject must be ≤ 120 characters")
         .optional(),
+      // When to email this issue. PRESENCE OF THIS FIELD IS WHAT SENDS IT:
+      // the build writes every entry that has one into
+      // /newsletter/email/schedule.json, and the Worker tick reconciles that
+      // manifest into `campaigns` rows (see reconcileSchedule() in
+      // src/lib/newsletter/tick.ts). Absent, the issue publishes to the site
+      // and no email is ever sent — which is the default for every post.
+      //
+      // Write a full timestamp with the Taipei offset, e.g.
+      //   newsletterSendAt: 2026-12-10T11:00:00+08:00
+      // YAML parses that to an instant, so there is no UTC arithmetic to do
+      // by hand and no ambiguity about which zone it meant.
+      //
+      // Both language files must carry the SAME value — a campaign sends the
+      // translation pair — which the "validate-translations" integration
+      // enforces at build time.
+      newsletterSendAt: z.coerce.date().optional(),
     })
     .refine((d) => !d.newsletter || !!d.translationKey, {
       message:
         "newsletter: true requires a translationKey (a campaign sends the " +
         "zh-TW and en versions together)",
       path: ["translationKey"],
+    })
+    // A send time on a post that is not an issue would be silently ignored:
+    // the email body is only built for entries with `newsletter: true`, so
+    // there would be nothing to send. Fail loudly instead.
+    .refine((d) => !d.newsletterSendAt || d.newsletter, {
+      message:
+        "newsletterSendAt requires newsletter: true (only an issue has an " +
+        "email body to send)",
+      path: ["newsletterSendAt"],
     })
     // updatedAt defaults to publishedAt when omitted.
     .transform((data) => ({
@@ -117,6 +142,10 @@ const issues = defineCollection({
         .string()
         .max(120, "newsletterSubject must be ≤ 120 characters")
         .optional(),
+      // Same meaning as on `posts`: its presence is what schedules the send.
+      // An issue always has an email body (the whole collection is opt-in by
+      // existing), so there is no `newsletter` flag to check here.
+      newsletterSendAt: z.coerce.date().optional(),
     })
     .transform((data) => ({
       ...data,

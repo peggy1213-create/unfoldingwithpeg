@@ -9,6 +9,9 @@ draft: true
 lang: en
 translationKey: template
 newsletterSubject: Optional. Email subject line; falls back to the title.
+# Uncomment to email this issue. Both language files must carry the same
+# time, written with the Taipei offset. Without it, nothing is ever sent.
+# newsletterSendAt: 2026-01-01T11:00:00+08:00
 ---
 
 This is the template for the `issues` collection — newsletter content that is *not* a blog post: link roundups, short notes, status updates.

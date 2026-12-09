@@ -54,6 +54,8 @@ export default function validateTranslations() {
         const filesByKey = new Map();
         // "posts:<key>" -> Set<lang> of the files that set `newsletter: true`
         const newsletterLangsByKey = new Map();
+        // "<collection>:<key>" -> Map<lang, raw newsletterSendAt string>
+        const sendAtByKey = new Map();
 
         for (const [collection, dir] of Object.entries(COLLECTION_DIRS)) {
           for (const file of walk(dir)) {
@@ -88,6 +90,20 @@ export default function validateTranslations() {
             // issue — the sender skips a missing translation rather than
             // falling back. Record the flag so the asymmetry is a build
             // error instead of a quiet half-send.
+            // The send time is read per file but acted on per pair, so the
+            // two files must agree. Compared as the raw frontmatter string:
+            // two spellings of the same instant (a `Z` form and a `+08:00`
+            // one) are flagged too, deliberately — they are a sign the files
+            // were edited separately, and the cost of being wrong here is an
+            // email going out at a time nobody chose.
+            if (lang) {
+              const sendAt = frontmatterValue(source, "newsletterSendAt");
+              if (sendAt) {
+                if (!sendAtByKey.has(id)) sendAtByKey.set(id, new Map());
+                sendAtByKey.get(id).set(lang, sendAt);
+              }
+            }
+
             if (collection === "posts" && lang) {
               if (!newsletterLangsByKey.has(id)) {
                 newsletterLangsByKey.set(id, new Set());
@@ -132,11 +148,39 @@ export default function validateTranslations() {
           );
         }
 
+        for (const [id, byLang] of sendAtByKey) {
+          const [collection, key] = id.split(":");
+          const values = [...new Set(byLang.values())];
+          const langs = [...byLang.keys()];
+
+          if (byLang.size === 1) {
+            const only = langs[0];
+            const missing = only === "en" ? "zh-TW" : "en";
+            errors.push(
+              `  ${collection} translationKey "${key}" sets ` +
+                `\`newsletterSendAt\` only in ${only} — set the same time in ` +
+                `${missing} too, or remove it: one campaign sends both ` +
+                `languages; files: ${filesByKey.get(id)?.join(", ") ?? "?"}`,
+            );
+            continue;
+          }
+
+          if (values.length > 1) {
+            const shown = langs.map((l) => `${l}=${byLang.get(l)}`).join(", ");
+            errors.push(
+              `  ${collection} translationKey "${key}" has conflicting ` +
+                `\`newsletterSendAt\` values (${shown}) — both files must ` +
+                `carry the same send time`,
+            );
+          }
+        }
+
         if (errors.length > 0) {
           const message =
             `Translation problem(s) — every translationKey must exist in ` +
-            `both zh-TW and en, and \`newsletter: true\` must be set on ` +
-            `both or neither:\n${errors.join("\n")}`;
+            `both zh-TW and en, and \`newsletter: true\` / ` +
+            `\`newsletterSendAt\` must be set on both or neither:\n` +
+            `${errors.join("\n")}`;
           logger.error(message);
           throw new Error(message);
         }

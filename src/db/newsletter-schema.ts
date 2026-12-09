@@ -138,6 +138,21 @@ export const campaigns = sqliteTable("campaigns", {
   // JSON array of warmup tiers to send to, e.g. "[1]" or "[1,2,3,4]".
   // NULL means every tier.
   target_tiers: text("target_tiers"),
+  // Who put this row here.
+  //
+  //   "frontmatter" - reconciled from an issue's `newsletterSendAt`, via the
+  //                   build-time manifest at /newsletter/email/schedule.json.
+  //                   The reconciler owns these: it moves one whose time
+  //                   changed and cancels one whose field was removed.
+  //   "manual"      - written by hand (a `wrangler d1 execute`). The
+  //                   reconciler never touches these, which is why the
+  //                   DEFAULT matters: every row that predates this column,
+  //                   and every row inserted by a statement that does not
+  //                   mention it, is manual and therefore safe from
+  //                   auto-cancellation.
+  source: text("source", { enum: ["frontmatter", "manual"] })
+    .notNull()
+    .default("manual"),
   sent_at: text("sent_at"),
   // Denormalised counts, written when the campaign finishes.
   stats_json: text("stats_json"),

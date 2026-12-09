@@ -170,30 +170,107 @@ project, and separate databases mean an export, a restore or a hand-written
 
 ### How an issue gets sent
 
+Scheduling lives in the article's own frontmatter. There is no admin UI and
+nothing to remember after merging: the field below is the whole of it.
+
 1. **Write it.** Either a post with `newsletter: true` in its frontmatter
    (which keeps its own `/posts/<slug>/` URL), or an entry in
    `src/content/issues/` for something that is not an article — link roundups,
    short notes. See `src/content/issues/_template.*.md`.
-2. **A build publishes it.** The public routes are prerendered, so the issue's
-   page and its email body (`/newsletter/email/<translationKey>.<lang>.json`)
-   only exist once a build has run. `.github/workflows/deploy.yml` builds at
-   01:17 / 05:17 / 13:17 UTC.
-3. **Create a campaign row** in `campaigns` with the `translation_key`, a
-   `scheduled_at`, and optionally `target_tiers`.
-4. **The cron tick sends it.** `src/worker.ts` runs
-   `runNewsletterTick()` every minute: it claims any campaign whose
-   `scheduled_at` has passed, checks the page is live, materialises
-   `deliveries` rows, and drains a batch.
+2. **Say when to email it.** Add `newsletterSendAt` to **both** language
+   files, with the Taipei offset:
+
+   ```yaml
+   newsletter: true
+   newsletterSendAt: 2026-12-10T11:00:00+08:00
+   ```
+
+   **The presence of this field is what sends the issue.** Leave it out and
+   the piece publishes to the site and the archive and no email is ever sent,
+   which is the default for every post. No UTC arithmetic: YAML parses the
+   offset, and the build writes UTC into the manifest.
+3. **Merge to `main`.** The build publishes the issue's page, its email body
+   (`/newsletter/email/<translationKey>.<lang>.json`) and the send manifest
+   (`/newsletter/email/schedule.json`). `.github/workflows/deploy.yml` builds
+   on every push plus 01:17 / 05:17 / 13:17 UTC.
+4. **The cron tick does the rest.** `src/worker.ts` runs
+   `runNewsletterTick()` every minute. It reconciles `campaigns` against the
+   manifest, claims any campaign whose `scheduled_at` has passed, checks the
+   page is live, materialises `deliveries` rows, and drains a batch.
+
+Changing your mind, before the send starts:
+
+| You do | What happens |
+| --- | --- |
+| edit `newsletterSendAt` | the campaign moves to the new time |
+| delete `newsletterSendAt` | the campaign is cancelled |
+| re-add it later | the campaign is revived at the new time |
+| edit the article after it sent | nothing — a sent campaign is never touched again |
+
+### One-time: the `source` column
+
+`newsletterSendAt` does nothing until `campaigns.source` exists. The deploy
+workflow never applies migrations, so apply it yourself, once per environment,
+**before** relying on frontmatter scheduling:
+
+```powershell
+npx wrangler d1 migrations apply newsletter-db --remote
+```
+
+That applies `migrations/newsletter/0001_charming_doctor_strange.sql`, a single
+`ALTER TABLE ... ADD source text DEFAULT 'manual' NOT NULL`. Until it runs, the
+reconciler's queries error, the tick logs it and carries on, and existing
+hand-written campaigns keep sending exactly as before.
+
+### Reconciliation, and what it refuses to do
+
+`reconcileSchedule()` in `src/lib/newsletter/tick.ts` is the only thing that
+writes a send time into the database, and it is a **reconciler**, not a hook
+fired at publish time: every minute it reads the whole desired state and makes
+the table match. A missed build, a Worker restart or a replayed deploy all
+converge on the same place, because there is no event to lose. The decisions
+themselves are a pure function in `src/lib/newsletter/schedule.ts`, which is
+what `scripts/check-newsletter.mjs` exercises.
+
+What it will not do, each one deliberate:
+
+- **Touch a campaign a human wrote.** `campaigns.source` is `"frontmatter"`
+  for a row the reconciler created and `"manual"` for anything else — and
+  `"manual"` is the column **default**, so every row written by a
+  hand-rolled `d1 execute`, and every row that predates this column, is safe
+  from it. Hand-written rows still work exactly as before.
+- **Touch a campaign that is `sending` or `sent`.** Mail in flight cannot be
+  rescheduled and sent mail cannot be unsent, so fixing a typo in the article
+  a month later changes nothing. The `UPDATE`s re-check the status in their
+  `WHERE` clause, so even a campaign that starts sending *between* the read
+  and the write is left alone.
+- **Send on a time more than 24h in the past** (`STALE_SEND_GRACE_MS`). A
+  build running late should still send — a few hours late is better than not
+  at all — but a back-dated article, a typo'd year or an old file restored
+  from git must never mail the list. Past the grace period the entry is
+  ignored and logged.
+- **Act on a manifest it cannot fetch or parse.** A missing
+  `schedule.json` means a broken or old build, never "the content now asks
+  for nothing". Cancelling the week's send because an asset 404'd would be the
+  worst available reading of an ambiguous signal.
+
+A conflicting or one-sided `newsletterSendAt` (set in zh-TW but not en, or two
+different times) is a **build error**, from the `validate-translations`
+integration — a campaign sends the translation pair, so an ambiguous time has
+no sensible winner.
 
 ### Two schedulers, and the race between them
 
-This is the one piece of the design that is easy to get wrong. **GitHub Actions
-publishes the page; the Worker's cron sends the email.** They know nothing
-about each other, so a campaign scheduled too close to a build — or a build
-that runs late, which GitHub makes no promise about — would email everyone a
-link to a 404.
+**GitHub Actions publishes the page; the Worker's cron sends the email.** They
+know nothing about each other, so a campaign scheduled too close to a build —
+or a build that runs late, which GitHub makes no promise about — would email
+everyone a link to a 404.
 
-Two defences, both in place:
+Frontmatter scheduling closes this by construction: the manifest is produced
+by the same build as the page and the email body, so a campaign created from
+it cannot exist before the page does. There is nothing to time.
+
+Two defences remain, and they still matter for a hand-written campaign row:
 
 - the tick `HEAD`s the issue's page and refuses to send on anything but a 200,
   releasing the campaign so a later tick retries. The send slides; nothing
@@ -204,11 +281,31 @@ For the intended Wednesday 11:00 Taipei slot:
 
 ```
 Wed 01:00 UTC  (09:00 Taipei)  post publishedAt
-Wed 01:17 UTC  (09:17 Taipei)  build → page + email body go live
-Wed 03:00 UTC  (11:00 Taipei)  campaigns.scheduled_at → tick sends
+Wed 01:17 UTC  (09:17 Taipei)  build -> page, email body and schedule.json live
+Wed 03:00 UTC  (11:00 Taipei)  newsletterSendAt -> tick sends
 ```
 
 Cron is UTC-only. Taiwan has no DST, so these stay correct year-round.
+
+### Sending one by hand
+
+Still supported, and still the way to send to a subset of warm-up tiers (which
+frontmatter has no field for). Insert a row and leave `source` alone — it
+defaults to `manual`, which is what keeps the reconciler off it:
+
+```bash
+npx wrangler d1 execute newsletter-db --remote --command   "INSERT INTO campaigns (id, translation_key, collection, status, scheduled_at, target_tiers, created_at, updated_at)    VALUES ('2026-12-10-my-slug', 'my-translation-key', 'posts', 'scheduled', '2026-12-10T03:00:00Z', '[1]', datetime('now'), datetime('now'));"
+```
+
+A manual row **wins** over frontmatter for the same issue: the reconciler sees
+a key it does not own, logs that it is leaving it alone, and creates nothing.
+That is what stops the two from double-sending.
+
+To see where anything stands:
+
+```bash
+npx wrangler d1 execute newsletter-db --remote --command   "SELECT id, source, status, scheduled_at, sent_at FROM campaigns ORDER BY created_at DESC LIMIT 10;"
+```
 
 ### Why the email body is built, not rendered at send time
 

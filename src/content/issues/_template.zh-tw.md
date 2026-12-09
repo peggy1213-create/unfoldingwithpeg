@@ -9,11 +9,15 @@ draft: true
 lang: zh-TW
 translationKey: template
 newsletterSubject: 選填。信件主旨，省略時使用 title
+# 有這一行才會寄信。兩個語言檔必須填一樣的時間，寫成台北時區：
+# newsletterSendAt: 2026-01-01T11:00:00+08:00
 ---
 
 這是 `issues` collection 的範本，用來寫「不是部落格文章」的電子報內容：連結整理、短筆記、近況。
 
 複製這兩個檔案（`.zh-tw.md` 與 `.en.md`）、改檔名、改 `translationKey`，然後把 `draft` 改成 `false`。
+
+要寄出這一期，在兩個檔案都加上 `newsletterSendAt`（台北時區，例如 `2026-01-01T11:00:00+08:00`）。沒有這個欄位就只會發布在網站上，不會寄信。時間填不一樣會讓建置失敗。
 
 兩個語言版本都必須存在且共用同一個 `translationKey`，否則建置會失敗——這是 `integrations/validate-translations.mjs` 的檢查。寄送時缺少的語言會被跳過，不會退回另一個語言。
 
