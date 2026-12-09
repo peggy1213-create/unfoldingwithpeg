@@ -3,7 +3,7 @@
 export const prerender = false;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getDb } from "../../db";
+import { getNewsletterDb } from "../../db";
 import { confirmSubscriber } from "../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../lib/newsletter/tokens";
 import { strings } from "../../lib/newsletter/strings";
@@ -28,7 +28,7 @@ let ok = false;
 
 if (isWellFormedToken(token)) {
   try {
-    const subscriber = await confirmSubscriber(getDb(), token);
+    const subscriber = await confirmSubscriber(getNewsletterDb(), token);
     if (subscriber) {
       ok = true;
       lang = subscriber.lang;

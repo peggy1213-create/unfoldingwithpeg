@@ -26,3 +26,7 @@ Thumbs.db
 
 # Local email previews (scripts/preview-email.mjs)
 preview/
+
+# D1 exports written by scripts/split-newsletter-db.ps1 — these contain
+# subscriber email addresses. Never commit them.
+.d1-export/

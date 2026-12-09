@@ -6,7 +6,7 @@
  *
  * Then review the SQL and apply it the same way as the tracker seed:
  *
- *   npx wrangler d1 execute job-tracker-db --file=scripts/import-subscribers.sql
+ *   npx wrangler d1 execute newsletter-db --file=scripts/import-subscribers.sql
  *   # add --remote to run it against production rather than the local replica
  *
  * It writes a file rather than talking to D1 directly on purpose: an import is
@@ -375,7 +375,7 @@ const sql = [
   `-- Source: ${inputPath}`,
   `--`,
   `-- Apply with:`,
-  `--   npx wrangler d1 execute job-tracker-db --file=${outPath}`,
+  `--   npx wrangler d1 execute newsletter-db --file=${outPath}`,
   `--   (add --remote for production)`,
   `--`,
   `-- ${subscribers.length} subscribers: ${activeCount} active, ${pendingCount} pending.`,
@@ -411,5 +411,5 @@ if (dryRun) {
 } else {
   writeFileSync(outPath, sql, "utf8");
   console.log(`\nWrote ${outPath} — review it, then run:`);
-  console.log(`  npx wrangler d1 execute job-tracker-db --file=${outPath}`);
+  console.log(`  npx wrangler d1 execute newsletter-db --file=${outPath}`);
 }

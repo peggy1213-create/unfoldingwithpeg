@@ -47,12 +47,30 @@
 		]
 	},
 
-	// D1 database — job tracker and newsletter (one database, separate tables)
+	// D1 databases — two of them, one per concern.
+	//
+	// The newsletter used to share job-tracker-db. It no longer does: the
+	// subscriber list is personal data belonging to the public site, the tracker
+	// is a private side project, and keeping them in separate databases means an
+	// export, a restore or a hand-written `d1 execute` against one cannot reach
+	// the other. Migrations are generated and applied per database — see
+	// drizzle.config.ts / drizzle.newsletter.config.ts and `migrations_dir`
+	// below.
 	"d1_databases": [
 		{
+			// Job tracker at /tracker/: jobs, events, contacts, job_contacts.
 			"binding": "DB",
 			"database_name": "job-tracker-db",
-			"database_id": "eeacd02d-5001-42a5-8686-1e1b047a6120"
+			"database_id": "eeacd02d-5001-42a5-8686-1e1b047a6120",
+			"migrations_dir": "migrations/tracker"
+		},
+		{
+			// Newsletter: subscribers, campaigns, deliveries, email_events.
+			// Created with `npx wrangler d1 create newsletter-db`.
+			"binding": "NEWSLETTER_DB",
+			"database_name": "newsletter-db",
+			"database_id": "e68f0c52-61ed-445a-bd87-9d443f72a1ac",
+			"migrations_dir": "migrations/newsletter"
 		}
 	]
 }

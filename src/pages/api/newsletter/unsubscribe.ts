@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getDb } from "../../../db";
+import { getNewsletterDb } from "../../../db";
 import { unsubscribeByToken } from "../../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../../lib/newsletter/tokens";
 
@@ -51,7 +51,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 
   if (isWellFormedToken(token)) {
     try {
-      await unsubscribeByToken(getDb(), token);
+      await unsubscribeByToken(getNewsletterDb(), token);
     } catch (err) {
       // Logged, but still answered 200 for the one-click caller. The
       // subscriber can use the page, and a failure shown to the provider is

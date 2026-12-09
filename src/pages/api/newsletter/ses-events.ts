@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getDb } from "../../../db";
+import { getNewsletterDb } from "../../../db";
 import {
   markDeliveryFeedback,
   recordEmailEvent,
@@ -49,7 +49,7 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response("Forbidden", { status: 403 });
   }
 
-  const db = getDb();
+  const db = getNewsletterDb();
 
   // --- Topic subscription handshake -----------------------------------------
   //

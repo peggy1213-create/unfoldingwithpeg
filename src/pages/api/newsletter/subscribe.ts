@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getDb } from "../../../db";
+import { getNewsletterDb } from "../../../db";
 import {
   isPlausibleEmail,
   hashIp,
@@ -85,7 +85,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   try {
-    const db = getDb();
+    const db = getNewsletterDb();
 
     // Salt the IP hash with a value that is not stored, so the column cannot
     // be used to group subscribers by network even with the salt in hand.

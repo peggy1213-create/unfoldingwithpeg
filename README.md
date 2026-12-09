@@ -160,6 +160,14 @@ Self-hosted, bilingual, double opt-in. Signup in D1, sending through Amazon
 SES, and every issue also a permanent indexable page under `/newsletter/` —
 which is the whole reason it is here rather than on a hosted platform.
 
+The newsletter has **its own D1 database**, `newsletter-db`, bound as
+`NEWSLETTER_DB` and reached through `getNewsletterDb()` (`src/db/index.ts`).
+It is deliberately not the job tracker's `job-tracker-db`: the subscriber list
+is personal data belonging to the public site, the tracker is a private side
+project, and separate databases mean an export, a restore or a hand-written
+`d1 execute` against one cannot reach the other. Schema lives in
+`src/db/newsletter-schema.ts`, migrations in `migrations/newsletter/`.
+
 ### How an issue gets sent
 
 1. **Write it.** Either a post with `newsletter: true` in its frontmatter
@@ -279,11 +287,49 @@ These are not optional:
       burn reputation. Use `warmup_tier` / `target_tiers`, newest signups
       first, and stop if tier 1 bounces above ~5% or draws any complaint.
 
+### Splitting the newsletter out of job-tracker-db
+
+A one-time move, needed once per environment. The newsletter's four tables
+(`subscribers`, `campaigns`, `deliveries`, `email_events`) started life inside
+`job-tracker-db`; they now live in `newsletter-db`. Nothing is dropped until
+the copy has been checked.
+
+`newsletter-db` already exists in the Cloudflare account and its
+`database_id` is committed in `wrangler.jsonc`, so there is nothing to create.
+What remains:
+
+```powershell
+# 1. Create the tables, copy the rows, print the counts on both sides.
+powershell -ExecutionPolicy Bypass -File scripts\split-newsletter-db.ps1
+
+# 2. Deploy, so the Worker reads and writes the new database.
+npm run deploy
+```
+
+Then check the live flow — sign up with a throwaway address, confirm, change
+the language on the preferences page, unsubscribe — and only after that
+reclaim the space in the old database:
+
+```powershell
+# DESTRUCTIVE. Drops the four tables from job-tracker-db.
+npx wrangler d1 migrations apply job-tracker-db --remote
+```
+
+That last command applies `migrations/tracker/0002_drop_newsletter_tables.sql`.
+There is no hurry: leaving the old tables in place costs nothing but a little
+storage, and they are the fallback if anything about the copy looks wrong. The
+deploy workflow never applies migrations, so this only ever happens when you
+run it.
+
+For local development, the same three steps with `--local` in place of
+`--remote` — or just `npx wrangler d1 migrations apply newsletter-db --local`
+and a fresh empty list.
+
 ### Importing from Substack
 
 ```bash
 node scripts/import-substack.mjs ~/substack-export.csv --tiers 50,150,400
-npx wrangler d1 execute job-tracker-db --file=scripts/import-subscribers.sql --remote
+npx wrangler d1 execute newsletter-db --file=scripts/import-subscribers.sql --remote
 ```
 
 It writes SQL rather than touching D1, so the statements can be read first.
@@ -353,7 +399,7 @@ A private job search tracker lives at `/tracker/`. It uses **Cloudflare D1**
 
 1. Create the D1 database: `npx wrangler d1 create job-tracker-db`
 2. Copy the returned `database_id` into `wrangler.jsonc` (replace `placeholder-replace-me`)
-3. Apply the migration: `npx wrangler d1 migrations apply job-tracker-db --local` (for local dev) or without `--local` for production
+3. Apply the migrations: `npx wrangler d1 migrations apply job-tracker-db --local` (for local dev) or without `--local` for production — they come from `migrations/tracker/`, per `migrations_dir` in `wrangler.jsonc`
 4. (Optional) Seed sample data: `npx wrangler d1 execute job-tracker-db --local --file=scripts/seed-tracker.sql`
 5. Run `npm run dev` — visit `http://localhost:4321/tracker/`
 
@@ -365,7 +411,9 @@ Four tables managed by Drizzle ORM (`src/db/schema.ts`):
 - `contacts` — name, company, title, email, phone, linkedin_url
 - `job_contacts` — many-to-many link between jobs and contacts
 
-To regenerate migrations after schema changes: `npm run db:generate`
+To regenerate migrations after schema changes: `npm run db:generate` (tracker)
+or `npm run db:generate:newsletter` (newsletter). Each writes to its own folder
+under `migrations/`, so the two databases never share a migration.
 
 ## Translation status
 
@@ -382,7 +430,7 @@ grep for later. There are **no `[TRANSLATE:]` markers in the repo today.**
 - The **About** page uses a temporary **"PH" monogram** in place of a headshot —
   drop a square photo into `public/assets/brand/` and wire it in.
 - **`/privacy/` needs review.** It is a factual description of what
-  `src/db/schema.ts` actually stores, not a legal document — read it against
+  `src/db/newsletter-schema.ts` actually stores, not a legal document — read it against
   個資法 / GDPR obligations before launch, and update it whenever the schema
   changes.
 - **Newsletter:** work through the "Before the first real send" checklist
