@@ -60,32 +60,38 @@ const t = strings(lang);
       ) : (
         <>
           <h1>{t.prefsHeading}</h1>
-          {saved && <p class="nl-status__saved">{t.prefsSaved}</p>}
+          {saved && (
+            <p class="uwp-callout nl__message nl__message--ok nl-status__saved">
+              <span class="uwp-callout__body">{t.prefsSaved}</span>
+            </p>
+          )}
 
           <form method="POST" action="/api/newsletter/preferences">
             <input type="hidden" name="token" value={token} />
             <fieldset class="nl-status__fieldset">
-              <legend>{t.prefsLangLabel}</legend>
-              <label>
-                <input
-                  type="radio"
-                  name="lang"
-                  value="zh-TW"
-                  checked={lang === "zh-TW"}
-                />
-                {t.prefsLangZh}
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="lang"
-                  value="en"
-                  checked={lang === "en"}
-                />
-                {t.prefsLangEn}
-              </label>
+              <legend class="nl-status__legend">{t.prefsLangLabel}</legend>
+              <div class="nl-status__choices">
+                <label class="nl-status__choice">
+                  <input
+                    type="radio"
+                    name="lang"
+                    value="zh-TW"
+                    checked={lang === "zh-TW"}
+                  />
+                  {t.prefsLangZh}
+                </label>
+                <label class="nl-status__choice">
+                  <input
+                    type="radio"
+                    name="lang"
+                    value="en"
+                    checked={lang === "en"}
+                  />
+                  {t.prefsLangEn}
+                </label>
+              </div>
             </fieldset>
-            <button class="nl-status__submit" type="submit">{t.prefsSave}</button>
+            <button class="uwp-button" type="submit">{t.prefsSave}</button>
           </form>
 
           <p>
@@ -99,43 +105,3 @@ const t = strings(lang);
   </div>
 </BaseLayout>
 
-<style>
-  .nl-status {
-    padding-block: var(--uwp-space-12) var(--uwp-space-16);
-    max-width: 38rem;
-  }
-  .nl-status h1 {
-    font-size: var(--uwp-text-2xl);
-    margin-bottom: var(--uwp-space-4);
-  }
-  .nl-status p {
-    color: var(--uwp-color-text-muted);
-    line-height: 1.8;
-  }
-  .nl-status__saved {
-    color: var(--uwp-color-primary-soft-text);
-    font-weight: var(--uwp-weight-medium);
-  }
-  .nl-status__fieldset {
-    border: 0;
-    padding: 0;
-    margin-block: var(--uwp-space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--uwp-space-2);
-  }
-  .nl-status__fieldset legend {
-    font-weight: var(--uwp-weight-medium);
-    margin-bottom: var(--uwp-space-2);
-  }
-  .nl-status__submit {
-    padding: var(--uwp-space-2) var(--uwp-space-5);
-    font: inherit;
-    font-weight: var(--uwp-weight-medium);
-    color: var(--uwp-color-primary-soft-text);
-    background: var(--uwp-color-primary-soft);
-    border: 1px solid transparent;
-    border-radius: var(--uwp-radius-md, 8px);
-    cursor: pointer;
-  }
-</style>

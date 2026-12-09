@@ -57,21 +57,11 @@ const archiveLabel = lang === "en" ? "Browse the archive" : "瀏覽過去的電�
   <div class="wrap nl-status">
     <h1>{heading}</h1>
     <p>{body}</p>
-    <p><a class="uwp-link" href={homeHref}>{archiveLabel}</a></p>
+    <p class="nl-status__actions">
+      <a class="uwp-button uwp-button--secondary" href={homeHref}>
+        {archiveLabel}
+      </a>
+    </p>
   </div>
 </BaseLayout>
 
-<style>
-  .nl-status {
-    padding-block: var(--uwp-space-12) var(--uwp-space-16);
-    max-width: 38rem;
-  }
-  .nl-status h1 {
-    font-size: var(--uwp-text-2xl);
-    margin-bottom: var(--uwp-space-4);
-  }
-  .nl-status p {
-    color: var(--uwp-color-text-muted);
-    line-height: 1.8;
-  }
-</style>

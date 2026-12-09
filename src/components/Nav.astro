@@ -15,26 +15,31 @@ const zh = lang === "zh-TW";
 const base = zh ? "" : "/en";
 const home = zh ? "/" : "/en/";
 
-// Primary nav — Home · Writing · Newsletter · About, then the language switch.
-// Category and tag pages are reached from posts and the posts index, not from
-// here.
+// Primary nav — Home · Writing · About, then the subscribe button and the
+// language switch. Category and tag pages are reached from posts and the posts
+// index, not from here.
+//
+// The newsletter is deliberately NOT a text item in this list: it is the
+// subscribe button below instead. Two links to /newsletter/ in one bar is
+// noise, and the one ask on the site should not read as just another
+// destination.
 const items = [
   { key: "/", href: home, label: zh ? "首頁" : "Home" },
   { key: "/posts/", href: `${base}/posts/`, label: zh ? "文章" : "Posts" },
-  // Hidden until the newsletter is public — see NEWSLETTER_PUBLIC.
-  ...(NEWSLETTER_PUBLIC
-    ? [
-        {
-          key: "/newsletter/",
-          href: `${base}/newsletter/`,
-          label: zh ? "電子報" : "Newsletter",
-        },
-      ]
-    : []),
   { key: "/about/", href: `${base}/about/`, label: zh ? "關於" : "About" },
 ];
 
 const navLabel = zh ? "主導覽" : "Primary";
+
+// Subscribe call to action. Hidden until the newsletter is public, for the
+// same reason as the homepage entry and the in-post form — see
+// NEWSLETTER_PUBLIC. A button in the header on every page is the most
+// prominent offer on the site, so it is the last thing that should point at a
+// signup that cannot yet deliver.
+const subscribeHref = `${base}/newsletter/`;
+const subscribeLabel = zh ? "訂閱" : "Subscribe";
+// Spelled out for assistive technology, where "Subscribe" alone has no object.
+const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
 ---
 
 <header class="site-header">
@@ -59,6 +64,18 @@ const navLabel = zh ? "主導覽" : "Primary";
         }
       </ul>
     </nav>
+    {
+      NEWSLETTER_PUBLIC && (
+        <a
+          class="site-subscribe"
+          href={subscribeHref}
+          aria-label={subscribeAria}
+          aria-current={route === "/newsletter/" ? "page" : undefined}
+        >
+          {subscribeLabel}
+        </a>
+      )
+    }
     <LangSwitcher lang={lang} route={route} />
   </div>
 </header>

@@ -24,6 +24,7 @@
 import { isPlausibleEmail, normalizeEmail, isRoleAddress } from "../src/lib/newsletter/email.ts";
 import { langFromReferer, langFromAcceptLanguage, parseLang } from "../src/lib/newsletter/lang.ts";
 import { isWellFormedToken, generateToken, timingSafeEqual } from "../src/lib/newsletter/tokens.ts";
+import { clientIpFrom, isValidIp } from "../src/lib/newsletter/client-ip.ts";
 import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
 import { interpretSesNotification, isTrustedCertUrl } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
@@ -70,6 +71,26 @@ ok("token rejects short", !isWellFormedToken("abc"));
 ok("token rejects nonstring", !isWellFormedToken(42));
 ok("timingSafe eq", timingSafeEqual("abc", "abc") && !timingSafeEqual("abc", "abd"));
 ok("tokens unique", generateToken() !== generateToken());
+
+// --- client IP ---
+// The header is the only trusted source, and a missing one must be null
+// rather than a thrown error: that throw was a 500 on every local signup.
+const req = (headers: Record<string, string>) =>
+  new Request("https://studiounfolding.cc/api/newsletter/subscribe", { headers });
+ok("ipv4", isValidIp("203.0.113.9"));
+ok("ipv4 octet > 255", !isValidIp("203.0.113.300"));
+ok("ipv6", isValidIp("2001:db8::1"));
+ok("ipv6 double elision", !isValidIp("2001::db8::1"));
+ok("not an ip", !isValidIp("localhost"));
+ok("empty not an ip", !isValidIp(""));
+ok("header read", clientIpFrom(req({ "cf-connecting-ip": "203.0.113.9" })) === "203.0.113.9");
+ok("header trimmed", clientIpFrom(req({ "cf-connecting-ip": " 203.0.113.9 " })) === "203.0.113.9");
+ok("no header is null, not a throw", clientIpFrom(req({})) === null);
+ok("junk header is null", clientIpFrom(req({ "cf-connecting-ip": "not-an-ip" })) === null);
+ok(
+  "x-forwarded-for ignored",
+  clientIpFrom(req({ "x-forwarded-for": "203.0.113.9" })) === null,
+);
 
 // --- html/text ---
 const h = `<p>Hi <a href="https://x.com">there</a></p><h2>Head</h2><ul><li>one</li><li>two</li></ul>`;

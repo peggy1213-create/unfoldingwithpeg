@@ -16,6 +16,7 @@ import { env } from "cloudflare:workers";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
 import { verifyTurnstile } from "../../../lib/newsletter/turnstile";
 import { generateToken } from "../../../lib/newsletter/tokens";
+import { clientIpFrom } from "../../../lib/newsletter/client-ip";
 
 // Server-rendered: this route writes to D1 and must run per request.
 export const prerender = false;
@@ -33,7 +34,10 @@ export const prerender = false;
  * a response that distinguished them would let anyone test whether a given
  * address is on the list.
  */
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = async ({ request }) => {
+  // Read from the request, not from Astro's `clientAddress` — see
+  // lib/newsletter/client-ip.ts for why that getter cannot be touched here.
+  const clientIp = clientIpFrom(request);
 
   const contentType = request.headers.get("content-type") ?? "";
   const wantsJson =
@@ -78,7 +82,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const human = await verifyTurnstile(
     fields["cf-turnstile-response"] ?? null,
     secrets.TURNSTILE_SECRET_KEY,
-    clientAddress ?? null,
+    clientIp,
   );
   if (!human) {
     return respond(400, "signupInvalid");
@@ -90,9 +94,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Salt the IP hash with a value that is not stored, so the column cannot
     // be used to group subscribers by network even with the salt in hand.
     const ipSalt = generateToken();
-    const ip_hash = clientAddress
-      ? await hashIp(clientAddress, ipSalt)
-      : null;
+    const ip_hash = clientIp ? await hashIp(clientIp, ipSalt) : null;
 
     const outcome = await startSignup(db, {
       email,

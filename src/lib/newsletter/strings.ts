@@ -17,7 +17,7 @@ export const EMAIL_STRINGS = {
   "zh-TW": {
     // --- Signup form ---
     formHeading: "訂閱電子報",
-    formBlurb: "AI、學習設計、產品與獨立開發。每週三寄出，隨時可取消訂閱。",
+    formBlurb: "AI、學習設計、產品與獨立開發。每週一封，隨時可取消訂閱。",
     formEmailLabel: "電子郵件",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "訂閱",
@@ -25,6 +25,9 @@ export const EMAIL_STRINGS = {
     formConsent:
       "送出後你會收到一封確認信，點擊信中連結才會完成訂閱。我只會用這個地址寄電子報，不會分享給任何第三方。",
     formPrivacyLink: "隱私說明",
+    // Used by the homepage entry, which offers the archive as the low-commitment
+    // alternative to handing over an address.
+    formArchiveLink: "先看看過去的電子報 →",
 
     // --- Signup outcomes (deliberately identical for new / pending /
     //     already-subscribed, so the form cannot be used to test whether an
@@ -41,7 +44,7 @@ export const EMAIL_STRINGS = {
     confirmCta: "確認訂閱",
     confirmIgnore: "如果這不是你本人的操作，直接忽略這封信即可，不會有任何後續。",
     confirmedHeading: "訂閱完成 🎉",
-    confirmedBody: "謝謝你。下一期電子報會在星期三寄到你的收件匣。",
+    confirmedBody: "謝謝你。下一期電子報會直接寄到你的收件匣。",
     confirmInvalidHeading: "這個連結已失效",
     confirmInvalidBody:
       "確認連結只能使用一次，也可能已經過期。請回到訂閱頁面重新送出一次。",
@@ -50,6 +53,10 @@ export const EMAIL_STRINGS = {
     unsubHeading: "取消訂閱",
     unsubConfirmBody: "確定要取消訂閱嗎？你將不再收到這份電子報。",
     unsubConfirmCta: "確定取消訂閱",
+    // The way out of the unsubscribe page, shown next to the confirm
+    // button: a link that arrives from an email should never be a dead end
+    // with only one button on it.
+    unsubKeepCta: "不用了，保留訂閱",
     unsubDoneHeading: "已取消訂閱",
     unsubDoneBody: "你不會再收到這份電子報。謝謝你曾經讀過。",
     unsubInvalidHeading: "這個連結無效",
@@ -74,7 +81,7 @@ export const EMAIL_STRINGS = {
     // --- Signup form ---
     formHeading: "Subscribe to the newsletter",
     formBlurb:
-      "AI, learning design, product and solo building. Sent on Wednesdays. Unsubscribe any time.",
+      "AI, learning design, product and solo building. One email a week. Unsubscribe any time.",
     formEmailLabel: "Email",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "Subscribe",
@@ -82,6 +89,7 @@ export const EMAIL_STRINGS = {
     formConsent:
       "You'll get one confirmation email; your subscription starts only when you click the link in it. I'll use this address for the newsletter and nothing else, and never share it.",
     formPrivacyLink: "Privacy",
+    formArchiveLink: "Read past issues first →",
 
     // --- Signup outcomes ---
     signupOk: "Check your inbox and click the link in the confirmation email.",
@@ -97,7 +105,7 @@ export const EMAIL_STRINGS = {
     confirmIgnore:
       "If this wasn't you, just ignore this email — nothing will happen.",
     confirmedHeading: "You're subscribed 🎉",
-    confirmedBody: "Thank you. The next issue lands in your inbox on Wednesday.",
+    confirmedBody: "Thank you. The next issue will land in your inbox.",
     confirmInvalidHeading: "That link has expired",
     confirmInvalidBody:
       "Confirmation links work once and may time out. Please sign up again from the newsletter page.",
@@ -107,6 +115,7 @@ export const EMAIL_STRINGS = {
     unsubConfirmBody:
       "Are you sure you want to unsubscribe? You'll stop receiving the newsletter.",
     unsubConfirmCta: "Yes, unsubscribe",
+    unsubKeepCta: "No, keep my subscription",
     unsubDoneHeading: "Unsubscribed",
     unsubDoneBody: "You won't receive the newsletter again. Thanks for reading.",
     unsubInvalidHeading: "That link isn't valid",
