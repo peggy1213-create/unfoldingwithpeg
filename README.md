@@ -240,22 +240,24 @@ footer carries a preferences link, which is how a guess gets corrected.
 
 ### The NEWSLETTER_PUBLIC flag
 
-`src/utils/flags.ts` holds `NEWSLETTER_PUBLIC`, which is `false` until SES is
-out of the sandbox. While it is off, the nav item and the in-post signup form
-do not render, the archive pages are `noindex, nofollow`, and the newsletter
-and privacy routes are left out of the sitemap and commented out of
-`public/llms.txt`.
+`src/utils/flags.ts` holds `NEWSLETTER_PUBLIC`. It is now `true`; the commit
+that flipped it is the record of when the newsletter went public.
 
-The routes themselves still work. Visit `/newsletter/` directly and the whole
-signup → confirm → send → unsubscribe loop can be exercised against an address
-verified in the SES sandbox.
+While it is `false`, the header subscribe button, the homepage entry and the
+in-post signup form do not render, the archive pages are `noindex, nofollow`,
+and the newsletter and privacy routes are left out of the sitemap and
+commented out of `public/llms.txt`. The routes themselves still work, so the
+whole signup → confirm → send → unsubscribe loop can be exercised by
+visiting `/newsletter/` directly.
 
-Why: in the sandbox, SES only delivers to verified addresses. A visitor who
-signed up would be told to check their inbox and would receive nothing.
+Why it existed: in the SES sandbox, mail is only delivered to verified
+addresses, so a visitor who signed up would have been told to check their
+inbox and would have received nothing. SES has production access in
+`ap-southeast-2`, so that no longer applies.
 
-To go live, in one commit: set the constant to `true`, and uncomment the two
-blocks in `public/llms.txt` marked `NEWSLETTER (add back when ...)` — a static
-file cannot read the flag.
+Setting it back to `false` is the kill switch if sending has to stop. Do it
+together with re-commenting the two blocks in `public/llms.txt` marked
+`NEWSLETTER (add back when ...)` — a static file cannot read the flag.
 
 ### Before the first real send
 
@@ -263,7 +265,8 @@ These are not optional:
 
 - [ ] SES domain verified (DKIM), custom MAIL FROM on `bounce.` with exactly
       one MX, SPF, DMARC
-- [ ] SES **production access** granted (the sandbox is 200/day to verified
+- [x] SES **production access** granted — `ap-southeast-2`, confirmed
+      2026-12-09 (50,000/day, 14/sec; the sandbox is 200/day to verified
       addresses only)
 - [ ] `hello@` and `unsubscribe@` routed to a real inbox via Cloudflare Email
       Routing
@@ -276,12 +279,18 @@ These are not optional:
       ```
       npx wrangler secret put AWS_ACCESS_KEY_ID
       npx wrangler secret put AWS_SECRET_ACCESS_KEY
-      npx wrangler secret put SES_REGION            # us-east-1
+      npx wrangler secret put SES_REGION            # ap-southeast-2
       npx wrangler secret put SES_CONFIGURATION_SET # newsletter
       npx wrangler secret put TURNSTILE_SECRET_KEY
       ```
       With the AWS pair unset, sending degrades to `NoopMailer`, which logs
       instead of sending — so the whole flow is testable before SES exists.
+      As of 2026-12-09 the first four are set and **`TURNSTILE_SECRET_KEY` is
+      not**. With it unset `verifyTurnstile` returns `true` for everyone, so
+      the public form has no bot protection beyond the honeypot and each bot
+      signup costs a real send. `wrangler secret list` shows names only, never
+      values, so confirm `SES_REGION` reads `ap-southeast-2` by overwriting it
+      rather than by reading it back.
 - [ ] `NEWSLETTER_PUBLIC` flipped to `true` and the `llms.txt` blocks uncommented
 - [ ] Warm up. A new domain sending to an imported list is the classic way to
       burn reputation. Use `warmup_tier` / `target_tiers`, newest signups
