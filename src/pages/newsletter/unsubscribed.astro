@@ -26,33 +26,28 @@ const en = strings("en");
   <div class="wrap nl-status">
     <h1>{zh.unsubDoneHeading}</h1>
     <p>{zh.unsubDoneBody}</p>
+    {/*
+      A way back in, for the person who unsubscribed by accident — the only
+      action this page can still offer, since the row is already gone.
+    */}
+    <p class="nl-status__actions">
+      <a class="uwp-button uwp-button--secondary" href="/newsletter/">
+        {zh.formHeading}
+      </a>
+    </p>
+
     <hr />
+
     <h2>{en.unsubDoneHeading}</h2>
     <p>{en.unsubDoneBody}</p>
-    <p><a class="uwp-link" href="/">studiounfolding.cc</a></p>
+    <p class="nl-status__actions">
+      <a class="uwp-button uwp-button--secondary" href="/en/newsletter/">
+        {en.formHeading}
+      </a>
+    </p>
+
+    <p class="nl-status__home">
+      <a class="uwp-link uwp-link--subtle" href="/">studiounfolding.cc</a>
+    </p>
   </div>
 </BaseLayout>
-
-<style>
-  .nl-status {
-    padding-block: var(--uwp-space-12) var(--uwp-space-16);
-    max-width: 38rem;
-  }
-  .nl-status h1 {
-    font-size: var(--uwp-text-2xl);
-    margin-bottom: var(--uwp-space-4);
-  }
-  .nl-status h2 {
-    font-size: var(--uwp-text-xl);
-    margin-bottom: var(--uwp-space-3);
-  }
-  .nl-status p {
-    color: var(--uwp-color-text-muted);
-    line-height: 1.8;
-  }
-  .nl-status hr {
-    border: 0;
-    border-top: 1px solid var(--uwp-color-border-subtle);
-    margin-block: var(--uwp-space-8);
-  }
-</style>

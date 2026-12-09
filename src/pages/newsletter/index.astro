@@ -21,8 +21,7 @@ const lang = "zh-TW";
 const entries = await getNewsletterEntries(lang);
 
 const title = "電子報 — unfolding with Peg";
-const description =
-  "AI、學習設計、產品與獨立開發。每週三寄出一期，也完整收錄在這裡。";
+const description = "AI、學習設計、產品與獨立開發。";
 
 const df = new Intl.DateTimeFormat("zh-TW", { dateStyle: "long" });
 
@@ -58,6 +57,7 @@ const jsonLd = {
 >
   <div class="wrap nl-page">
     <header class="nl-page__head">
+      <p class="section__kicker">每週一封</p>
       <h1>電子報</h1>
       <p class="nl-page__lede">{description}</p>
     </header>
@@ -78,10 +78,12 @@ const jsonLd = {
                     {df.format(entry.publishedAt)}
                   </time>
                 </p>
-                <h3 class="nl-archive__title">
-                  <a class="uwp-link" href={entry.href}>{entry.title}</a>
-                </h3>
-                <p class="nl-archive__desc">{entry.description}</p>
+                <div class="nl-archive__body">
+                  <h3 class="nl-archive__title">
+                    <a class="uwp-link" href={entry.href}>{entry.title}</a>
+                  </h3>
+                  <p class="nl-archive__desc">{entry.description}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -91,51 +93,3 @@ const jsonLd = {
   </div>
 </BaseLayout>
 
-<style>
-  .nl-page {
-    padding-block: var(--uwp-space-10) var(--uwp-space-16);
-  }
-  .nl-page__head h1 {
-    font-size: var(--uwp-text-3xl, 2rem);
-    margin-bottom: var(--uwp-space-3);
-  }
-  .nl-page__lede {
-    color: var(--uwp-color-text-muted);
-    font-size: var(--uwp-text-lg);
-    line-height: 1.7;
-    max-width: 44rem;
-  }
-  .nl-page__archive {
-    margin-top: var(--uwp-space-12);
-  }
-  .nl-page__archive h2 {
-    font-size: var(--uwp-text-xl);
-    margin-bottom: var(--uwp-space-5);
-  }
-  .nl-page__empty {
-    color: var(--uwp-color-text-subtle);
-  }
-  .nl-archive {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .nl-archive__item {
-    padding-block: var(--uwp-space-5);
-    border-top: 1px solid var(--uwp-color-border-subtle);
-  }
-  .nl-archive__meta {
-    margin: 0 0 var(--uwp-space-1);
-    font-size: var(--uwp-text-sm);
-    color: var(--uwp-color-text-subtle);
-  }
-  .nl-archive__title {
-    margin: 0 0 var(--uwp-space-2);
-    font-size: var(--uwp-text-lg);
-  }
-  .nl-archive__desc {
-    margin: 0;
-    color: var(--uwp-color-text-muted);
-    line-height: 1.7;
-  }
-</style>

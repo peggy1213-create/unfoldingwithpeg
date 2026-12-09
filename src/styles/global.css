@@ -625,9 +625,45 @@ a.uwp-tag:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
 }
 .lang-switch:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
 
+/* Subscribe call to action. Shares the language switch's pill metrics so the
+   two sit level, but filled in the accent colour: it is the one thing in the
+   header being asked for, and the rest of the bar is navigation. */
+.site-subscribe {
+  order: 4;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.875rem;
+  font-family: var(--uwp-font-sans);
+  font-size: var(--uwp-text-sm);
+  font-weight: var(--uwp-weight-medium);
+  color: var(--uwp-color-text-on-accent);
+  background-color: var(--uwp-color-accent-solid);
+  border: 1px solid transparent;
+  border-radius: var(--uwp-radius-pill);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--uwp-transition), box-shadow var(--uwp-transition);
+}
+.site-subscribe:hover { background-color: var(--uwp-color-accent-solid-hover); }
+.site-subscribe:active { background-color: var(--uwp-color-accent-solid-active); }
+.site-subscribe:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+/* On the newsletter page itself the ask is already made: the button steps back
+   to an outline so it stops competing with the form below it. */
+.site-subscribe[aria-current="page"] {
+  color: var(--uwp-color-accent-emphasis);
+  background-color: transparent;
+  border-color: var(--uwp-color-accent);
+}
+
 .site-nav {
   order: 3;
-  flex-basis: 100%;
+  /* Reserves a fixed 10rem for the subscribe button beside it. Flex breaks
+     lines on the basis, not the grown width, so a basis that ignored the
+     button pushed it onto a third row as soon as its label got wider. What is
+     left is still over half the row, which is what keeps the nav itself
+     wrapping below the brand. */
+  flex: 1 1 calc(100% - 8rem);
 }
 .site-nav ul {
   list-style: none;
@@ -864,6 +900,227 @@ a.card-link > .uwp-card { height: 100%; }
 .contact-direct dt { font-size: var(--uwp-text-xs); font-weight: var(--uwp-weight-semibold); letter-spacing: var(--uwp-tracking-wide); text-transform: uppercase; color: var(--uwp-color-text-subtle); }
 .contact-direct dd { margin: var(--uwp-space-1) 0 0; }
 
+/* --- Newsletter ------------------------------------------------- */
+/* One place for every newsletter surface: the signup card (full and compact),
+   the signup page, the homepage entry and the four token-bearing status pages.
+   Built on the design-system primitives above rather than bespoke rules, so
+   the form field and buttons here are the same field and buttons as the rest
+   of the site, and a token change moves all of them together. */
+
+/* Signup card. A sunken wash with a warm accent edge, so the one ask on the
+   page reads as an invitation rather than another outlined box. */
+.nl {
+  border: 1px solid var(--uwp-color-border-subtle);
+  border-left: 3px solid var(--uwp-color-accent);
+  border-radius: var(--uwp-radius-lg);
+  background-color: var(--uwp-color-surface-sunken);
+  padding: var(--uwp-space-8) var(--uwp-space-6);
+}
+.nl__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uwp-space-3);
+  align-items: flex-end;
+}
+/* The field grows, the button keeps its natural width; below ~26rem of room
+   the button drops to its own full-width row rather than being squeezed. */
+.nl__field { flex: 1 1 18rem; min-width: 0; }
+.nl__submit { flex: 0 0 auto; }
+.nl__submit:disabled { opacity: 0.6; cursor: progress; }
+@media (max-width: 26rem) {
+  .nl__submit { flex: 1 1 100%; }
+}
+.nl__turnstile { flex: 1 1 100%; }
+/* Outcome message. A callout, so success and failure are told apart by wash
+   and edge colour and not by text colour alone. */
+.nl__message { margin-top: var(--uwp-space-5); }
+.nl__message[hidden] { display: none; }
+/* Washes are mixed against the page background rather than hard-coded, so the
+   same two rules work in both themes (the danger/success hues are defined
+   once, in :root, and are not re-stated for dark). */
+.nl__message--ok {
+  --_edge: var(--uwp-success-500);
+  --_wash: color-mix(in srgb, var(--uwp-success-500) 12%, var(--uwp-color-bg));
+}
+.nl__message--error {
+  --_edge: var(--uwp-danger-500);
+  --_wash: color-mix(in srgb, var(--uwp-danger-500) 12%, var(--uwp-color-bg));
+}
+.nl__consent {
+  margin: var(--uwp-space-5) 0 0;
+  font-size: var(--uwp-text-xs);
+  line-height: var(--uwp-leading-relaxed);
+  color: var(--uwp-color-text-subtle);
+  max-width: var(--uwp-measure);
+}
+/* Honeypot: off-screen rather than display:none, which some bots detect. */
+.nl__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Compact variant — post footers and the homepage entry. Heading and blurb
+   are dropped by the component, so this is only a tighter box. */
+.nl--compact {
+  padding: var(--uwp-space-6) var(--uwp-space-5);
+}
+.nl--compact .nl__consent { margin-top: var(--uwp-space-4); }
+
+/* --- Signup page -------------------------------------------------- */
+.nl-page { padding-block: var(--uwp-space-16); }
+.nl-page__head { margin-bottom: var(--uwp-space-10); }
+.nl-page__head h1 {
+  font-size: clamp(2rem, 1.4rem + 2.2vw, var(--uwp-text-4xl));
+  font-weight: var(--uwp-weight-bold);
+  line-height: var(--uwp-leading-tight);
+  margin: 0;
+}
+.nl-page__lede {
+  margin: var(--uwp-space-4) 0 0;
+  font-size: var(--uwp-text-lg);
+  line-height: var(--uwp-leading-relaxed);
+  color: var(--uwp-color-text-muted);
+  max-width: var(--uwp-measure);
+}
+.nl-page__archive { margin-top: var(--uwp-space-16); }
+.nl-page__archive h2 {
+  font-size: var(--uwp-text-2xl);
+  margin: 0 0 var(--uwp-space-6);
+}
+.nl-page__empty {
+  color: var(--uwp-color-text-muted);
+  margin: 0;
+}
+
+/* Archive — hairline rows, matching the homepage service list, so the issues
+   read as one running list and not a third grid of cards. */
+.nl-archive {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--uwp-color-border-subtle);
+}
+.nl-archive__item {
+  padding-block: var(--uwp-space-6);
+  border-bottom: 1px solid var(--uwp-color-border-subtle);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--uwp-space-2);
+}
+@media (min-width: 48rem) {
+  .nl-archive__item {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--uwp-space-6);
+    align-items: baseline;
+  }
+}
+.nl-archive__meta {
+  margin: 0;
+  font-size: var(--uwp-text-sm);
+  color: var(--uwp-color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.nl-archive__body { min-width: 0; }
+.nl-archive__title {
+  margin: 0;
+  font-size: var(--uwp-text-lg);
+  line-height: var(--uwp-leading-snug);
+}
+.nl-archive__desc {
+  margin: var(--uwp-space-2) 0 0;
+  color: var(--uwp-color-text-muted);
+  line-height: var(--uwp-leading-normal);
+  max-width: var(--uwp-measure);
+}
+
+/* --- Homepage entry ----------------------------------------------- */
+/* Two columns on wide screens: the pitch on the left, the form on the right,
+   so the section does not read as a full-width interruption between the work
+   and the writing. */
+.nl-home { display: grid; grid-template-columns: 1fr; gap: var(--uwp-space-8); }
+@media (min-width: 60rem) {
+  .nl-home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--uwp-space-12);
+    align-items: start;
+  }
+}
+.nl-home__desc {
+  margin: 0;
+  color: var(--uwp-color-text-muted);
+  line-height: var(--uwp-leading-relaxed);
+  max-width: var(--uwp-measure);
+}
+.nl-home__more { margin: var(--uwp-space-4) 0 0; font-size: var(--uwp-text-sm); }
+
+/* --- Status pages ------------------------------------------------- */
+/* Shared by confirm, unsubscribe, unsubscribed and preferences. These are
+   reached from an email, usually once: a single narrow column, no nav bait,
+   and one clear action. */
+.nl-status {
+  padding-block: var(--uwp-space-20) var(--uwp-space-24);
+  max-width: 38rem;
+}
+.nl-status h1 {
+  font-family: var(--uwp-font-display);
+  font-size: var(--uwp-text-3xl);
+  line-height: var(--uwp-leading-tight);
+  margin: 0 0 var(--uwp-space-4);
+}
+.nl-status h2 {
+  font-size: var(--uwp-text-xl);
+  margin: 0 0 var(--uwp-space-3);
+}
+.nl-status p {
+  color: var(--uwp-color-text-muted);
+  line-height: var(--uwp-leading-relaxed);
+  max-width: var(--uwp-measure);
+}
+.nl-status hr {
+  border: 0;
+  border-top: 1px solid var(--uwp-color-border-subtle);
+  margin-block: var(--uwp-space-10);
+}
+/* Actions row. The confirm button sits beside the way out, so leaving is as
+   easy to find as going through with it. */
+.nl-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uwp-space-4);
+  align-items: center;
+  margin-top: var(--uwp-space-8);
+}
+.nl-status__saved { margin-top: var(--uwp-space-6); }
+.nl-status__fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--uwp-space-6);
+}
+.nl-status__legend {
+  padding: 0;
+  font-size: var(--uwp-text-sm);
+  font-weight: var(--uwp-weight-medium);
+  color: var(--uwp-color-text);
+  margin-bottom: var(--uwp-space-3);
+}
+.nl-status__choices { display: flex; flex-direction: column; gap: var(--uwp-space-3); }
+.nl-status__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--uwp-space-3);
+  color: var(--uwp-color-text);
+}
+/* Footer line back to the site. */
+.nl-status__home {
+  margin-top: var(--uwp-space-10);
+  padding-top: var(--uwp-space-6);
+  border-top: 1px solid var(--uwp-color-border-subtle);
+  font-size: var(--uwp-text-sm);
+}
+
 /* Skeleton safety: placeholder strings are long. Let button and tag labels
    wrap here so the page never scrolls sideways during review. With real
    (short) copy these have no visible effect. */
@@ -890,12 +1147,25 @@ a.card-link > .uwp-card { height: 100%; }
    ------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   .hero__cta { flex-direction: column; align-items: stretch; }
+
+  /* Subscribe keeps the desktop pill's size here — enlarging it made the
+     header top-heavy. The tap area is extended instead: a transparent overlay
+     takes the hit box past the 44px minimum while the pill still looks like
+     the small control it is. */
+  .site-subscribe { position: relative; }
+  .site-subscribe::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+    border-radius: inherit;
+  }
 }
 
 @media (min-width: 768px) {
   .wrap { padding-inline: var(--uwp-space-8); }
   .site-header__inner { flex-wrap: nowrap; }
-  .site-nav { order: 0; flex-basis: auto; }
+  .site-nav { order: 0; flex: 0 1 auto; }
+  .site-subscribe { order: 0; margin-left: 0; }
   .lang-switch { order: 0; }
 
   .hero__cta { margin-top: var(--uwp-space-10); }

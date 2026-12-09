@@ -65,41 +65,26 @@ const homeHref = lang === "en" ? "/en/newsletter/" : "/newsletter/";
         <>
           <h1>{t.unsubHeading}</h1>
           <p>{t.unsubConfirmBody}</p>
-          <form method="POST" action="/api/newsletter/unsubscribe">
-            <input type="hidden" name="token" value={token} />
-            <button class="nl-status__submit" type="submit">
-              {t.unsubConfirmCta}
-            </button>
-          </form>
+          {/*
+            The confirm button and the way out sit on one row. Unsubscribing is
+            the destructive choice, so it gets the quieter secondary button and
+            staying subscribed is the plain link — neither is disguised, and
+            nothing here is a trap for a mis-click from an email.
+          */}
+          <div class="nl-status__actions">
+            <form method="POST" action="/api/newsletter/unsubscribe">
+              <input type="hidden" name="token" value={token} />
+              <button class="uwp-button uwp-button--secondary" type="submit">
+                {t.unsubConfirmCta}
+              </button>
+            </form>
+            <a class="uwp-link" href={homeHref}>{t.unsubKeepCta}</a>
+          </div>
         </>
       )
     }
-    <p><a class="uwp-link" href={homeHref}>studiounfolding.cc</a></p>
+    <p class="nl-status__home">
+      <a class="uwp-link uwp-link--subtle" href={homeHref}>studiounfolding.cc</a>
+    </p>
   </div>
 </BaseLayout>
-
-<style>
-  .nl-status {
-    padding-block: var(--uwp-space-12) var(--uwp-space-16);
-    max-width: 38rem;
-  }
-  .nl-status h1 {
-    font-size: var(--uwp-text-2xl);
-    margin-bottom: var(--uwp-space-4);
-  }
-  .nl-status p {
-    color: var(--uwp-color-text-muted);
-    line-height: 1.8;
-  }
-  .nl-status__submit {
-    margin-block: var(--uwp-space-4);
-    padding: var(--uwp-space-2) var(--uwp-space-5);
-    font: inherit;
-    font-weight: var(--uwp-weight-medium);
-    color: var(--uwp-color-primary-soft-text);
-    background: var(--uwp-color-primary-soft);
-    border: 1px solid transparent;
-    border-radius: var(--uwp-radius-md, 8px);
-    cursor: pointer;
-  }
-</style>

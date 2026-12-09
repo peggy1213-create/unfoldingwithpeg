@@ -5,8 +5,8 @@ import { strings } from "../lib/newsletter/strings";
 interface Props {
   lang: Lang;
   /**
-   * Compact rendering for a post footer or sidebar: drops the heading and
-   * blurb, keeping the field, button and consent line.
+   * Tighter padding for a post footer, the homepage entry or a sidebar. The
+   * field, button and consent line are the same either way.
    */
   compact?: boolean;
   /**
@@ -35,17 +35,19 @@ const message =
 const messageIsError = signupState === "invalid" || signupState === "error";
 
 const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
+
+// Ids must be unique on a page that renders both variants (the signup page
+// could gain a compact form in a sidebar later).
+const variant = compact ? "compact" : "full";
+const emailId = `nl-email-${variant}`;
+const trapId = `nl-website-${variant}`;
 ---
 
-<section class={`nl${compact ? " nl--compact" : ""}`} data-newsletter>
-  {
-    !compact && (
-      <>
-        <h2 class="nl__heading">{t.formHeading}</h2>
-        <p class="nl__blurb">{t.formBlurb}</p>
-      </>
-    )
-  }
+<section
+  class={`nl${compact ? " nl--compact" : ""}`}
+  aria-label={t.formHeading}
+  data-newsletter
+>
 
   <form
     class="nl__form"
@@ -55,19 +57,19 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
     data-working={t.formSubmitting}
     data-error={t.signupError}
   >
-    <label class="sr-only" for={`nl-email-${compact ? "compact" : "full"}`}>
-      {t.formEmailLabel}
-    </label>
-    <input
-      id={`nl-email-${compact ? "compact" : "full"}`}
-      class="nl__input"
-      type="email"
-      name="email"
-      required
-      autocomplete="email"
-      spellcheck="false"
-      placeholder={t.formEmailPlaceholder}
-    />
+    <div class="uwp-field nl__field">
+      <label class="sr-only" for={emailId}>{t.formEmailLabel}</label>
+      <input
+        id={emailId}
+        class="uwp-field__control"
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        spellcheck="false"
+        placeholder={t.formEmailPlaceholder}
+      />
+    </div>
 
     {/*
       Honeypot. Hidden from people with CSS and from assistive technology with
@@ -76,14 +78,8 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
       stops a password manager helpfully filling it in.
     */}
     <div class="nl__trap" aria-hidden="true">
-      <label for={`nl-website-${compact ? "compact" : "full"}`}>Website</label>
-      <input
-        id={`nl-website-${compact ? "compact" : "full"}`}
-        type="text"
-        name="website"
-        tabindex="-1"
-        autocomplete="off"
-      />
+      <label for={trapId}>Website</label>
+      <input id={trapId} type="text" name="website" tabindex="-1" autocomplete="off" />
     </div>
 
     {
@@ -96,19 +92,23 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
       )
     }
 
-    <button class="nl__submit" type="submit" data-newsletter-submit>
+    <button
+      class="uwp-button uwp-button--accent nl__submit"
+      type="submit"
+      data-newsletter-submit
+    >
       {t.formSubmit}
     </button>
   </form>
 
   <p
-    class={`nl__message${messageIsError ? " nl__message--error" : ""}`}
+    class={`uwp-callout nl__message ${messageIsError ? "nl__message--error" : "nl__message--ok"}`}
     role="status"
     aria-live="polite"
     data-newsletter-message
     hidden={message === null}
   >
-    {message}
+    <span class="uwp-callout__body" data-newsletter-message-text>{message}</span>
   </p>
 
   <p class="nl__consent">
@@ -144,10 +144,23 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
         const message = root?.querySelector<HTMLElement>(
           "[data-newsletter-message]",
         );
+        // The callout wrapper carries the colour; the span carries the words.
+        const messageText = root?.querySelector<HTMLElement>(
+          "[data-newsletter-message-text]",
+        );
         const submit = form.querySelector<HTMLButtonElement>(
           "[data-newsletter-submit]",
         );
         const original = submit?.textContent ?? "";
+
+        // Tell the outcome apart by wash and edge colour, not text colour.
+        const show = (text: string, ok: boolean) => {
+          if (!message) return;
+          if (messageText) messageText.textContent = text;
+          message.hidden = !text;
+          message.classList.toggle("nl__message--error", !ok);
+          message.classList.toggle("nl__message--ok", ok);
+        };
 
         if (submit) {
           submit.disabled = true;
@@ -162,20 +175,12 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
           });
           const data = (await res.json()) as { ok?: boolean; message?: string };
 
-          if (message) {
-            message.textContent = data.message ?? "";
-            message.hidden = !data.message;
-            message.classList.toggle("nl__message--error", data.ok === false);
-          }
+          show(data.message ?? "", data.ok !== false);
           if (data.ok) form.reset();
         } catch {
           // Network failure, or a response that was not JSON. Report it in the
           // page's own language rather than leaving the form looking stuck.
-          if (message) {
-            message.textContent = form.dataset.error ?? "";
-            message.hidden = false;
-            message.classList.add("nl__message--error");
-          }
+          show(form.dataset.error ?? "", false);
         } finally {
           if (submit) {
             submit.disabled = false;
@@ -192,83 +197,3 @@ const privacyHref = lang === "en" ? "/en/privacy/" : "/privacy/";
     }
   })();
 </script>
-
-<style>
-  .nl {
-    margin-block: var(--uwp-space-10);
-    padding: var(--uwp-space-6);
-    border: 1px solid var(--uwp-color-border-subtle);
-    border-radius: var(--uwp-radius-lg, 12px);
-    background: var(--uwp-color-surface-subtle, transparent);
-  }
-  .nl--compact {
-    margin-block: var(--uwp-space-8);
-    padding: var(--uwp-space-5);
-  }
-  .nl__heading {
-    margin: 0 0 var(--uwp-space-2);
-    font-size: var(--uwp-text-xl);
-  }
-  .nl__blurb {
-    margin: 0 0 var(--uwp-space-4);
-    color: var(--uwp-color-text-muted);
-    font-size: var(--uwp-text-sm);
-  }
-  .nl__form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--uwp-space-2);
-    align-items: center;
-  }
-  .nl__input {
-    flex: 1 1 16rem;
-    min-width: 0;
-    padding: var(--uwp-space-2) var(--uwp-space-3);
-    font: inherit;
-    font-size: var(--uwp-text-base);
-    color: var(--uwp-color-text);
-    background: var(--uwp-color-surface, #fff);
-    border: 1px solid var(--uwp-color-border);
-    border-radius: var(--uwp-radius-md, 8px);
-  }
-  .nl__submit {
-    flex: 0 0 auto;
-    padding: var(--uwp-space-2) var(--uwp-space-5);
-    font: inherit;
-    font-weight: var(--uwp-weight-medium);
-    color: var(--uwp-color-primary-soft-text);
-    background: var(--uwp-color-primary-soft);
-    border: 1px solid transparent;
-    border-radius: var(--uwp-radius-md, 8px);
-    cursor: pointer;
-  }
-  .nl__submit:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-  /* Honeypot: off-screen rather than display:none, which some bots detect. */
-  .nl__trap {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .nl__turnstile {
-    flex: 1 1 100%;
-  }
-  .nl__message {
-    margin: var(--uwp-space-3) 0 0;
-    font-size: var(--uwp-text-sm);
-    color: var(--uwp-color-text);
-  }
-  .nl__message--error {
-    color: var(--uwp-color-danger, #b3261e);
-  }
-  .nl__consent {
-    margin: var(--uwp-space-3) 0 0;
-    font-size: var(--uwp-text-xs, 0.8rem);
-    line-height: 1.6;
-    color: var(--uwp-color-text-subtle);
-  }
-</style>

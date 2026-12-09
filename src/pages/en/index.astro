@@ -1,6 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageToc from "../../components/PageToc.astro";
+import NewsletterForm from "../../components/NewsletterForm.astro";
+import { NEWSLETTER_PUBLIC } from "../../utils/flags";
+import { strings } from "../../lib/newsletter/strings";
+import { getNewsletterEntries } from "../../utils/newsletter";
+
+// Copy comes from the newsletter string table rather than being written
+// inline here, so the homepage entry and /newsletter/ cannot drift apart.
+const nl = strings("en");
+
+// The archive link is only offered once there is an archive: until the
+// first issue ships it would send someone to an empty "Past issues".
+const hasIssues =
+  NEWSLETTER_PUBLIC && (await getNewsletterEntries("en")).length > 0;
 ---
 
 <BaseLayout
@@ -128,6 +141,39 @@ import PageToc from "../../components/PageToc.astro";
       </li>
     </ul>
   </section>
+
+  <!-- ==== 4. Newsletter ====================================================== -->
+  {/*
+    Gated on NEWSLETTER_PUBLIC for the same reason the nav item and the
+    in-post form are: while SES is in the sandbox a visitor who signed up
+    would be told to check an inbox that never receives anything. The
+    homepage is the busiest page on the site, so it is the last place that
+    should offer a signup that cannot deliver.
+  */}
+  {
+    NEWSLETTER_PUBLIC && (
+      <section
+        id="newsletter"
+        class="wrap section"
+        aria-label={nl.formHeading}
+      >
+        <div class="nl-home">
+          <div>
+            <p class="section__kicker">Newsletter</p>
+            <p class="nl-home__desc">{nl.formBlurb}</p>
+            {hasIssues && (
+              <p class="nl-home__more">
+                <a class="uwp-link uwp-link--standalone" href="/en/newsletter/">
+                  {nl.formArchiveLink}
+                </a>
+              </p>
+            )}
+          </div>
+          <NewsletterForm lang="en" compact />
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
