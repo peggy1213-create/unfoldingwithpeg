@@ -1,0 +1,219 @@
+---
+import { listPreviews } from "./_previews";
+
+/**
+ * Email preview index — development only.
+ *
+ * Every newsletter email the site can send, rendered by the same code that
+ * sends it, listed here so the markup can be checked without putting a
+ * campaign through SES. The emails themselves load in an iframe at the width
+ * an email client gives them.
+ *
+ * Deliberately outside the site's layouts and i18n: it is a tool, not a page,
+ * and wrapping it in BaseLayout would pull the site's fonts and stylesheet
+ * into the same document as an email that must not depend on either.
+ *
+ * In production this route renders nothing but a 404 — see the guard below
+ * and the matching one in [id].ts. It is not in the sitemap (which is an
+ * explicit allowlist) and carries noindex anyway.
+ */
+export const prerender = false;
+
+if (!import.meta.env.DEV) {
+  return new Response("Not found", { status: 404 });
+}
+
+const previews = await listPreviews();
+
+const SOURCE_LABEL: Record<string, string> = {
+  confirmation: "transactional",
+  sample: "fixture",
+  posts: "post",
+  issues: "issue",
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Email previews · unfolding with Peg</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        height: 100vh;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      aside {
+        border-right: 1px solid var(--ui-border);
+        overflow-y: auto;
+        padding: 20px 16px 32px;
+      }
+      h1 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.01em; }
+      .note { margin: 0 0 20px; color: var(--ui-muted); font-size: 12px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { margin-bottom: 4px; }
+      button.item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.item:hover { background: var(--ui-panel); }
+      button.item[aria-current="true"] {
+        background: var(--ui-panel);
+        border-color: var(--ui-border);
+      }
+      .item strong { display: block; font-weight: 600; }
+      .item .meta {
+        display: block;
+        margin-top: 2px;
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+      main { display: flex; flex-direction: column; min-width: 0; }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--ui-border);
+        font-size: 13px;
+      }
+      .bar .subject {
+        font-weight: 600;
+        margin-right: auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .bar a,
+      .bar button { flex: none; }
+      .bar a, .bar button {
+        color: var(--ui-accent);
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .stage { flex: 1; overflow: auto; display: flex; justify-content: center; }
+      iframe {
+        border: 0;
+        width: 100%;
+        max-width: 740px;
+        height: 100%;
+        background: transparent;
+      }
+      iframe[data-width="mobile"] { max-width: 400px; }
+      /* Narrow windows (and the desktop app's preview pane) get the list
+         above the email rather than beside it, so neither is squeezed. */
+      @media (max-width: 860px) {
+        body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
+        aside { border-right: 0; border-bottom: 1px solid var(--ui-border); }
+        main { min-height: 100vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>Email previews</h1>
+      <p class="note">
+        Rendered by the same code that sends them. Tokens are fake. Dark mode
+        follows your OS — Gmail ignores it and always shows the light version.
+      </p>
+      <ul>
+        {previews.map((p, i) => (
+          <li>
+            <button
+              class="item"
+              type="button"
+              data-id={p.id}
+              data-subject={p.subject}
+              aria-current={i === 0 ? "true" : "false"}
+            >
+              <strong>{p.label}</strong>
+              <span class="meta">
+                {p.lang} · {SOURCE_LABEL[p.source] ?? p.source}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <main>
+      <div class="bar">
+        <span class="subject" id="subject">{previews[0]?.subject}</span>
+        <button type="button" id="width">Mobile width</button>
+        <a id="raw" href={`/dev/email/${previews[0]?.id}`} target="_blank">Open raw</a>
+        <a id="text" href={`/dev/email/${previews[0]?.id}.txt`} target="_blank">Plain text</a>
+      </div>
+      <div class="stage">
+        <iframe id="frame" title="Email preview" src={`/dev/email/${previews[0]?.id}`}></iframe>
+      </div>
+    </main>
+
+    <script>
+      const frame = document.getElementById("frame") as HTMLIFrameElement;
+      const subject = document.getElementById("subject")!;
+      const raw = document.getElementById("raw") as HTMLAnchorElement;
+      const text = document.getElementById("text") as HTMLAnchorElement;
+      const width = document.getElementById("width")!;
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>(".item")) {
+        button.addEventListener("click", () => {
+          for (const other of document.querySelectorAll(".item")) {
+            other.setAttribute("aria-current", "false");
+          }
+          button.setAttribute("aria-current", "true");
+          const id = button.dataset.id!;
+          frame.src = `/dev/email/${id}`;
+          raw.href = `/dev/email/${id}`;
+          text.href = `/dev/email/${id}.txt`;
+          subject.textContent = button.dataset.subject ?? "";
+        });
+      }
+
+      width.addEventListener("click", () => {
+        const mobile = frame.dataset.width === "mobile";
+        frame.dataset.width = mobile ? "" : "mobile";
+        width.textContent = mobile ? "Mobile width" : "Full width";
+      });
+    </script>
+  </body>
+</html>

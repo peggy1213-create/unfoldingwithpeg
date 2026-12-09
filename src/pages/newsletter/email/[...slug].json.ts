@@ -4,16 +4,9 @@ import {
   type NewsletterEntry,
 } from "../../../utils/newsletter";
 import {
-  htmlToText,
-  inlineEmailStyles,
-} from "../../../lib/newsletter/inline-styles";
-import { ORIGIN } from "../../../lib/newsletter/strings";
-import { FONTS, LIGHT, RADIUS, SPACE, emailAccent } from "../../../lib/newsletter/brand-email";
-import {
-  PLACEHOLDERS,
-  emailShell,
-  escapeHtml,
-} from "../../../lib/newsletter/templates";
+  buildIssueBodyHtml,
+  buildIssueBodyText,
+} from "../../../lib/newsletter/issue-body";
 import type { Lang } from "../../../utils/i18n";
 
 /**
@@ -34,6 +27,9 @@ import type { Lang } from "../../../utils/i18n";
  * Not linked from anywhere and excluded from the sitemap. It is public (the
  * ASSETS binding serves it), but it contains only the issue's own published
  * text, which is on the site anyway — no subscriber data, no tokens.
+ *
+ * The body itself is built by src/lib/newsletter/issue-body.ts, shared with
+ * the dev-only preview at /dev/email/ so the two cannot drift.
  */
 export const prerender = true;
 
@@ -58,13 +54,10 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const GET: APIRoute = async ({ props }) => {
   const entry = props.entry as NewsletterEntry;
 
-  const bodyHtml = buildBodyHtml(entry);
-  const bodyText = buildBodyText(entry);
-
   const payload = {
     subject: entry.subject,
-    html: bodyHtml,
-    text: bodyText,
+    html: buildIssueBodyHtml(entry),
+    text: buildIssueBodyText(entry),
     // The sender HEADs this before sending, so the email never links a page
     // that the latest build has not published.
     path: entry.href,
@@ -82,69 +75,3 @@ export const GET: APIRoute = async ({ props }) => {
     },
   });
 };
-
-/** The HTML body, with a placeholder where the per-recipient footer goes. */
-function buildBodyHtml(entry: NewsletterEntry): string {
-  const readOnline = `${ORIGIN}${entry.href}`;
-  const label = entry.lang === "en" ? "Read online" : "在網站上閱讀";
-  const accent = emailAccent(entry.category);
-
-  const dateLabel = new Intl.DateTimeFormat(
-    entry.lang === "en" ? "en" : "zh-TW",
-    { dateStyle: "long", timeZone: "Asia/Taipei" },
-  ).format(entry.publishedAt);
-
-  const header =
-    `<h1 class="uwp-text" style="margin:0 0 ${SPACE[3]};font-family:${FONTS.display};` +
-    `font-size:28px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">` +
-    `${escapeHtml(entry.title)}</h1>` +
-    `<p class="uwp-subtle" style="margin:0 0 ${SPACE[6]};font-size:13px;color:${LIGHT.subtle};">` +
-    `${escapeHtml(dateLabel)}&nbsp;·&nbsp;` +
-    `<a href="${escapeHtml(readOnline)}" style="color:${LIGHT.subtle};text-decoration:underline;">${label} →</a>` +
-    `</p>`;
-
-  // Mirrors .post__tldr on the site: a surface card with a hairline and the
-  // category accent down the left edge.
-  const tldr = entry.tldr
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 ${SPACE[6]};">` +
-      `<tr><td class="uwp-sunken uwp-rule" style="padding:${SPACE[4]} ${SPACE[5]};background:${LIGHT.sunken};` +
-      `border:1px solid ${LIGHT.borderSubtle};border-left:3px solid ${accent};border-radius:${RADIUS.md};">` +
-      `<p class="uwp-text" style="margin:0;font-size:16px;line-height:1.7;color:${LIGHT.text};">${escapeHtml(entry.tldr)}</p>` +
-      `</td></tr></table>`
-    : "";
-
-  const content = inlineEmailStyles(entry.html, accent);
-
-  return emailShell({
-    lang: entry.lang,
-    // The inbox preview line. `description` is written as the SEO subtitle, so
-    // it is already a one-line summary of the piece.
-    preheader: entry.description,
-    // The category reads as a section label above the title, as it does on the
-    // site's post header.
-    eyebrow: entry.category,
-    accent,
-    bodyHtml: `${header}${tldr}${content}`,
-    footerHtml: PLACEHOLDERS.footerHtml,
-  });
-}
-
-/** The text/plain alternative, likewise with a footer placeholder. */
-function buildBodyText(entry: NewsletterEntry): string {
-  const readOnline = `${ORIGIN}${entry.href}`;
-  const label = entry.lang === "en" ? "Read online" : "在網站上閱讀";
-
-  // Built as blocks and joined with a blank line, rather than as lines with a
-  // filter: an earlier version filtered out empty strings to drop the optional
-  // tldr, which also swallowed every deliberate blank line and ran the footer
-  // into the body.
-  const blocks: string[] = [
-    `${entry.title}\n${"=".repeat(Math.min(entry.title.length * 2, 60))}`,
-  ];
-  if (entry.tldr) blocks.push(entry.tldr);
-  blocks.push(htmlToText(entry.html));
-  blocks.push(`—\n${label}: ${readOnline}`);
-  blocks.push(PLACEHOLDERS.footerText);
-
-  return blocks.join("\n\n");
-}
