@@ -1,5 +1,6 @@
 import { handle } from "@astrojs/cloudflare/handler";
 import { runNewsletterTick } from "./lib/newsletter/tick";
+import { needsJsonRelabel } from "./lib/newsletter/sns";
 
 /**
  * Custom Cloudflare Worker entrypoint.
@@ -12,12 +13,53 @@ import { runNewsletterTick } from "./lib/newsletter/tick";
  * `main: config.main ?? "@astrojs/cloudflare/entrypoints/server"`, so a `main`
  * in wrangler.jsonc wins.
  *
- * `fetch` is re-exported unchanged, so the site behaves exactly as before —
- * this file only widens the entrypoint.
+ * `fetch` is the adapter's handler, wrapped only by the narrow Content-Type
+ * fix-up documented below; every other request reaches Astro untouched.
  */
+/**
+ * Hand the request to Astro, after one narrow fix-up.
+ *
+ * Astro enables `security.checkOrigin` by default for `output: "server"`, and
+ * that check rejects any POST whose Content-Type is one a plain HTML form could
+ * have produced — `text/plain` among them — unless an `Origin` header matches
+ * the site. SNS posts its notifications as `text/plain; charset=UTF-8` and
+ * sends no `Origin`, so every message was being refused with "Cross-site POST
+ * form submissions are forbidden" BEFORE the route ran: the subscription could
+ * never confirm, and no bounce or complaint could ever arrive.
+ *
+ * Rather than turn the check off site-wide — it still guards the signup and
+ * preferences forms, which are cookie-less but worth protecting — the
+ * Content-Type is relabelled for this one path. The body is unchanged, and the
+ * route parses it as JSON either way. Nothing is weakened by doing so: this
+ * endpoint's real defence is RSA signature verification against the SNS
+ * signing certificate (see verifySnsSignature), which an origin header could
+ * never provide, and it holds a session for nobody.
+ */
+async function fetchWithSnsFixup(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+) {
+  const { pathname } = new URL(request.url);
+
+  if (
+    needsJsonRelabel(
+      request.method,
+      pathname,
+      request.headers.get("content-type"),
+    )
+  ) {
+    const headers = new Headers(request.headers);
+    headers.set("content-type", "application/json");
+    request = new Request(request, { headers });
+  }
+
+  return handle(request, env, ctx);
+}
+
 export default {
-  /** The Astro app, untouched. */
-  fetch: handle,
+  /** The Astro app, reached through the fix-up above. */
+  fetch: fetchWithSnsFixup,
 
   /**
    * Newsletter sender, fired by the cron trigger in wrangler.jsonc.
