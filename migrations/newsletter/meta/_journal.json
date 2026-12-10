@@ -22,6 +22,13 @@
       "when": 1796869425013,
       "tag": "0002_closed_sauron",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796892152564,
+      "tag": "0003_volatile_havok",
+      "breakpoints": true
     }
   ]
 }

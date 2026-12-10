@@ -431,6 +431,12 @@ knowing before rather than after.
 3. **SES -> Configuration sets -> `newsletter` -> Event destinations.** Bounce
    and Complaint at minimum; Delivery, Reject and Rendering failure cost
    nothing and are recorded without acting. Destination: the topic above.
+   **Open and Click** are optional engagement tracking — check them too to
+   see open/click counts on `/admin/campaigns`; SES then injects a tracking
+   pixel and rewrites links automatically, no other setup needed. Skip them
+   if that engagement data is not wanted (open tracking in particular is
+   skewed: Apple Mail Privacy Protection fetches the pixel on every message,
+   read or not).
 
 The subscription confirms itself: the handshake is signature-verified, recorded
 in `email_events`, and the `SubscribeURL` fetched, all inside the route. So

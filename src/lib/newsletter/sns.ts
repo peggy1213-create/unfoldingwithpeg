@@ -303,6 +303,8 @@ export interface FeedbackAction {
     | "reject"
     | "rendering_failure"
     | "delivery_delay"
+    | "open"
+    | "click"
     | "other";
   sesMessageId: string | null;
   /** Addresses to suppress. Empty for anything that is not a hard failure. */
@@ -357,6 +359,8 @@ export function interpretSesNotification(raw: unknown): FeedbackAction {
     "reject",
     "rendering_failure",
     "delivery_delay",
+    "open",
+    "click",
   ] as const;
   const match = known.find((k) => kind === k || kind === k.replace("_", ""));
 

@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getNewsletterDb } from "../../../db";
 import {
+  markDeliveryEngagement,
   markDeliveryFeedback,
   recordEmailEvent,
   suppressByEmail,
@@ -116,6 +117,15 @@ export const POST: APIRoute = async ({ request }) => {
         action.type === "bounce" ? "bounced" : "complained",
       );
     }
+  }
+
+  if (action.sesMessageId && (action.type === "open" || action.type === "click")) {
+    await markDeliveryEngagement(
+      db,
+      action.sesMessageId,
+      action.type,
+      new Date().toISOString(),
+    );
   }
 
   // 200 tells SNS the notification is handled and must not be retried. Any

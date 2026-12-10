@@ -616,6 +616,58 @@ export async function markDeliveryFeedback(
     .where(eq(deliveries.ses_message_id, sesMessageId));
 }
 
+/**
+ * Record the first open or click SES reports for a delivery.
+ *
+ * `COALESCE` keeps only the first timestamp: engagement tracking fires
+ * repeatedly (every forwarded read, every link clicked), and a dashboard
+ * asking "did they ever open this" wants the one moment that answered that,
+ * not the latest. Unconditional on `ses_message_id` matching nothing, same as
+ * `markDeliveryFeedback` — a notification for a delivery row this database
+ * never saw (or already pruned) just updates zero rows.
+ */
+export async function markDeliveryEngagement(
+  db: Db,
+  sesMessageId: string,
+  kind: "open" | "click",
+  atIso: string,
+): Promise<void> {
+  const column = kind === "open" ? deliveries.opened_at : deliveries.clicked_at;
+  await db
+    .update(deliveries)
+    .set({ [kind === "open" ? "opened_at" : "clicked_at"]: sql`COALESCE(${column}, ${atIso})` })
+    .where(eq(deliveries.ses_message_id, sesMessageId));
+}
+
+/**
+ * Live open/click/bounce/complaint counts for a campaign, by language.
+ *
+ * Unlike `campaigns.stats_json` — a snapshot written once, when the send
+ * finishes — this reads `deliveries` fresh every call, because engagement
+ * events keep arriving for days after a campaign is done.
+ */
+export async function getCampaignEngagement(db: Db, campaignId: string) {
+  // "Sent" here means SES accepted and attempted the message — `sent`,
+  // `bounced` and `complained` all started that way; only the two feedback
+  // states moved `status` off `sent` afterward. `queued` and `failed` rows
+  // never reached SES and have no ses_message_id, so they can't carry
+  // engagement events anyway.
+  const rows = await db
+    .select({
+      lang: deliveries.lang,
+      sent: sql<number>`sum(case when ${deliveries.status} in ('sent', 'bounced', 'complained') then 1 else 0 end)`,
+      opened: sql<number>`sum(case when ${deliveries.opened_at} is not null then 1 else 0 end)`,
+      clicked: sql<number>`sum(case when ${deliveries.clicked_at} is not null then 1 else 0 end)`,
+      bounced: sql<number>`sum(case when ${deliveries.status} = 'bounced' then 1 else 0 end)`,
+      complained: sql<number>`sum(case when ${deliveries.status} = 'complained' then 1 else 0 end)`,
+    })
+    .from(deliveries)
+    .where(eq(deliveries.campaign_id, campaignId))
+    .groupBy(deliveries.lang);
+
+  return rows;
+}
+
 /** Subscribers still awaiting confirmation, for a pending-signup cleanup. */
 export async function getStalePending(db: Db, olderThanIso: string) {
   return db

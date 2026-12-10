@@ -189,6 +189,13 @@ export const deliveries = sqliteTable(
       .default("queued"),
     error: text("error"),
     sent_at: text("sent_at"),
+    // First-touch only, from SES engagement tracking via the SNS webhook.
+    // Null until the matching event arrives; never overwritten after that,
+    // so a later re-open or re-click (Apple Mail Privacy Protection fires
+    // these on every message, instantly, whether or not it was really
+    // opened) does not keep shifting the timestamp.
+    opened_at: text("opened_at"),
+    clicked_at: text("clicked_at"),
     created_at: text("created_at")
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -273,6 +280,8 @@ export const emailEvents = sqliteTable("email_events", {
       "rendering_failure",
       "delivery_delay",
       "subscription",
+      "open",
+      "click",
       "other",
     ],
   }).notNull(),

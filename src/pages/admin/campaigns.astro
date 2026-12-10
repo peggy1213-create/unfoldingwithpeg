@@ -1,0 +1,278 @@
+---
+/**
+ * Read-only view of newsletter campaigns and their engagement: how many
+ * recipients SES sent to, how many opened or clicked (per SES's engagement
+ * tracking), and how many bounced or complained.
+ *
+ * Campaigns themselves are still created and scheduled by hand (see the
+ * README's "Scheduling a send" section) — this page does not write anything.
+ * It exists because stats_json on `campaigns` is a one-time snapshot taken
+ * when sending finishes, before most opens/clicks have happened; this reads
+ * `deliveries` live instead, via /admin/api/campaigns.
+ *
+ * Open counts are inflated by Apple Mail Privacy Protection and similar
+ * prefetching, which fires the tracking pixel on every message whether or
+ * not a human read it — see the note in src/lib/newsletter/queries.ts.
+ * Treat opens as an upper bound and clicks as the more honest signal.
+ *
+ * Same access control as /admin/email: Cloudflare Access at the edge, and
+ * the password check in src/middleware.ts, which is what actually enforces
+ * it. `noindex` below is belt-and-suspenders for crawlers.
+ */
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Campaigns · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+        --ui-danger: #b5544c;
+        --ui-success: #4f8a6b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+          --ui-danger: #e0948d;
+          --ui-success: #8fc3a9;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 48px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 880px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .note {
+        margin: 0 0 28px;
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+      ul#campaign-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .campaign-item {
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .campaign-item__top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .campaign-item__subject {
+        font-weight: 600;
+      }
+      .campaign-item__meta {
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+      .badge {
+        flex: none;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--ui-border);
+        color: var(--ui-muted);
+      }
+      .badge[data-status="sent"] { color: var(--ui-success); border-color: var(--ui-success); }
+      .badge[data-status="sending"],
+      .badge[data-status="scheduled"] { color: var(--ui-accent); border-color: var(--ui-accent); }
+      .badge[data-status="canceled"] { color: var(--ui-danger); border-color: var(--ui-danger); }
+      table.stats {
+        width: 100%;
+        margin-top: 10px;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      table.stats th, table.stats td {
+        text-align: right;
+        padding: 4px 8px;
+      }
+      table.stats th:first-child, table.stats td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      table.stats thead th {
+        color: var(--ui-muted);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        border-bottom: 1px solid var(--ui-border);
+      }
+      table.stats td.danger { color: var(--ui-danger); }
+      .empty {
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Campaigns</h1>
+      <p class="note">
+        Live counts from <code>deliveries</code>, not the one-time snapshot in
+        <code>stats_json</code> — opens and clicks keep arriving for days
+        after a send finishes. Open counts run high (Apple Mail Privacy
+        Protection fetches the tracking pixel on every message, read or not);
+        clicks are the more trustworthy number.
+      </p>
+      <ul id="campaign-list"><li class="empty">Loading…</li></ul>
+    </main>
+
+    <script>
+      interface EngagementRow {
+        lang: "zh-TW" | "en";
+        sent: number;
+        opened: number;
+        clicked: number;
+        bounced: number;
+        complained: number;
+      }
+      interface CampaignRow {
+        id: string;
+        translation_key: string;
+        collection: "posts" | "issues";
+        subject_zh: string | null;
+        subject_en: string | null;
+        status: string;
+        scheduled_at: string | null;
+        sent_at: string | null;
+        engagement: EngagementRow[];
+      }
+
+      const list = document.getElementById("campaign-list")!;
+
+      function escapeHtml(str: string): string {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatWhen(iso: string | null): string {
+        if (!iso) return "—";
+        return new Date(iso).toLocaleString(undefined, {
+          year: "numeric", month: "short", day: "numeric",
+          hour: "numeric", minute: "2-digit",
+        });
+      }
+
+      function pct(n: number, of: number): string {
+        if (of === 0) return "—";
+        return `${Math.round((n / of) * 100)}%`;
+      }
+
+      function statsTable(engagement: EngagementRow[]): string {
+        if (engagement.length === 0) {
+          return `<p class="empty">No deliveries yet.</p>`;
+        }
+        const totals = engagement.reduce(
+          (acc, r) => ({
+            sent: acc.sent + r.sent,
+            opened: acc.opened + r.opened,
+            clicked: acc.clicked + r.clicked,
+            bounced: acc.bounced + r.bounced,
+            complained: acc.complained + r.complained,
+          }),
+          { sent: 0, opened: 0, clicked: 0, bounced: 0, complained: 0 },
+        );
+        const rows = [...engagement, { lang: "Total" as const, ...totals }];
+
+        return `<table class="stats">
+          <thead>
+            <tr>
+              <th>Language</th><th>Sent</th><th>Opened</th><th>Clicked</th>
+              <th>Bounced</th><th>Complained</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => `<tr>
+              <td>${escapeHtml(String(r.lang))}</td>
+              <td>${r.sent}</td>
+              <td>${r.opened} (${pct(r.opened, r.sent)})</td>
+              <td>${r.clicked} (${pct(r.clicked, r.sent)})</td>
+              <td class="${r.bounced > 0 ? "danger" : ""}">${r.bounced}</td>
+              <td class="${r.complained > 0 ? "danger" : ""}">${r.complained}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      async function load() {
+        try {
+          const res = await fetch("/admin/api/campaigns");
+          if (!res.ok) throw new Error();
+          const rows: CampaignRow[] = await res.json();
+
+          if (rows.length === 0) {
+            list.innerHTML = `<li class="empty">No campaigns yet.</li>`;
+            return;
+          }
+
+          list.innerHTML = rows.map((row) => {
+            const subject = row.subject_zh || row.subject_en || row.translation_key;
+            const when = row.sent_at ?? row.scheduled_at;
+            return `<li class="campaign-item">
+              <div class="campaign-item__top">
+                <div>
+                  <div class="campaign-item__subject">${escapeHtml(subject)}</div>
+                  <div class="campaign-item__meta">${escapeHtml(row.collection)} · ${row.sent_at ? "sent" : "scheduled"} ${escapeHtml(formatWhen(when))}</div>
+                </div>
+                <span class="badge" data-status="${escapeHtml(row.status)}">${escapeHtml(row.status)}</span>
+              </div>
+              ${statsTable(row.engagement)}
+            </li>`;
+          }).join("");
+        } catch {
+          list.innerHTML = `<li class="empty">Failed to load.</li>`;
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>
