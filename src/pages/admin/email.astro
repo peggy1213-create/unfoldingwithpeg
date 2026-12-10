@@ -122,7 +122,28 @@ export const prerender = false;
         line-height: 1.6;
       }
       #to { min-height: 70px; }
-      #body { min-height: 220px; }
+      #body { min-height: 220px; border-top-left-radius: 0; border-top-right-radius: 0; }
+      .toolbar {
+        display: flex;
+        gap: 4px;
+        background: var(--ui-bg);
+        border: 1px solid var(--ui-border);
+        border-bottom: 0;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        padding: 6px;
+      }
+      .toolbar-btn {
+        background: transparent;
+        color: var(--ui-text);
+        border: 0;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 13px;
+        font-weight: 400;
+        cursor: pointer;
+      }
+      .toolbar-btn:hover { background: var(--ui-panel); }
       .hint {
         margin: 6px 0 0;
         color: var(--ui-muted);
@@ -271,8 +292,15 @@ export const prerender = false;
         </div>
         <div>
           <label for="body">Message</label>
+          <div class="toolbar" role="toolbar" aria-label="Formatting">
+            <button type="button" class="toolbar-btn" data-action="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" class="toolbar-btn" data-action="italic" title="Italic"><em>I</em></button>
+            <button type="button" class="toolbar-btn" data-action="link" title="Link">Link</button>
+            <button type="button" class="toolbar-btn" data-action="bullet" title="Bullet list">• List</button>
+            <button type="button" class="toolbar-btn" data-action="numbered" title="Numbered list">1. List</button>
+          </div>
           <textarea id="body" name="body" required placeholder="Blank lines start a new paragraph."></textarea>
-          <p class="hint">Sent as plain text and as a lightly styled HTML version. No formatting beyond paragraph breaks.</p>
+          <p class="hint">Sent as plain text and as a lightly styled HTML version. Supports **bold**, *italic*, [text](url) links, and "- " / "1. " lists.</p>
         </div>
         <div>
           <label for="scheduledAt">Send at (optional)</label>
@@ -319,6 +347,74 @@ export const prerender = false;
       function currentFields(): Record<string, string> {
         return Object.fromEntries(new FormData(form)) as Record<string, string>;
       }
+
+      // --- Formatting toolbar ---
+      const bodyField = document.getElementById("body") as HTMLTextAreaElement;
+
+      function wrapSelection(before: string, after: string = before, placeholder = "text") {
+        const start = bodyField.selectionStart;
+        const end = bodyField.selectionEnd;
+        const selected = bodyField.value.slice(start, end);
+        const inner = selected || placeholder;
+        bodyField.setRangeText(`${before}${inner}${after}`, start, end, "end");
+        if (!selected) {
+          bodyField.selectionStart = start + before.length;
+          bodyField.selectionEnd = start + before.length + inner.length;
+        }
+        bodyField.focus();
+      }
+
+      /** Applies `transform` to every line touched by the selection, expanded
+       * to whole lines first so a partial selection still prefixes a full
+       * list item rather than splitting one line in two. */
+      function transformLines(transform: (line: string, index: number) => string) {
+        const { value } = bodyField;
+        const start = bodyField.selectionStart;
+        const end = bodyField.selectionEnd;
+        const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+        const nextBreak = value.indexOf("\n", end);
+        const lineEnd = nextBreak === -1 ? value.length : nextBreak;
+
+        const replacement = value
+          .slice(lineStart, lineEnd)
+          .split("\n")
+          .map((line, i) => (line.trim() ? transform(line, i) : line))
+          .join("\n");
+
+        bodyField.setRangeText(replacement, lineStart, lineEnd, "end");
+        bodyField.focus();
+      }
+
+      document.querySelectorAll<HTMLButtonElement>(".toolbar-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switch (btn.dataset.action) {
+            case "bold":
+              wrapSelection("**");
+              break;
+            case "italic":
+              wrapSelection("*");
+              break;
+            case "link": {
+              const start = bodyField.selectionStart;
+              const end = bodyField.selectionEnd;
+              const selected = bodyField.value.slice(start, end) || "link text";
+              const url = window.prompt("Link URL:", "https://");
+              if (!url) break;
+              bodyField.setRangeText(`[${selected}](${url})`, start, end, "end");
+              bodyField.focus();
+              break;
+            }
+            case "bullet":
+              transformLines((line) => `- ${line.replace(/^[-*+]\s+/, "")}`);
+              break;
+            case "numbered": {
+              let n = 1;
+              transformLines((line) => `${n++}. ${line.replace(/^\d+\.\s+/, "")}`);
+              break;
+            }
+          }
+        });
+      });
 
       // --- Preview ---
       previewBtn.addEventListener("click", async () => {
