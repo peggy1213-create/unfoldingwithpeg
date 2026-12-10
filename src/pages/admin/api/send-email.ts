@@ -14,7 +14,6 @@ import {
   type AdminEmailResult,
 } from "../../../lib/admin/queries";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
-import { ORIGIN } from "../../../lib/newsletter/strings";
 
 // Writes to D1 and calls out to SES — must run server-side.
 export const prerender = false;
@@ -108,15 +107,14 @@ export const POST: APIRoute = async ({ request }) => {
   const results: AdminEmailResult[] = [];
 
   for (const to of addresses) {
+    // unsubscribeUrl deliberately omitted — not a subscriber-list send, and
+    // carrying that header is itself a bulk-mail signal. See the note on it
+    // in lib/newsletter/ses.ts and on TEXT_COLOR in lib/admin/send-email.ts.
     const result = await mailer.send({
       to,
       subject: rendered.subject,
       html: rendered.html,
       text: rendered.text,
-      // Not a subscriber-list send, so there is nothing real to point this
-      // at. SES still requires a value for the List-Unsubscribe header it
-      // builds.
-      unsubscribeUrl: `${ORIGIN}/`,
     });
     results.push({
       to,

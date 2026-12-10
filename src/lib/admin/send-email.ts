@@ -1,7 +1,5 @@
-import { FONTS, LIGHT } from "../newsletter/brand-email";
 import { isPlausibleEmail, normalizeEmail } from "../newsletter/email";
-import { ORIGIN } from "../newsletter/strings";
-import { escapeHtml, shell, type RenderedEmail } from "../newsletter/templates";
+import { escapeHtml, type RenderedEmail } from "../newsletter/templates";
 
 /**
  * Upper bound on recipients for one send (immediate or scheduled), each of
@@ -96,6 +94,16 @@ function parseBlocks(bodyText: string): Block[] {
     });
 }
 
+/**
+ * Plain, not branded — a deliberate difference from the newsletter's palette
+ * in brand-email.ts. A masthead, card and accent bar read as a marketing
+ * template, which is itself a signal Gmail's and Outlook's classifiers use
+ * to file a message under Promotions rather than the inbox; a one-off admin
+ * email is meant to read as a personal note, not an issue of the newsletter.
+ */
+const TEXT_COLOR = "#1a1a1a";
+const LINK_COLOR = "#1155cc";
+
 const SAFE_LINK_SCHEMES = new Set(["http:", "https:", "mailto:"]);
 
 function isSafeUrl(url: string): boolean {
@@ -139,7 +147,7 @@ function renderInline(raw: string): string {
     const link = links[Number(i)];
     if (!link) return "";
     if (!isSafeUrl(link.url)) return escapeHtml(link.label);
-    return `<a href="${escapeHtml(link.url)}" style="color:${LIGHT.link};text-decoration:underline;">${escapeHtml(link.label)}</a>`;
+    return `<a href="${escapeHtml(link.url)}" style="color:${LINK_COLOR};text-decoration:underline;">${escapeHtml(link.label)}</a>`;
   });
 
   return html;
@@ -161,22 +169,45 @@ function renderBlocks(blocks: Block[]): string {
 }
 
 /**
+ * Minimal HTML shell — no masthead, no card, no footer. See the note on
+ * TEXT_COLOR above for why: this is what makes the email look typed, not
+ * templated. The system font stack is the one Apple Mail, Gmail and Outlook
+ * compose a plain message in themselves, which is the point — nothing here
+ * should look like it came from an email platform.
+ */
+function plainShell(bodyHtml: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;color:${TEXT_COLOR};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+<div style="max-width:600px;margin:0;padding:0;">
+${bodyHtml}
+</div>
+</body>
+</html>`;
+}
+
+/**
  * Renders a one-off admin email: plain text (with the light formatting
- * above) in, the site's branded shell out.
+ * above) in, a plain HTML shell out — not the newsletter's branded one (see
+ * plainShell) — and no List-Unsubscribe header (see the note on
+ * unsubscribeUrl in lib/newsletter/ses.ts). Both exist so this reads as a
+ * personal email rather than bulk mail, which is what keeps it out of
+ * Gmail's Promotions tab.
  *
  * Unlike an issue or the confirmation email, there is no fixed copy to
  * localize — the admin page lets Peggy type whatever she needs sent.
  */
 export function renderAdminEmail(subject: string, bodyText: string): RenderedEmail {
-  const bodyHtml = `<div class="uwp-text" style="font-family:${FONTS.sans};font-size:17px;line-height:1.75;color:${LIGHT.text};">
-${renderBlocks(parseBlocks(bodyText))}
-</div>`;
-
-  const footerHtml = `<p style="margin:0;">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>`;
+  const bodyHtml = renderBlocks(parseBlocks(bodyText));
 
   return {
     subject,
-    html: shell({ lang: "en", preheader: subject, bodyHtml, footerHtml }),
+    html: plainShell(bodyHtml),
     text: bodyText,
   };
 }

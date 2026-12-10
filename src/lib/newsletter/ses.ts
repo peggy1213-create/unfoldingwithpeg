@@ -21,8 +21,14 @@ export interface OutboundEmail {
   subject: string;
   html: string;
   text: string;
-  /** Goes in both List-Unsubscribe and the body footer. */
-  unsubscribeUrl: string;
+  /**
+   * Goes in both List-Unsubscribe and the body footer. Omit it for a message
+   * that is not a subscriber-list send — a one-off admin email, say — where
+   * carrying this header is itself the signal that gets a message filed as
+   * bulk mail: Gmail's Promotions tab and similar classifiers treat its mere
+   * presence as evidence of a mailing list, whatever the content says.
+   */
+  unsubscribeUrl?: string;
 }
 
 export interface SendResult {
@@ -118,7 +124,12 @@ export class SesMailer implements Mailer {
             Html: { Data: email.html, Charset: "UTF-8" },
             Text: { Data: email.text, Charset: "UTF-8" },
           },
-          Headers: unsubscribeHeaders(email.unsubscribeUrl),
+          // Omitted (not an empty array) when there is no unsubscribeUrl:
+          // JSON.stringify drops an `undefined` property entirely, so the
+          // field is simply absent from the request rather than sent empty.
+          Headers: email.unsubscribeUrl
+            ? unsubscribeHeaders(email.unsubscribeUrl)
+            : undefined,
         },
       },
     };

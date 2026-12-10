@@ -1,6 +1,5 @@
 import { getNewsletterDb } from "../../db";
 import { mailerFromEnv } from "../newsletter/ses";
-import { ORIGIN } from "../newsletter/strings";
 import {
   claimDueAdminEmails,
   finishAdminEmail,
@@ -55,14 +54,13 @@ export async function runAdminEmailTick(
     const results: AdminEmailResult[] = [];
 
     for (const to of recipients) {
+      // unsubscribeUrl deliberately omitted — see the same note in
+      // pages/admin/api/send-email.ts.
       const send = await mailer.send({
         to,
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,
-        // Not a subscriber send — nothing real to point this at. See the
-        // same note in pages/admin/api/send-email.ts.
-        unsubscribeUrl: `${ORIGIN}/`,
       });
       results.push({ to, ok: send.ok, error: send.ok ? undefined : send.error });
       if (send.ok) result.sent++;
