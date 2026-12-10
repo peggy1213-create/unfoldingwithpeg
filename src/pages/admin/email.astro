@@ -1,14 +1,18 @@
 ---
 /**
  * Send a one-off email through SES — not a newsletter campaign, just a form
- * for an arbitrary recipient/subject/body, for the occasional email that
- * doesn't belong in the subscriber flow.
+ * for arbitrary recipients/subject/body, for the occasional email that
+ * doesn't belong in the subscriber flow. Supports several recipients at
+ * once, a preview of the rendered email, and scheduling a send for later
+ * (handled by the admin-email cron tick — src/lib/admin/tick.ts).
  *
  * Deliberately outside BaseLayout/TrackerLayout and the site's i18n, same
  * reasoning as /dev/email: this is a tool, not a page. Access control is NOT
- * done here — see the Cloudflare Access app that gates /admin at the edge
- * (same arrangement as /tracker). `noindex` below is belt-and-suspenders for
- * crawlers that ignore robots.txt's `Disallow: /admin`.
+ * done here — the Cloudflare Access app that gates /admin at the edge (same
+ * arrangement as /tracker), AND the password check in src/middleware.ts,
+ * which is what actually protects this page: see the note there on why both
+ * exist. `noindex` below is belt-and-suspenders for crawlers that ignore
+ * robots.txt's `Disallow: /admin`.
  */
 export const prerender = false;
 ---
@@ -58,12 +62,20 @@ export const prerender = false;
       }
       main {
         width: 100%;
-        max-width: 560px;
+        max-width: 640px;
       }
       h1 {
         margin: 0 0 4px;
         font-size: 20px;
         letter-spacing: -0.01em;
+      }
+      h2 {
+        margin: 40px 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--ui-muted);
       }
       .note {
         margin: 0 0 28px;
@@ -85,6 +97,11 @@ export const prerender = false;
         font-weight: 600;
         margin-bottom: 6px;
       }
+      .row {
+        display: flex;
+        gap: 16px;
+      }
+      .row > div { flex: 1; min-width: 0; }
       input, textarea {
         width: 100%;
         background: var(--ui-bg);
@@ -100,11 +117,12 @@ export const prerender = false;
       }
       textarea {
         resize: vertical;
-        min-height: 220px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 13px;
         line-height: 1.6;
       }
+      #to { min-height: 70px; }
+      #body { min-height: 220px; }
       .hint {
         margin: 6px 0 0;
         color: var(--ui-muted);
@@ -115,6 +133,7 @@ export const prerender = false;
         align-items: center;
         gap: 12px;
         margin-top: 4px;
+        flex-wrap: wrap;
       }
       button {
         background: var(--ui-accent);
@@ -126,6 +145,11 @@ export const prerender = false;
         font-weight: 600;
         cursor: pointer;
       }
+      button.secondary {
+        background: transparent;
+        color: var(--ui-text);
+        border: 1px solid var(--ui-border);
+      }
       button:disabled {
         opacity: 0.6;
         cursor: default;
@@ -135,17 +159,111 @@ export const prerender = false;
       }
       .status[data-kind="error"] { color: var(--ui-danger); }
       .status[data-kind="success"] { color: var(--ui-success); }
+
+      /* Preview dialog */
+      dialog#preview-dialog {
+        width: min(700px, 92vw);
+        max-height: 85vh;
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        padding: 0;
+        color: var(--ui-text);
+        background: var(--ui-panel);
+      }
+      dialog#preview-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .dialog-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--ui-border);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .dialog-bar button {
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+      #preview-frame {
+        display: block;
+        width: 100%;
+        height: 60vh;
+        border: 0;
+        background: #fff;
+      }
+
+      /* Scheduled & recent list */
+      ul#email-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .email-item {
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .email-item__main {
+        flex: 1;
+        min-width: 0;
+      }
+      .email-item__subject {
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .email-item__meta {
+        margin-top: 2px;
+        color: var(--ui-muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .badge {
+        flex: none;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--ui-border);
+        color: var(--ui-muted);
+      }
+      .badge[data-status="scheduled"] { color: var(--ui-accent); border-color: var(--ui-accent); }
+      .badge[data-status="sent"] { color: var(--ui-success); border-color: var(--ui-success); }
+      .badge[data-status="failed"] { color: var(--ui-danger); border-color: var(--ui-danger); }
+      .email-item button {
+        flex: none;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .empty {
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
     </style>
   </head>
   <body>
     <main>
       <h1>Send an email</h1>
-      <p class="note">Goes out through SES immediately — there's no draft or preview step.</p>
+      <p class="note">Sends through SES — one message per recipient, so they never see each other's address.</p>
 
       <form id="send-form">
         <div>
           <label for="to">To</label>
-          <input id="to" name="to" type="email" required placeholder="someone@example.com" autocomplete="off" />
+          <textarea id="to" name="to" required placeholder="One address per line, or comma-separated."></textarea>
         </div>
         <div>
           <label for="subject">Subject</label>
@@ -156,31 +274,102 @@ export const prerender = false;
           <textarea id="body" name="body" required placeholder="Blank lines start a new paragraph."></textarea>
           <p class="hint">Sent as plain text and as a lightly styled HTML version. No formatting beyond paragraph breaks.</p>
         </div>
+        <div>
+          <label for="scheduledAt">Send at (optional)</label>
+          <input id="scheduledAt" name="scheduledAt" type="datetime-local" />
+          <p class="hint">Leave blank to send immediately. Times are your browser's local time zone.</p>
+        </div>
         <div class="actions">
           <button type="submit" id="send-btn">Send</button>
+          <button type="button" class="secondary" id="preview-btn">Preview</button>
           <span class="status" id="status" role="status"></span>
         </div>
       </form>
+
+      <h2>Scheduled &amp; recent</h2>
+      <ul id="email-list"><li class="empty">Loading…</li></ul>
     </main>
+
+    <dialog id="preview-dialog">
+      <div class="dialog-bar">
+        <span id="preview-subject"></span>
+        <button type="button" class="secondary" id="preview-close">Close</button>
+      </div>
+      <iframe id="preview-frame" title="Email preview"></iframe>
+    </dialog>
 
     <script>
       const form = document.getElementById("send-form") as HTMLFormElement;
       const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
+      const previewBtn = document.getElementById("preview-btn") as HTMLButtonElement;
       const status = document.getElementById("status")!;
+      const list = document.getElementById("email-list")!;
 
+      const previewDialog = document.getElementById("preview-dialog") as HTMLDialogElement;
+      const previewFrame = document.getElementById("preview-frame") as HTMLIFrameElement;
+      const previewSubject = document.getElementById("preview-subject")!;
+      const previewClose = document.getElementById("preview-close")!;
+
+      function setStatus(text: string, kind?: "error" | "success") {
+        status.textContent = text;
+        if (kind) status.dataset.kind = kind;
+        else status.removeAttribute("data-kind");
+      }
+
+      function currentFields(): Record<string, string> {
+        return Object.fromEntries(new FormData(form)) as Record<string, string>;
+      }
+
+      // --- Preview ---
+      previewBtn.addEventListener("click", async () => {
+        const data = currentFields();
+        if (!data.subject?.trim() || !data.body?.trim()) {
+          setStatus("Fill in subject and message to preview.", "error");
+          return;
+        }
+        previewBtn.disabled = true;
+        try {
+          const res = await fetch("/admin/api/preview-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subject: data.subject, body: data.body }),
+          });
+          const result = await res.json();
+          if (!res.ok || !result.ok) throw new Error(result.error || "Preview failed.");
+          previewSubject.textContent = data.subject;
+          previewFrame.srcdoc = result.html;
+          previewDialog.showModal();
+        } catch (err) {
+          setStatus(err instanceof Error ? err.message : "Preview failed.", "error");
+        } finally {
+          previewBtn.disabled = false;
+        }
+      });
+
+      previewClose.addEventListener("click", () => previewDialog.close());
+      previewDialog.addEventListener("click", (e) => {
+        if (e.target === previewDialog) previewDialog.close();
+      });
+
+      // --- Send / schedule ---
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+        const data = currentFields();
+        // datetime-local has no timezone of its own — treat it as the
+        // browser's local time and let the server parse the ISO string that
+        // produces, same as new Date(value).toISOString() would.
+        const scheduledAt = data.scheduledAt
+          ? new Date(data.scheduledAt).toISOString()
+          : "";
 
         sendBtn.disabled = true;
-        status.textContent = "Sending…";
-        status.removeAttribute("data-kind");
+        setStatus(scheduledAt ? "Scheduling…" : "Sending…");
 
         try {
           const res = await fetch("/admin/api/send-email", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
+            body: JSON.stringify({ to: data.to, subject: data.subject, body: data.body, scheduledAt }),
           });
           const result = await res.json();
 
@@ -188,16 +377,89 @@ export const prerender = false;
             throw new Error(result.error || `Request failed (${res.status})`);
           }
 
-          status.textContent = "Sent.";
-          status.dataset.kind = "success";
+          if (result.scheduled) {
+            setStatus("Scheduled.", "success");
+          } else {
+            const sent = (result.results ?? []).filter((r: any) => r.ok).length;
+            const total = (result.results ?? []).length;
+            setStatus(
+              sent === total ? `Sent to ${total}.` : `Sent to ${sent} of ${total} — see list below for failures.`,
+              sent === total ? "success" : "error",
+            );
+          }
           form.reset();
+          loadList();
         } catch (err) {
-          status.textContent = err instanceof Error ? err.message : "Send failed.";
-          status.dataset.kind = "error";
+          setStatus(err instanceof Error ? err.message : "Send failed.", "error");
         } finally {
           sendBtn.disabled = false;
         }
       });
+
+      // --- Scheduled & recent list ---
+      function escapeHtml(str: string): string {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatWhen(iso: string): string {
+        return new Date(iso).toLocaleString(undefined, {
+          month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+        });
+      }
+
+      async function loadList() {
+        try {
+          const res = await fetch("/admin/api/send-email");
+          if (!res.ok) throw new Error();
+          const rows: any[] = await res.json();
+
+          if (rows.length === 0) {
+            list.innerHTML = `<li class="empty">Nothing yet.</li>`;
+            return;
+          }
+
+          list.innerHTML = rows.map((row) => {
+            const failures = (row.results ?? []).filter((r: any) => !r.ok).length;
+            const metaParts = [
+              `${row.recipients.length} recipient${row.recipients.length === 1 ? "" : "s"}`,
+              row.status === "scheduled" ? formatWhen(row.scheduledAt) : formatWhen(row.sentAt ?? row.scheduledAt),
+            ];
+            if (failures > 0) metaParts.push(`${failures} failed`);
+
+            return `<li class="email-item" data-id="${escapeHtml(row.id)}">
+              <div class="email-item__main">
+                <div class="email-item__subject">${escapeHtml(row.subject)}</div>
+                <div class="email-item__meta">${metaParts.map(escapeHtml).join(" · ")}</div>
+              </div>
+              <span class="badge" data-status="${escapeHtml(row.status)}">${escapeHtml(row.status)}</span>
+              ${row.status === "scheduled" ? `<button type="button" class="secondary cancel-btn">Cancel</button>` : ""}
+            </li>`;
+          }).join("");
+
+          list.querySelectorAll<HTMLButtonElement>(".cancel-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const item = btn.closest<HTMLElement>(".email-item")!;
+              const id = item.dataset.id!;
+              btn.disabled = true;
+              try {
+                const res = await fetch(`/admin/api/send-email/${id}`, { method: "DELETE" });
+                const result = await res.json();
+                if (!res.ok || !result.ok) throw new Error(result.error || "Could not cancel.");
+                loadList();
+              } catch (err) {
+                setStatus(err instanceof Error ? err.message : "Could not cancel.", "error");
+                btn.disabled = false;
+              }
+            });
+          });
+        } catch {
+          list.innerHTML = `<li class="empty">Failed to load.</li>`;
+        }
+      }
+
+      loadList();
     </script>
   </body>
 </html>

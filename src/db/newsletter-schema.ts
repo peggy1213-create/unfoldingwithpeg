@@ -18,6 +18,8 @@ import {
 //   deliveries    one row per (campaign, subscriber) — the send ledger, which
 //                 is what makes sending idempotent and resumable
 //   email_events  raw SES/SNS notifications, kept for audit
+//   admin_emails  one-off emails sent from /admin/email, not through the
+//                 subscriber list — immediate or scheduled for later
 //
 // They live in their own D1 database, bound as `NEWSLETTER_DB` and reached
 // through getNewsletterDb() — NOT the `DB` binding the job tracker uses. The
@@ -204,6 +206,54 @@ export const deliveries = sqliteTable(
     ),
     // The tick's hot path: "the next N queued rows of this campaign".
     index("deliveries_campaign_status").on(table.campaign_id, table.status),
+  ],
+);
+
+export const adminEmails = sqliteTable(
+  "admin_emails",
+  {
+    id: text("id").primaryKey(),
+    // JSON array of addresses. Always sent as individual messages — one
+    // `mailer.send()` call per recipient — never a single email with several
+    // `To`/`Cc` addresses, so recipients never see each other's address.
+    recipients: text("recipients").notNull(),
+    subject: text("subject").notNull(),
+    // Plain text the recipient typed; src/lib/admin/send-email.ts renders it
+    // into the branded HTML (and a matching plain-text part) at send time,
+    // not at creation time, so there is one render path for an immediate
+    // send and a scheduled one.
+    body: text("body").notNull(),
+    // "scheduled" is the only state the cron tick will claim, via a
+    // conditional UPDATE — same pattern as campaigns.status. Unlike
+    // campaigns, there is no per-recipient ledger table: the recipient list
+    // here is small (capped — see ADMIN_EMAIL_MAX_RECIPIENTS) and sent whole
+    // within one tick, so "sending" only exists to protect against two
+    // overlapping ticks, not to make a batch resumable.
+    status: text("status", {
+      enum: ["scheduled", "sending", "sent", "failed", "canceled"],
+    })
+      .notNull()
+      .default("scheduled"),
+    scheduled_at: text("scheduled_at").notNull(),
+    // Per-recipient outcome once the send is attempted, e.g.
+    // `[{"to":"a@x.com","ok":true},{"to":"b@x.com","ok":false,"error":"..."}]`.
+    // Null until then.
+    result_json: text("result_json"),
+    created_at: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updated_at: text("updated_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    sent_at: text("sent_at"),
+  },
+  (table) => [
+    // The tick's claim query: "scheduled rows whose time has passed", plus
+    // reclaiming one stuck `sending` from a tick that was killed mid-send.
+    index("admin_emails_status_scheduled_at").on(
+      table.status,
+      table.scheduled_at,
+    ),
   ],
 );
 

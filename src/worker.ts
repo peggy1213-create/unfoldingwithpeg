@@ -1,4 +1,5 @@
 import { handle } from "@astrojs/cloudflare/handler";
+import { runAdminEmailTick } from "./lib/admin/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
 
@@ -97,6 +98,21 @@ export default {
         })
         .catch((err) => {
           console.error("[newsletter] tick threw", err);
+        }),
+    );
+
+    // Scheduled one-off emails from /admin/email. Independent of the
+    // newsletter tick above — same cron trigger, different table, and a
+    // failure in one must not stop the other.
+    ctx.waitUntil(
+      runAdminEmailTick(env)
+        .then((result) => {
+          if (result.claimed) {
+            console.log(`[admin] tick ${JSON.stringify(result)}`);
+          }
+        })
+        .catch((err) => {
+          console.error("[admin] tick threw", err);
         }),
     );
   },
