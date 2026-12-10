@@ -1,0 +1,119 @@
+---
+/**
+ * Landing page for /admin: a picker between the admin tools, so there is
+ * somewhere to land instead of a 404 when neither specific page is already
+ * known. Pure navigation — no data, no auth of its own.
+ *
+ * Same access control as every other /admin page: Cloudflare Access at the
+ * edge, and the password check in src/middleware.ts (which is what actually
+ * enforces it, since it keys on the whole /admin prefix). `noindex` below is
+ * belt-and-suspenders for crawlers.
+ */
+export const prerender = false;
+
+const tools = [
+  {
+    href: "/admin/email",
+    title: "Send an email",
+    description: "One-off emails through SES — any recipients, not the subscriber list.",
+  },
+  {
+    href: "/admin/campaigns",
+    title: "Campaigns",
+    description: "Newsletter sends: who got them, and open/click/bounce/complaint counts.",
+  },
+];
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 48px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 640px;
+      }
+      h1 {
+        margin: 0 0 28px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .tools {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      a.tool {
+        display: block;
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        text-decoration: none;
+        color: var(--ui-text);
+        transition: border-color 0.15s;
+      }
+      a.tool:hover, a.tool:focus-visible {
+        border-color: var(--ui-accent);
+        outline: none;
+      }
+      .tool__title {
+        font-weight: 600;
+        font-size: 16px;
+      }
+      .tool__description {
+        margin-top: 4px;
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Admin</h1>
+      <div class="tools">
+        {tools.map((tool) => (
+          <a class="tool" href={tool.href}>
+            <div class="tool__title">{tool.title}</div>
+            <div class="tool__description">{tool.description}</div>
+          </a>
+        ))}
+      </div>
+    </main>
+  </body>
+</html>

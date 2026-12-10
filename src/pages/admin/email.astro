@@ -274,10 +274,19 @@ export const prerender = false;
         color: var(--ui-muted);
         font-size: 13px;
       }
+      .back {
+        display: inline-block;
+        margin-bottom: 12px;
+        color: var(--ui-muted);
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .back:hover { color: var(--ui-text); }
     </style>
   </head>
   <body>
     <main>
+      <a class="back" href="/admin">&larr; Admin</a>
       <h1>Send an email</h1>
       <p class="note">Sends through SES — one message per recipient, so they never see each other's address.</p>
 
