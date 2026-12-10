@@ -1,7 +1,7 @@
 # studiounfolding.cc — crawl policy
-# Default: allow everything. The /tracker app (job tracker + its API) and the
-# /jobs board are private tools behind Cloudflare Access, not content, so keep
-# them out of search and AI indexes.
+# Default: allow everything. The /tracker app (job tracker + its API), the
+# /jobs board and the /admin tools are private, behind Cloudflare Access, not
+# content, so keep them out of search and AI indexes.
 #
 # /api is held back for the same reason: it is the newsletter's signup,
 # confirmation and unsubscribe endpoints, which are actions rather than pages.
@@ -24,57 +24,66 @@ User-agent: *
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 # Generative-AI / LLM crawlers — explicitly allowed so the site can be cited
 # and surfaced in AI answers (ChatGPT, Claude, Perplexity, Google AI, etc.),
-# with the same two private tools held back.
+# with the same private tools held back.
 User-agent: GPTBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /tracker
 Disallow: /jobs
+Disallow: /admin
 Disallow: /api
 
 Sitemap: https://studiounfolding.cc/sitemap.xml

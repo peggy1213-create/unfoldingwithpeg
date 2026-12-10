@@ -116,7 +116,7 @@ ${
 </tr>`;
 }
 
-function shell({
+export function shell({
   lang,
   preheader,
   bodyHtml,

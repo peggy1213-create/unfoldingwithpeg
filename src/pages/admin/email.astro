@@ -1,0 +1,203 @@
+---
+/**
+ * Send a one-off email through SES — not a newsletter campaign, just a form
+ * for an arbitrary recipient/subject/body, for the occasional email that
+ * doesn't belong in the subscriber flow.
+ *
+ * Deliberately outside BaseLayout/TrackerLayout and the site's i18n, same
+ * reasoning as /dev/email: this is a tool, not a page. Access control is NOT
+ * done here — see the Cloudflare Access app that gates /admin at the edge
+ * (same arrangement as /tracker). `noindex` below is belt-and-suspenders for
+ * crawlers that ignore robots.txt's `Disallow: /admin`.
+ */
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Send email · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+        --ui-danger: #b5544c;
+        --ui-success: #4f8a6b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+          --ui-danger: #e0948d;
+          --ui-success: #8fc3a9;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 48px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 560px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .note {
+        margin: 0 0 28px;
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+      form {
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      input, textarea {
+        width: 100%;
+        background: var(--ui-bg);
+        border: 1px solid var(--ui-border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: var(--ui-text);
+        font: inherit;
+      }
+      input:focus, textarea:focus {
+        outline: 2px solid var(--ui-accent);
+        outline-offset: -1px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 220px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .hint {
+        margin: 6px 0 0;
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      button {
+        background: var(--ui-accent);
+        color: var(--ui-panel);
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .status {
+        font-size: 13px;
+      }
+      .status[data-kind="error"] { color: var(--ui-danger); }
+      .status[data-kind="success"] { color: var(--ui-success); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Send an email</h1>
+      <p class="note">Goes out through SES immediately — there's no draft or preview step.</p>
+
+      <form id="send-form">
+        <div>
+          <label for="to">To</label>
+          <input id="to" name="to" type="email" required placeholder="someone@example.com" autocomplete="off" />
+        </div>
+        <div>
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" required autocomplete="off" />
+        </div>
+        <div>
+          <label for="body">Message</label>
+          <textarea id="body" name="body" required placeholder="Blank lines start a new paragraph."></textarea>
+          <p class="hint">Sent as plain text and as a lightly styled HTML version. No formatting beyond paragraph breaks.</p>
+        </div>
+        <div class="actions">
+          <button type="submit" id="send-btn">Send</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      const form = document.getElementById("send-form") as HTMLFormElement;
+      const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
+      const status = document.getElementById("status")!;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+        sendBtn.disabled = true;
+        status.textContent = "Sending…";
+        status.removeAttribute("data-kind");
+
+        try {
+          const res = await fetch("/admin/api/send-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const result = await res.json();
+
+          if (!res.ok || !result.ok) {
+            throw new Error(result.error || `Request failed (${res.status})`);
+          }
+
+          status.textContent = "Sent.";
+          status.dataset.kind = "success";
+          form.reset();
+        } catch (err) {
+          status.textContent = err instanceof Error ? err.message : "Send failed.";
+          status.dataset.kind = "error";
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
