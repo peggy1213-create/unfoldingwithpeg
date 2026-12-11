@@ -360,8 +360,10 @@ together with re-commenting the two blocks in `public/llms.txt` marked
 
 These are not optional:
 
-- [ ] SES domain verified (DKIM), custom MAIL FROM on `bounce.` with exactly
-      one MX, SPF, DMARC
+- [x] SES domain verified (DKIM), custom MAIL FROM on `bounce.` with exactly
+      one MX, SPF, DMARC — confirmed 2026-12-11 (MAIL FROM + DKIM
+      "Successful" in the SES console; MX, SPF and `_dmarc` TXT published
+      on Cloudflare, `p=none` to start)
 - [x] SES **production access** granted — `ap-southeast-2`, confirmed
       2026-12-09 (50,000/day, 14/sec; the sandbox is 200/day to verified
       addresses only)
