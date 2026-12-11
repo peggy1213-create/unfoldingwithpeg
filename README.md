@@ -367,8 +367,9 @@ These are not optional:
 - [x] SES **production access** granted — `ap-southeast-2`, confirmed
       2026-12-09 (50,000/day, 14/sec; the sandbox is 200/day to verified
       addresses only)
-- [ ] `hello@` and `unsubscribe@` routed to a real inbox via Cloudflare Email
-      Routing
+- [x] `hello@` and `unsubscribe@` routed to a real inbox via Cloudflare Email
+      Routing — confirmed 2026-12-11, along with `dmarc@` for the DMARC
+      `rua` reports
 - [x] **The SNS webhook live and tested** — confirmed 2026-12-09, topic
       `ses-newsletter-events` in `ap-southeast-2`. Proven with the mailbox
       simulator: SES sent, the bounce arrived 0.8s later, and the address
@@ -378,7 +379,8 @@ These are not optional:
       them, and the rate mailbox providers judge the domain on climbs until
       SES suspends the account. See "Wiring up the SNS webhook" below before
       changing anything about it.
-- [ ] SES account-level suppression list enabled, as a second net
+- [x] SES account-level suppression list enabled, as a second net —
+      confirmed 2026-12-11 (Bounce and Complaints)
 - [x] Secrets set — **never in `wrangler.jsonc`, this repo is public**:
       ```
       npx wrangler secret put AWS_ACCESS_KEY_ID
