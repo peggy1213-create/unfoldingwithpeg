@@ -1,5 +1,8 @@
 import { isPlausibleEmail, normalizeEmail } from "../newsletter/email";
 import { escapeHtml, type RenderedEmail } from "../newsletter/templates";
+import { fetchSheetRows, googleServiceAccountFromEnv } from "./google-sheets";
+import { extractPlaceholders } from "./personalize";
+import type { AdminRecipient } from "./queries";
 
 /**
  * Upper bound on recipients for one send (immediate or scheduled), each of
@@ -40,6 +43,97 @@ export function parseRecipients(raw: string): {
   }
 
   return { addresses, invalid };
+}
+
+export interface PersonalizedSendInput {
+  sheetUrl: string;
+  /** Explicit tab name; defaults to the URL's gid, then the first tab. */
+  sheetTab?: string;
+  /** Explicit email-column header; defaults to auto-detecting "Email". */
+  emailColumn?: string;
+  /** The subject/body *templates* — checked for `{{Variable}}` placeholders
+   * that don't match any column, before anything is sent. */
+  subject: string;
+  body: string;
+}
+
+export interface ResolvedPersonalizedSend {
+  recipients: AdminRecipient[];
+  headers: string[];
+  sheetTitle: string;
+}
+
+/**
+ * Fetches a Google Sheet and turns its rows into recipients, validating
+ * along the way: every `{{Variable}}` in the subject/body must match a
+ * column (or the built-in `Email`), every row needs a plausible address,
+ * and the row count must fit the same cap a plain broadcast does. Thrown
+ * errors carry a message meant to be shown to the admin verbatim — both the
+ * send route and the preview route surface it the same way.
+ */
+export async function resolvePersonalizedSend(
+  input: PersonalizedSendInput,
+  env: Record<string, unknown>,
+): Promise<ResolvedPersonalizedSend> {
+  const config = googleServiceAccountFromEnv(env);
+  if (!config) {
+    throw new Error(
+      "Google Sheets isn't configured — set GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY.",
+    );
+  }
+
+  const { rows, headers, sheetTitle } = await fetchSheetRows({
+    sheetUrl: input.sheetUrl,
+    sheetTab: input.sheetTab,
+    emailColumn: input.emailColumn,
+    config,
+  });
+
+  if (rows.length === 0) {
+    throw new Error(`"${sheetTitle}" has no data rows.`);
+  }
+  if (rows.length > ADMIN_EMAIL_MAX_RECIPIENTS) {
+    throw new Error(
+      `${rows.length} rows found — ${ADMIN_EMAIL_MAX_RECIPIENTS} is the most one send can carry.`,
+    );
+  }
+
+  const available = new Set([...headers.filter(Boolean), "Email"]);
+  const used = [...extractPlaceholders(input.subject), ...extractPlaceholders(input.body)];
+  const unknown = used.find((key) => !available.has(key));
+  if (unknown) {
+    throw new Error(
+      `Unknown placeholder {{${unknown}}} — add a column with that name to the sheet, or fix the typo.`,
+    );
+  }
+
+  const seen = new Set<string>();
+  const recipients: AdminRecipient[] = [];
+  let firstBadRow: number | null = null;
+  let badRowCount = 0;
+
+  rows.forEach((row, i) => {
+    const email = normalizeEmail(row.to);
+    if (!email || !isPlausibleEmail(email)) {
+      firstBadRow ??= i + 2; // +1 for the header row, +1 to count from 1
+      badRowCount++;
+      return;
+    }
+    if (seen.has(email)) return; // duplicate address: first occurrence wins
+    seen.add(email);
+    recipients.push({ to: email, vars: row.vars });
+  });
+
+  if (firstBadRow !== null) {
+    throw new Error(
+      `Row ${firstBadRow} has no valid email address${badRowCount > 1 ? ` (and ${badRowCount - 1} more)` : ""}.`,
+    );
+  }
+  if (recipients.length === 0) {
+    throw new Error("No valid rows to send to.");
+  }
+
+  return { recipients, headers, sheetTitle };
 }
 
 // ---------------------------------------------------------------------------

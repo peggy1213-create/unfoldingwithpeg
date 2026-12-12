@@ -291,9 +291,30 @@ export const prerender = false;
       <p class="note">Sends through SES — one message per recipient, so they never see each other's address.</p>
 
       <form id="send-form">
-        <div>
+        <div class="row" style="align-items:center;">
+          <label for="personalized" style="display:flex;align-items:center;gap:8px;margin:0;font-weight:400;">
+            <input type="checkbox" id="personalized" name="personalized" style="width:auto;margin:0;" />
+            Personalize from a Google Sheet
+          </label>
+        </div>
+        <div id="to-field">
           <label for="to">To</label>
           <textarea id="to" name="to" required placeholder="One address per line, or comma-separated."></textarea>
+        </div>
+        <div id="sheet-fields" hidden>
+          <label for="sheetUrl">Google Sheet URL</label>
+          <input id="sheetUrl" name="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" />
+          <div class="row" style="margin-top:8px;">
+            <div>
+              <label for="sheetTab">Tab (optional)</label>
+              <input id="sheetTab" name="sheetTab" type="text" placeholder="Defaults to the first tab" autocomplete="off" />
+            </div>
+            <div>
+              <label for="emailColumn">Email column (optional)</label>
+              <input id="emailColumn" name="emailColumn" type="text" placeholder='Auto-detects "Email"' autocomplete="off" />
+            </div>
+          </div>
+          <p class="hint">Share the sheet with the service account first. Use <code>&#123;&#123;ColumnName&#125;&#125;</code> in the subject or message for that row's value — <code>&#123;&#123;Email&#125;&#125;</code> always works.</p>
         </div>
         <div>
           <label for="subject">Subject</label>
@@ -309,7 +330,7 @@ export const prerender = false;
             <button type="button" class="toolbar-btn" data-action="numbered" title="Numbered list">1. List</button>
           </div>
           <textarea id="body" name="body" required placeholder="Blank lines start a new paragraph."></textarea>
-          <p class="hint">Sent as plain text and as a lightly styled HTML version. Supports **bold**, *italic*, [text](url) links, and "- " / "1. " lists.</p>
+          <p class="hint">Sent as plain text and as a lightly styled HTML version. Supports **bold**, *italic*, [text](url) links, "- " / "1. " lists, and (when personalizing) <code>&#123;&#123;ColumnName&#125;&#125;</code> / <code>&#123;&#123;Email&#125;&#125;</code>.</p>
         </div>
         <div>
           <label for="scheduledAt">Send at (optional)</label>
@@ -332,6 +353,7 @@ export const prerender = false;
         <span id="preview-subject"></span>
         <button type="button" class="secondary" id="preview-close">Close</button>
       </div>
+      <div class="dialog-bar" id="preview-meta" style="display:none;font-weight:400;color:var(--ui-muted);"></div>
       <iframe id="preview-frame" title="Email preview"></iframe>
     </dialog>
 
@@ -345,7 +367,27 @@ export const prerender = false;
       const previewDialog = document.getElementById("preview-dialog") as HTMLDialogElement;
       const previewFrame = document.getElementById("preview-frame") as HTMLIFrameElement;
       const previewSubject = document.getElementById("preview-subject")!;
+      const previewMeta = document.getElementById("preview-meta") as HTMLElement;
       const previewClose = document.getElementById("preview-close")!;
+
+      // --- Personalize-from-sheet toggle ---
+      const personalizedToggle = document.getElementById("personalized") as HTMLInputElement;
+      const toField = document.getElementById("to-field") as HTMLElement;
+      const toInput = document.getElementById("to") as HTMLTextAreaElement;
+      const sheetFields = document.getElementById("sheet-fields") as HTMLElement;
+      const sheetUrlInput = document.getElementById("sheetUrl") as HTMLInputElement;
+
+      function syncPersonalizeMode() {
+        const on = personalizedToggle.checked;
+        toField.hidden = on;
+        sheetFields.hidden = !on;
+        toInput.required = !on;
+        toInput.disabled = on;
+        sheetUrlInput.required = on;
+        sheetUrlInput.disabled = !on;
+      }
+      personalizedToggle.addEventListener("change", syncPersonalizeMode);
+      syncPersonalizeMode();
 
       function setStatus(text: string, kind?: "error" | "success") {
         status.textContent = text;
@@ -432,16 +474,37 @@ export const prerender = false;
           setStatus("Fill in subject and message to preview.", "error");
           return;
         }
+        const personalized = personalizedToggle.checked;
+        if (personalized && !data.sheetUrl?.trim()) {
+          setStatus("Enter the Google Sheet's URL to preview.", "error");
+          return;
+        }
         previewBtn.disabled = true;
         try {
+          const payload: Record<string, string> = { subject: data.subject, body: data.body };
+          if (personalized) {
+            payload.mode = "personalized";
+            payload.sheetUrl = data.sheetUrl;
+            if (data.sheetTab?.trim()) payload.sheetTab = data.sheetTab;
+            if (data.emailColumn?.trim()) payload.emailColumn = data.emailColumn;
+          }
           const res = await fetch("/admin/api/preview-email", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ subject: data.subject, body: data.body }),
+            body: JSON.stringify(payload),
           });
           const result = await res.json();
           if (!res.ok || !result.ok) throw new Error(result.error || "Preview failed.");
           previewSubject.textContent = data.subject;
+          if (result.personalized) {
+            previewMeta.style.display = "block";
+            previewMeta.textContent =
+              `"${result.sheetTitle}" · ${result.recipientCount} recipient${result.recipientCount === 1 ? "" : "s"} ` +
+              `· showing ${result.sampleTo} · columns: ${result.headers.join(", ")}`;
+          } else {
+            previewMeta.style.display = "none";
+            previewMeta.textContent = "";
+          }
           previewFrame.srcdoc = result.html;
           previewDialog.showModal();
         } catch (err) {
@@ -467,14 +530,29 @@ export const prerender = false;
           ? new Date(data.scheduledAt).toISOString()
           : "";
 
+        const personalized = personalizedToggle.checked;
+        if (personalized && !data.sheetUrl?.trim()) {
+          setStatus("Enter the Google Sheet's URL.", "error");
+          return;
+        }
+
         sendBtn.disabled = true;
         setStatus(scheduledAt ? "Scheduling…" : "Sending…");
 
         try {
+          const payload: Record<string, string> = { subject: data.subject, body: data.body, scheduledAt };
+          if (personalized) {
+            payload.mode = "personalized";
+            payload.sheetUrl = data.sheetUrl;
+            if (data.sheetTab?.trim()) payload.sheetTab = data.sheetTab;
+            if (data.emailColumn?.trim()) payload.emailColumn = data.emailColumn;
+          } else {
+            payload.to = data.to;
+          }
           const res = await fetch("/admin/api/send-email", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ to: data.to, subject: data.subject, body: data.body, scheduledAt }),
+            body: JSON.stringify(payload),
           });
           const result = await res.json();
 
@@ -493,6 +571,7 @@ export const prerender = false;
             );
           }
           form.reset();
+          syncPersonalizeMode();
           loadList();
         } catch (err) {
           setStatus(err instanceof Error ? err.message : "Send failed.", "error");

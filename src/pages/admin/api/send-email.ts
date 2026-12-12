@@ -7,11 +7,14 @@ import {
   ADMIN_EMAIL_MAX_RECIPIENTS,
   parseRecipients,
   renderAdminEmail,
+  resolvePersonalizedSend,
 } from "../../../lib/admin/send-email";
+import { applyPlaceholders, withEmailFallback } from "../../../lib/admin/personalize";
 import {
   createScheduledAdminEmail,
   listAdminEmails,
   type AdminEmailResult,
+  type AdminRecipient,
 } from "../../../lib/admin/queries";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
 
@@ -32,35 +35,71 @@ export const POST: APIRoute = async ({ request }) => {
     return json(400, { ok: false, error: "Invalid request body." });
   }
 
-  const { addresses, invalid } = parseRecipients(
-    typeof body.to === "string" ? body.to : "",
-  );
   const subject = typeof body.subject === "string" ? body.subject.trim() : "";
   const message = typeof body.body === "string" ? body.body.trim() : "";
   // Empty/blank means "send now" — the UI leaves the field blank by default.
   const scheduledAtRaw =
     typeof body.scheduledAt === "string" ? body.scheduledAt.trim() : "";
+  // "personalized": recipients and their `{{Variable}}` values come from a
+  // Google Sheet row apiece, instead of a flat address list shared by all.
+  const personalized = body.mode === "personalized";
 
-  if (invalid.length > 0) {
-    return json(400, {
-      ok: false,
-      error: `Not a valid address: ${invalid.slice(0, 3).join(", ")}${invalid.length > 3 ? ", …" : ""}`,
-    });
-  }
-  if (addresses.length === 0) {
-    return json(400, { ok: false, error: "Enter at least one recipient." });
-  }
-  if (addresses.length > ADMIN_EMAIL_MAX_RECIPIENTS) {
-    return json(400, {
-      ok: false,
-      error: `Too many recipients (${addresses.length}) — ${ADMIN_EMAIL_MAX_RECIPIENTS} is the most one send can carry.`,
-    });
-  }
   if (!subject) {
     return json(400, { ok: false, error: "Subject is required." });
   }
   if (!message) {
     return json(400, { ok: false, error: "Message is required." });
+  }
+
+  const secrets = env as unknown as Record<string, unknown>;
+  let recipients: AdminRecipient[];
+
+  if (personalized) {
+    const sheetUrl = typeof body.sheetUrl === "string" ? body.sheetUrl.trim() : "";
+    if (!sheetUrl) {
+      return json(400, { ok: false, error: "Enter the Google Sheet's URL." });
+    }
+    try {
+      const resolved = await resolvePersonalizedSend(
+        {
+          sheetUrl,
+          sheetTab:
+            typeof body.sheetTab === "string" ? body.sheetTab.trim() || undefined : undefined,
+          emailColumn:
+            typeof body.emailColumn === "string" ? body.emailColumn.trim() || undefined : undefined,
+          subject,
+          body: message,
+        },
+        secrets,
+      );
+      recipients = resolved.recipients;
+    } catch (err) {
+      return json(400, {
+        ok: false,
+        error: err instanceof Error ? err.message : "Could not read that sheet.",
+      });
+    }
+  } else {
+    const { addresses, invalid } = parseRecipients(
+      typeof body.to === "string" ? body.to : "",
+    );
+    if (invalid.length > 0) {
+      return json(400, {
+        ok: false,
+        error: `Not a valid address: ${invalid.slice(0, 3).join(", ")}${invalid.length > 3 ? ", …" : ""}`,
+      });
+    }
+    if (addresses.length === 0) {
+      return json(400, { ok: false, error: "Enter at least one recipient." });
+    }
+    recipients = addresses.map((to) => ({ to, vars: {} }));
+  }
+
+  if (recipients.length > ADMIN_EMAIL_MAX_RECIPIENTS) {
+    return json(400, {
+      ok: false,
+      error: `Too many recipients (${recipients.length}) — ${ADMIN_EMAIL_MAX_RECIPIENTS} is the most one send can carry.`,
+    });
   }
 
   let scheduledAtMs: number | null = null;
@@ -87,7 +126,7 @@ export const POST: APIRoute = async ({ request }) => {
       const id = crypto.randomUUID();
       await createScheduledAdminEmail(db, {
         id,
-        recipients: addresses,
+        recipients,
         subject,
         body: message,
         scheduledAt: new Date(scheduledAtMs).toISOString(),
@@ -100,13 +139,18 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // Send now: one mailer.send() per recipient, same as the scheduled tick,
-  // so an immediate send and a scheduled one behave identically.
-  const secrets = env as unknown as Record<string, unknown>;
+  // so an immediate send and a scheduled one behave identically. `vars` is
+  // empty for a plain broadcast, in which case applyPlaceholders leaves the
+  // subject/body untouched — one code path for both.
   const mailer = mailerFromEnv(secrets);
-  const rendered = renderAdminEmail(subject, message);
   const results: AdminEmailResult[] = [];
 
-  for (const to of addresses) {
+  for (const { to, vars } of recipients) {
+    const personalizedVars = withEmailFallback(vars, to);
+    const rendered = renderAdminEmail(
+      applyPlaceholders(subject, personalizedVars),
+      applyPlaceholders(message, personalizedVars),
+    );
     // unsubscribeUrl deliberately omitted — not a subscriber-list send, and
     // carrying that header is itself a bulk-mail signal. See the note on it
     // in lib/newsletter/ses.ts and on TEXT_COLOR in lib/admin/send-email.ts.

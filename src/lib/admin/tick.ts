@@ -3,8 +3,10 @@ import { mailerFromEnv } from "../newsletter/ses";
 import {
   claimDueAdminEmails,
   finishAdminEmail,
+  normalizeRecipients,
   type AdminEmailResult,
 } from "./queries";
+import { applyPlaceholders, withEmailFallback } from "./personalize";
 import { renderAdminEmail } from "./send-email";
 
 export interface AdminEmailTickResult {
@@ -43,17 +45,26 @@ export async function runAdminEmailTick(
   const mailer = mailerFromEnv(env);
 
   for (const row of claimed) {
-    let recipients: string[] = [];
+    let recipients: ReturnType<typeof normalizeRecipients> = [];
     try {
-      recipients = JSON.parse(row.recipients);
+      recipients = normalizeRecipients(JSON.parse(row.recipients));
     } catch {
       console.error(`[admin] email ${row.id} has unparseable recipients`);
     }
 
-    const rendered = renderAdminEmail(row.subject, row.body);
     const results: AdminEmailResult[] = [];
 
-    for (const to of recipients) {
+    for (const { to, vars } of recipients) {
+      // `vars` is empty for a plain broadcast, in which case
+      // applyPlaceholders leaves the template untouched — one path for
+      // both. `Email` is always available even without a sheet column
+      // named that.
+      const personalizedVars = withEmailFallback(vars, to);
+      const rendered = renderAdminEmail(
+        applyPlaceholders(row.subject, personalizedVars),
+        applyPlaceholders(row.body, personalizedVars),
+      );
+
       // unsubscribeUrl deliberately omitted — see the same note in
       // pages/admin/api/send-email.ts.
       const send = await mailer.send({

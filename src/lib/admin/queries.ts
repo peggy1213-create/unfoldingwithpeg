@@ -6,13 +6,38 @@ type Db = ReturnType<typeof getNewsletterDb>;
 
 export type AdminEmailResult = { to: string; ok: boolean; error?: string };
 
+/** One recipient plus the values that fill its `{{Variable}}` placeholders
+ * — empty for a plain broadcast (same body to everyone), populated from a
+ * Google Sheet row for a personalized send. See lib/admin/personalize.ts. */
+export interface AdminRecipient {
+  to: string;
+  vars: Record<string, string>;
+}
+
 export interface NewAdminEmail {
   id: string;
-  recipients: string[];
+  recipients: AdminRecipient[];
   subject: string;
   body: string;
   /** ISO 8601 UTC. */
   scheduledAt: string;
+}
+
+/**
+ * Parses the `recipients` JSON column. Accepts both the current shape
+ * (`AdminRecipient[]`) and the plain `string[]` every row had before
+ * personalization existed, so a row scheduled before this shipped still
+ * sends correctly once the tick picks it up.
+ */
+export function normalizeRecipients(raw: unknown): AdminRecipient[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((entry): AdminRecipient => {
+    if (typeof entry === "string") return { to: entry, vars: {} };
+    const to = typeof entry?.to === "string" ? entry.to : "";
+    const vars =
+      entry?.vars && typeof entry.vars === "object" ? (entry.vars as Record<string, string>) : {};
+    return { to, vars };
+  });
 }
 
 export async function createScheduledAdminEmail(

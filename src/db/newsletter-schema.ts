@@ -220,14 +220,21 @@ export const adminEmails = sqliteTable(
   "admin_emails",
   {
     id: text("id").primaryKey(),
-    // JSON array of addresses. Always sent as individual messages — one
-    // `mailer.send()` call per recipient — never a single email with several
-    // `To`/`Cc` addresses, so recipients never see each other's address.
+    // JSON array of `AdminRecipient` (lib/admin/queries.ts): `{to, vars}`,
+    // where `vars` fills that recipient's `{{Variable}}` placeholders —
+    // empty for a plain broadcast, one row per entry from a Google Sheet
+    // for a personalized send (lib/admin/google-sheets.ts). A row written
+    // before personalization existed stores plain strings instead, which
+    // normalizeRecipients() still reads correctly. Always sent as individual
+    // messages — one `mailer.send()` call per recipient — never a single
+    // email with several `To`/`Cc` addresses, so recipients never see each
+    // other's address.
     recipients: text("recipients").notNull(),
     subject: text("subject").notNull(),
-    // Plain text the recipient typed; src/lib/admin/send-email.ts renders it
-    // into the branded HTML (and a matching plain-text part) at send time,
-    // not at creation time, so there is one render path for an immediate
+    // Plain text the recipient typed, with any `{{Variable}}` placeholders
+    // left unresolved; src/lib/admin/send-email.ts renders it into the
+    // branded HTML (and a matching plain-text part) at send time, not at
+    // creation time, so there is one render path for an immediate
     // send and a scheduled one.
     body: text("body").notNull(),
     // "scheduled" is the only state the cron tick will claim, via a
