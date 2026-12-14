@@ -17,7 +17,8 @@ export const EMAIL_STRINGS = {
   "zh-TW": {
     // --- Signup form ---
     formHeading: "訂閱電子報",
-    formBlurb: "AI、學習設計、產品與獨立開發。每週一封，隨時可取消訂閱。",
+    formBlurb:
+      "從學習體驗設計、引導出發，提供學習與人才發展工作者關心的觀點。每週一封，隨時可取消訂閱。",
     formEmailLabel: "電子郵件",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "訂閱",
@@ -82,7 +83,7 @@ export const EMAIL_STRINGS = {
     // --- Signup form ---
     formHeading: "Subscribe to the newsletter",
     formBlurb:
-      "AI, learning design, product and solo building. One email a week. Unsubscribe any time.",
+      "Learning experience design and facilitation at the core, with perspectives for L&D and talent development professionals. One email a week. Unsubscribe any time.",
     formEmailLabel: "Email",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "Subscribe",

@@ -33,7 +33,7 @@ export const FEED_CHANNELS: Record<Lang, Channel> = {
   "zh-TW": {
     title: "unfolding with Peg — 知識庫",
     description:
-      "謝佩君（Peggy）寫 AI、學習設計、產品與獨立開發。新文章優先。",
+      "謝佩君（Peggy）從學習體驗設計、引導出發，寫給學習與人才發展工作者的觀點。新文章優先。",
     link: "/posts/",
     path: "/rss.xml",
     language: "zh-tw",
@@ -41,7 +41,7 @@ export const FEED_CHANNELS: Record<Lang, Channel> = {
   en: {
     title: "unfolding with Peg — Writing",
     description:
-      "Peggy Pei-Chun Hsieh on learning design, AI, products, and building solo. Newest first.",
+      "Peggy Pei-Chun Hsieh on learning experience design and facilitation, with perspectives for L&D and talent development professionals. Newest first.",
     link: "/en/posts/",
     path: "/en/rss.xml",
     language: "en",
