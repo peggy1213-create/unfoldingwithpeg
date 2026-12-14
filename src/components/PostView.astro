@@ -183,7 +183,7 @@ const t = {
   */}
   {
     NEWSLETTER_PUBLIC && (
-      <div data-pagefind-ignore>
+      <div class="post__newsletter" data-pagefind-ignore>
         <NewsletterForm lang={lang} compact />
       </div>
     )
@@ -535,6 +535,9 @@ const t = {
   .post__back {
     margin-top: var(--uwp-space-10);
     font-size: var(--uwp-text-sm);
+  }
+  .post__newsletter {
+    margin-top: var(--uwp-space-16);
   }
 
   /* --- Wide screens: outline becomes a sticky right-hand column ----------- */
