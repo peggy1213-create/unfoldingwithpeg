@@ -6,7 +6,7 @@ category: "Builder"
 themes: ["building-in-public"]
 tags: ["aws-ses", "newsletter", "claude", "email-infrastructure", "no-code"]
 publishedAt: 2026-12-14
-draft: false
+draft: true
 lang: "en"
 translationKey: "building-a-newsletter-system-on-aws-ses"
 ---
