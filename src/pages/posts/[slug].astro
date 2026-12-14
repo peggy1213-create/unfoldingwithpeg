@@ -34,7 +34,7 @@ const articleLd = {
   // rich results; a shared one still satisfies that.
   image: new URL(OG_IMAGE.path, site).href,
   articleSection: post.data.category,
-  keywords: post.data.tags,
+  keywords: post.data.tags.join(", "),
 };
 ---
 
