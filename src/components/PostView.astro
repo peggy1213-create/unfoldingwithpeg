@@ -67,7 +67,6 @@ const showUpdated =
   post.data.updatedAt.getTime() !== post.data.publishedAt.getTime();
 
 const t = {
-  hub: en ? "Knowledge hub" : "知識庫",
   updated: en ? `Updated ${updated}` : `更新於 ${updated}`,
   read: en ? `${minutes} min read` : `${minutes} 分鐘閱讀`,
   summary: en ? "Summary" : "摘要",
@@ -90,8 +89,6 @@ const t = {
 >
   <header class="post__head">
     <p class="post__crumb" data-pagefind-ignore>
-      <a href={`${base}/posts/`}>{t.hub}</a>
-      <span aria-hidden="true">/</span>
       <a class="post__cat" href={categoryHref(categorySlug(post), lang)}>
         <span class="post__dot" aria-hidden="true"></span>
         {post.data.category}
