@@ -5,7 +5,7 @@ description: "人們依賴 AI 往往是為了快速緩解焦慮而過早結束�
 category: "AI"
 themes: ["ai-and-learning", "learning-design"]
 tags: ["ai-literacy", "epistemic-agency", "critical-thinking", "learning-design", "facilitation", "ai-and-work"]
-publishedAt: 2026-12-09
+publishedAt: 2026-12-14
 draft: false
 lang: "zh-TW"
 translationKey: "who-decides-when-thinking-stops"

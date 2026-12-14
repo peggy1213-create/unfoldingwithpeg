@@ -5,7 +5,7 @@ description: "AI dependence persists because people use AI to relieve confusion 
 category: "AI"
 themes: ["ai-and-learning", "learning-design"]
 tags: ["ai-literacy", "epistemic-agency", "critical-thinking", "learning-design", "facilitation", "ai-and-work"]
-publishedAt: 2026-12-09
+publishedAt: 2026-12-14
 draft: false
 lang: "en"
 translationKey: "who-decides-when-thinking-stops"
