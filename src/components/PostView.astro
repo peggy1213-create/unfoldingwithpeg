@@ -170,11 +170,14 @@ const t = {
 </article>
 
 <div class="wrap">
+  <PostGraph post={post} lang={lang} />
+  <RelatedPosts post={post} lang={lang} />
   {/*
-    Newsletter signup, at the end of a post rather than in a banner or a modal:
-    someone who has just finished reading is the one person with evidence for
-    wanting more. `data-pagefind-ignore` keeps its copy out of the site search
-    index, where it would otherwise match on every post.
+    Newsletter signup, at the very end of a post rather than in a banner or a
+    modal: someone who has just finished reading (and skimmed the related
+    posts) is the one person with evidence for wanting more.
+    `data-pagefind-ignore` keeps its copy out of the site search index, where
+    it would otherwise match on every post.
   */}
   {
     NEWSLETTER_PUBLIC && (
@@ -183,8 +186,6 @@ const t = {
       </div>
     )
   }
-  <PostGraph post={post} lang={lang} />
-  <RelatedPosts post={post} lang={lang} />
   <p class="post__back">
     <a class="uwp-link" href={`${base}/posts/`}>
       <span aria-hidden="true">←</span> {t.back}
