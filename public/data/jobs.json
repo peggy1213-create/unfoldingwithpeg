@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T17:03:36.596340+08:00",
-  "count": 122,
+  "generated_at": "2026-12-14T17:23:42.304634+08:00",
+  "count": 110,
   "jobs": [
     {
       "title": "教育訓練資深專員(內湖) - TWPH2218",
@@ -8,7 +8,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47139",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "learning_design",
@@ -22,7 +22,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/upyoung/jobs/39893",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "learning_design",
@@ -36,7 +36,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50067",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -49,7 +49,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50123",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -62,7 +62,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/49734",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -75,7 +75,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50304",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -88,7 +88,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50210",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -101,7 +101,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/49765",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -114,7 +114,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/49850",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -127,7 +127,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/honhai/jobs/41836",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -135,25 +135,12 @@
       "priority_company": true
     },
     {
-      "title": "PD0211 伺服器產品經理(內湖)",
-      "company": "仁寶電腦工業股份有限公司",
+      "title": "第六業務事業處【資深業務專員】提供透明升遷制度及完整獎金制度",
+      "company": "零壹科技股份有限公司",
       "location": "臺北市",
-      "url": "https://www.yourator.co/companies/compal/jobs/46991",
+      "url": "https://www.yourator.co/companies/zerone/jobs/35986",
       "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "【娛樂】團購事業部｜ 客戶經理 Account Manager",
-      "company": "PressPlay",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/PressPlay/jobs/43797",
-      "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -166,7 +153,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47103",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -179,7 +166,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47134",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design"
@@ -192,11 +179,37 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47140",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
         "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "PD0211 伺服器產品經理(內湖)",
+      "company": "仁寶電腦工業股份有限公司",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/compal/jobs/46991",
+      "source": "yourator",
+      "date": "2026-12-14",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "【娛樂】團購事業部｜ 客戶經理 Account Manager",
+      "company": "PressPlay",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/PressPlay/jobs/43797",
+      "source": "yourator",
+      "date": "2026-12-14",
+      "fit_score": 3,
+      "keyword_groups": [
+        "customer_success"
       ],
       "priority_company": false
     },
@@ -206,7 +219,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pic-net/jobs/48891",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -219,7 +232,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pic-net/jobs/47706",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -232,7 +245,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pic-net/jobs/47709",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -245,7 +258,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pic-net/jobs/47708",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -258,7 +271,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/j-mart/jobs/50391",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -272,23 +285,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/8d8a33fc/jobs/47385",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "品牌行銷部_產品經理",
-      "company": "德克士脆皮炸雞_台灣頂巧餐飲事業",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/dicos/jobs/50407",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
       ],
       "priority_company": false
     },
@@ -298,7 +298,20 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/8d8a33fc/jobs/47376",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "品牌行銷部_產品經理",
+      "company": "德克士脆皮炸雞_台灣頂巧餐飲事業",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/dicos/jobs/50407",
+      "source": "yourator",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -311,7 +324,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/dentaltw/jobs/10458",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -324,7 +337,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/8Interactive/jobs/50372",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -337,7 +350,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Pinkoi/jobs/38997",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -350,7 +363,7 @@
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/jambolive/jobs/46423",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -363,7 +376,7 @@
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/jambolive/jobs/46471",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -376,7 +389,7 @@
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/jambolive/jobs/46668",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -389,7 +402,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jambolive/jobs/48556",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -402,7 +415,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ph2/jobs/46124",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -415,7 +428,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/anrotec/jobs/48363",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -428,7 +441,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/upyoung/jobs/49166",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -441,7 +454,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50064",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -454,7 +467,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50139",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -467,7 +480,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50266",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -480,7 +493,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50199",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -493,7 +506,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/50225",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -506,7 +519,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pegatroncorp/jobs/49971",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -519,7 +532,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/jubohealth/jobs/46909",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "community"
@@ -532,7 +545,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/may4s/jobs/47722",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people",
@@ -546,7 +559,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/langlive/jobs/41041",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -559,7 +572,7 @@
       "location": "臺南市",
       "url": "https://www.yourator.co/companies/KdanMobile/jobs/48226",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -572,7 +585,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/prohallmarks/jobs/36510",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "community"
@@ -585,7 +598,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/honhai/jobs/41891",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -598,7 +611,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/honhai/jobs/41895",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -611,7 +624,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/honhai/jobs/46915",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -619,12 +632,12 @@
       "priority_company": true
     },
     {
-      "title": "B2C Product Manager 產品經理",
+      "title": "【訊連科技】B2C Product Manager 產品經理",
       "company": "玩美移動 AI/AR美妝科技",
       "location": "新北市",
-      "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/39006",
+      "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/46863",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -632,12 +645,12 @@
       "priority_company": false
     },
     {
-      "title": "【訊連科技】B2C Product Manager 產品經理",
+      "title": "B2C Product Manager 產品經理",
       "company": "玩美移動 AI/AR美妝科技",
       "location": "新北市",
-      "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/46863",
+      "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/39006",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -650,7 +663,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PChome/jobs/40535",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -663,23 +676,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/DrRight/jobs/44291",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Product Manager 產品經理",
-      "company": "OakMega 大橡科技",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/OakMega/jobs/7406",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
       ],
       "priority_company": false
     },
@@ -689,7 +689,33 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/12cm/jobs/41080",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "Product Manager 產品經理",
+      "company": "OakMega 大橡科技",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/OakMega/jobs/7406",
+      "source": "yourator",
+      "date": "2026-12-14",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "AI Product Manager｜Vibe Coding PM",
+      "company": "Accucrazy 肖準行銷",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/ACCUCRAZY/jobs/31178",
+      "source": "yourator",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -702,88 +728,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/OakMega/jobs/19685",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "AI Product Manager｜Vibe Coding PM",
-      "company": "Accucrazy 肖準行銷",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/ACCUCRAZY/jobs/31178",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "香港市場（HK）客戶成功顧問｜Customer Success Manager",
-      "company": "Omnichat",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/Omnichat/jobs/27533",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "資深產品經理 | Senior Product Manager",
-      "company": "Omnichat",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/Omnichat/jobs/31299",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "【TPD1501】Product Manager (Open Platform)",
-      "company": "SHOPLINE 商線科技股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/shopline/jobs/48508",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "【TPD0603】Data Product Manager 數據產品經理",
-      "company": "SHOPLINE 商線科技股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/shopline/jobs/47814",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "三寶爸蜂蜜與蜂蜜酒品牌營運企劃專員",
-      "company": "鷺洲整合行銷有限公司",
-      "location": "新北市",
-      "url": "https://www.yourator.co/companies/a6577eba/jobs/47831",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 3,
-      "keyword_groups": [
-        "community"
       ],
       "priority_company": false
     },
@@ -816,46 +764,6 @@
       "priority_company": false
     },
     {
-      "title": "Senior Partner Account Manager, SI/GSI",
-      "company": "LaunchDarkly",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/launchdarkly-senior-partner-account-manager-si-gsi",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-11",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success",
-        "hr_people"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Enterprise Customer Success Manager",
-      "company": "Samsara",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/samsara-enterprise-customer-success-manager-1",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-12",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": true
-    },
-    {
-      "title": "Enterprise Customer Success Manager",
-      "company": "Samsara",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/samsara-enterprise-customer-success-manager",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-12",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": true
-    },
-    {
       "title": "Staff AI Product Manager",
       "company": "Lattice",
       "location": "Anywhere in the World",
@@ -871,12 +779,51 @@
       "priority_company": false
     },
     {
+      "title": "Enterprise Customer Success Manager - Public Sector",
+      "company": "Samsara",
+      "location": "Anywhere in the World",
+      "url": "https://weworkremotely.com/remote-jobs/samsara-enterprise-customer-success-manager-public-sector",
+      "source": "rss:weworkremotely",
+      "date": "2026-12-13",
+      "fit_score": 2,
+      "keyword_groups": [
+        "customer_success"
+      ],
+      "priority_company": true
+    },
+    {
+      "title": "Enterprise Customer Success Manager II",
+      "company": "Samsara",
+      "location": "Anywhere in the World",
+      "url": "https://weworkremotely.com/remote-jobs/samsara-enterprise-customer-success-manager-ii",
+      "source": "rss:weworkremotely",
+      "date": "2026-12-13",
+      "fit_score": 2,
+      "keyword_groups": [
+        "customer_success"
+      ],
+      "priority_company": true
+    },
+    {
+      "title": "D0128 AIO產品 Sales Account Manager",
+      "company": "仁寶電腦工業股份有限公司",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/compal/jobs/47210",
+      "source": "yourator",
+      "date": "2026-12-14",
+      "fit_score": 2,
+      "keyword_groups": [
+        "customer_success"
+      ],
+      "priority_company": false
+    },
+    {
       "title": "【娛樂】團購事業部｜ (日本市場) 創作者團購開發經理 Group Buying Account Manager",
       "company": "PressPlay",
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/48376",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -889,7 +836,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/25878",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -902,7 +849,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/29241",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -915,20 +862,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/qantech/jobs/47327",
       "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "D0128 AIO產品 Sales Account Manager",
-      "company": "仁寶電腦工業股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/compal/jobs/47210",
-      "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -941,7 +875,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/MrLiving/jobs/48090",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -954,7 +888,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/48375",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -967,7 +901,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/49483",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -980,7 +914,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/shinybrands/jobs/48756",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -993,7 +927,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ogilvy/jobs/36912",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1006,7 +940,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ogilvy/jobs/36924",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1019,7 +953,7 @@
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50852",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1032,7 +966,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50851",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1045,7 +979,7 @@
       "location": "高雄市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50853",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1058,7 +992,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PicCollage/jobs/42000",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1071,7 +1005,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ucgroup/jobs/47725",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "community"
@@ -1084,7 +1018,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Dcard/jobs/48786",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1097,7 +1031,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/50357",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1110,7 +1044,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/47691",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1123,7 +1057,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/HardCoreTechnology/jobs/49676",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1136,7 +1070,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/cyberon/jobs/47742",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1149,7 +1083,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/loreal/jobs/49406",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1162,7 +1096,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/loreal/jobs/49429",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1175,7 +1109,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/loreal/jobs/49431",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1188,7 +1122,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/seeds/jobs/35616",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1201,7 +1135,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/sudoresearch/jobs/49159",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1214,62 +1148,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ACCUCRAZY/jobs/12005",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "AI-Augmented Product Manager",
-      "company": "25sprout 新芽網路",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/25sprout/jobs/49267",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 2,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "【CMKT1703】數位客戶副理 / 經理 (Associate) Digital Account Manager",
-      "company": "SHOPLINE 商線科技股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/shopline/jobs/20470",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Senior Customer Support Specialist",
-      "company": "Flexii | 飛來速科技股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/flexii/jobs/48504",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "【TPD1601】Product Manager (CRM)",
-      "company": "SHOPLINE 商線科技股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/shopline/jobs/48509",
-      "source": "yourator",
-      "date": "2026-12-13",
-      "fit_score": 2,
-      "keyword_groups": [
-        "edtech_pm"
       ],
       "priority_company": false
     },
@@ -1365,36 +1247,10 @@
       "priority_company": false
     },
     {
-      "title": "Technical Program Manager - Business Systems",
-      "company": "JetBrains",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/jetbrains-technical-program-manager-business-systems",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-09",
-      "fit_score": 1,
-      "keyword_groups": [
-        "learning_design"
-      ],
-      "priority_company": false
-    },
-    {
       "title": "Engineering Manager, Switchboard",
       "company": "GitLab",
       "location": "Anywhere in the World",
       "url": "https://weworkremotely.com/remote-jobs/gitlab-engineering-manager-switchboard",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-09",
-      "fit_score": 1,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Manager, Software Engineering (Marketing and Privacy Engineering)",
-      "company": "Affirm",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/affirm-manager-software-engineering-marketing-and-privacy-engineering",
       "source": "rss:weworkremotely",
       "date": "2026-12-09",
       "fit_score": 1,
@@ -1410,19 +1266,6 @@
       "url": "https://weworkremotely.com/remote-jobs/okx-vip-lead-northeast-asia",
       "source": "rss:weworkremotely",
       "date": "2026-12-10",
-      "fit_score": 1,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Technical Success Manager, Growth",
-      "company": "CircleCI",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/circleci-technical-success-manager-growth",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-12",
       "fit_score": 1,
       "keyword_groups": [
         "customer_success"
@@ -1456,12 +1299,12 @@
       "priority_company": false
     },
     {
-      "title": "PD0839 HRBP (HR business partner)",
+      "title": "PD0845 HRBP理級主管 (HR business partner)",
       "company": "仁寶電腦工業股份有限公司",
       "location": "臺北市",
-      "url": "https://www.yourator.co/companies/compal/jobs/47030",
+      "url": "https://www.yourator.co/companies/compal/jobs/47070",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 1,
       "keyword_groups": [
         "hr_people"
@@ -1469,12 +1312,12 @@
       "priority_company": false
     },
     {
-      "title": "PD0845 HRBP理級主管 (HR business partner)",
+      "title": "PD0839 HRBP (HR business partner)",
       "company": "仁寶電腦工業股份有限公司",
       "location": "臺北市",
-      "url": "https://www.yourator.co/companies/compal/jobs/47070",
+      "url": "https://www.yourator.co/companies/compal/jobs/47030",
       "source": "yourator",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "fit_score": 1,
       "keyword_groups": [
         "hr_people"
@@ -1560,32 +1403,6 @@
       "priority_company": false
     },
     {
-      "title": "Commercial Counsel",
-      "company": "Sumo Logic",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/sumo-logic-commercial-counsel",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-11",
-      "fit_score": 0,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Training Specialist",
-      "company": "Keeper Security",
-      "location": "Anywhere in the World",
-      "url": "https://weworkremotely.com/remote-jobs/keeper-security-training-specialist",
-      "source": "rss:weworkremotely",
-      "date": "2026-12-11",
-      "fit_score": 0,
-      "keyword_groups": [
-        "hr_people"
-      ],
-      "priority_company": false
-    },
-    {
       "title": "People Systems Recruiting Administrator",
       "company": "Stripe",
       "location": "Anywhere in the World",
@@ -1595,6 +1412,32 @@
       "fit_score": 0,
       "keyword_groups": [
         "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "Product Designer, Terminal",
+      "company": "Stripe",
+      "location": "Anywhere in the World",
+      "url": "https://weworkremotely.com/remote-jobs/stripe-product-designer-terminal",
+      "source": "rss:weworkremotely",
+      "date": "2026-12-13",
+      "fit_score": 0,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "Customer Success Professionals — Explore an Independent Role",
+      "company": "LiveHappy Initiative",
+      "location": "Anywhere in the World",
+      "url": "https://weworkremotely.com/remote-jobs/livehappy-initiative-customer-success-professionals-explore-an-independent-role",
+      "source": "rss:weworkremotely",
+      "date": "2026-12-14",
+      "fit_score": 0,
+      "keyword_groups": [
+        "customer_success"
       ],
       "priority_company": false
     }
