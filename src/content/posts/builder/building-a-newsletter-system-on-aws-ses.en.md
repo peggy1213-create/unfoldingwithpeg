@@ -1,7 +1,7 @@
 ---
 title: "How I Used Claude to Set Up My Newsletter on AWS SES"
-tldr: "I don't write backend code, but I didn't want to keep renting my own subscriber list back from a newsletter platform, so I had Claude build the whole AWS SES sending system for me. This is a plain-language look at what AWS SES actually is, why it's so much cheaper and more flexible than a typical newsletter tool, and what Claude handled that I never could have done alone."
-description: "A non-technical look at why AWS SES beats a newsletter platform, and how Claude built the whole sending system for me."
+tldr: "I don't write backend code, but I didn't want Substack owning my subscriber list, cutting into paid subscriptions, or pushing other people's newsletters into my readers' inboxes, so I had Claude build my own sending system on AWS SES. This is a plain-language look at what AWS SES is, why I walked away from Substack, and what Claude handled that I never could have done alone."
+description: "A non-technical look at why I left Substack for AWS SES, and how Claude built the whole sending system for me."
 category: "Builder"
 themes: ["building-in-public"]
 tags: ["aws-ses", "newsletter", "claude", "email-infrastructure", "no-code"]
@@ -25,6 +25,16 @@ A few things convinced me,
 - **It scales without extra work**: SES is built by Amazon to send huge volumes of mail reliably, so the same system that sends to ten people today doesn't need rebuilding to send to ten thousand.
 
 The tradeoff is just as real, none of this comes pre-built. A real newsletter platform hands you a working, inbox-friendly system on day one. AWS SES hands you a plain sending tool and expects everything else to be built around it.
+
+**Why not just use Substack**\
+Substack was the obvious alternative, so it's worth saying plainly why I didn't go that way.
+
+- **It takes a cut**: Substack keeps a percentage of any paid subscription, on top of the usual payment processing fees, so monetizing through it means giving away part of the revenue before it ever reaches me.
+- **Growth isn't fully mine**: the recommendation network and the Notes feed can put other people's newsletters in front of my readers, and mine in front of theirs, which is good for discovery but means the algorithm, not me, decides some of who sees what.
+- **The platform can change under me**: a pricing change, a policy change, a feature quietly discontinued, all of that risk sits on top of a list I didn't build myself.
+- **It's not really part of this site**: this site already has its own archive, its own categories, its own bilingual structure. A newsletter living on Substack would always be a separate thing linked from here, not one piece of the same whole.
+
+None of this makes Substack a bad choice for most people, it's a genuinely good product. These reasons just added up, for this particular site, to a preference for owning the pipe instead of renting a spot on someone else's.
 
 **This is the part Claude actually did**\
 I'm not exaggerating when I say Claude built this, not me. I described what I wanted in plain language, a newsletter that sends in two languages, that respects anyone who clicks unsubscribe, that never accidentally sends the same issue to someone twice, and Claude turned that into a real, working system, end to end.
