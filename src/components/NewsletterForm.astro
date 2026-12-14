@@ -74,6 +74,7 @@ const trapId = `nl-website-${variant}`;
     data-newsletter-form
     data-working={t.formSubmitting}
     data-error={t.signupError}
+    hidden={signupState === "ok"}
   >
     <div class="uwp-field nl__field">
       <label class="sr-only" for={emailId}>{t.formEmailLabel}</label>
@@ -194,7 +195,10 @@ const trapId = `nl-website-${variant}`;
           const data = (await res.json()) as { ok?: boolean; message?: string };
 
           show(data.message ?? "", data.ok !== false);
-          if (data.ok) form.reset();
+          if (data.ok) {
+            form.reset();
+            form.hidden = true;
+          }
         } catch {
           // Network failure, or a response that was not JSON. Report it in the
           // page's own language rather than leaving the form looking stuck.

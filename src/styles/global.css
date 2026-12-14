@@ -922,6 +922,7 @@ a.card-link > .uwp-card { height: 100%; }
   gap: var(--uwp-space-3);
   align-items: flex-end;
 }
+.nl__form[hidden] { display: none; }
 /* The field grows, the button keeps its natural width; below ~26rem of room
    the button drops to its own full-width row rather than being squeezed. */
 .nl__field { flex: 1 1 18rem; min-width: 0; }
