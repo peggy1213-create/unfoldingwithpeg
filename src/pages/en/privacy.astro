@@ -19,11 +19,6 @@ const description =
 <BaseLayout lang="en" title={title} description={description}>
   <article class="wrap prose-page prose">
     <h1>Privacy</h1>
-    <p class="prose-page__lede">
-      This describes what actually happens, not a template. The short version:
-      I keep only what is needed to send you the newsletter, I don't track you,
-      and I don't share anything with third parties.
-    </p>
 
     <h2>Newsletter subscriptions</h2>
     <p>When you subscribe, I store:</p>
@@ -50,23 +45,6 @@ const description =
       <li><strong>Your browser's User-Agent string</strong> (first 300 characters).</li>
     </ul>
 
-    <h2>What I don't do</h2>
-    <ul>
-      <li>
-        <strong>No open tracking.</strong> There is no tracking pixel in the
-        newsletter, so I don't know whether or when you opened it.
-      </li>
-      <li>
-        <strong>No link rewriting.</strong> Links in the email are the real
-        links; clicking one does not pass through my server first.
-      </li>
-      <li><strong>No sharing, selling or trading</strong> of your address.</li>
-      <li>
-        <strong>No third-party analytics.</strong> There is no Google Analytics
-        or equivalent on this site.
-      </li>
-    </ul>
-
     <h2>Unsubscribing and changing your preferences</h2>
     <p>
       Every issue has an unsubscribe link and a change-language link in its
@@ -83,20 +61,6 @@ const description =
       I'll do it.
     </p>
 
-    <h2>Where the data lives</h2>
-    <p>
-      Subscriber data is stored in Cloudflare D1 (this site runs on Cloudflare
-      Workers). The newsletter is sent through Amazon SES, so your address is
-      passed to SES to deliver it. Those are the only third-party services
-      involved.
-    </p>
-    <p>
-      SES reports bounces and complaints back. If your address hard-bounces, or
-      you mark the newsletter as spam, I automatically set it to never be sent
-      to again — which protects the sending reputation and is what you wanted
-      anyway.
-    </p>
-
     <h2>The site itself</h2>
     <p>
       Ordinary browsing needs no cookies and creates no record. The signup form
@@ -107,7 +71,7 @@ const description =
     <h2>Questions</h2>
     <p>
       Email me:
-      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>
     </p>
   </article>
 </BaseLayout>
