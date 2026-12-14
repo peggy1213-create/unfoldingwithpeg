@@ -18,6 +18,7 @@ export const PALETTE = {
   blue700: "#385771",
   blue200: "#bcd3e4",
   rose100: "#f6e0e9",
+  rose200: "#eec3d5",
   rose400: "#d991ab",
   rose700: "#914760",
   neutral0: "#ffffff",
@@ -87,10 +88,17 @@ export const DARK = {
  * (PingFang TC, Microsoft JhengHei) are the ones that actually matter for the
  * zh-TW list.
  */
+/**
+ * Single-quoted, deliberately: every stack here gets interpolated into a
+ * double-quoted `style="..."` HTML attribute (see templates.ts,
+ * inline-styles.ts, issue-body.ts). A double-quoted font name there would
+ * terminate the attribute early and silently drop every style after it —
+ * which is exactly what happened before these were switched to single quotes.
+ */
 export const FONTS = {
-  sans: `"Encode Sans Semi Expanded", "Swei Spring CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif`,
-  display: `"Noto Sans", "Swei Spring CJK TC", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif`,
-  mono: `"JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`,
+  sans: `'Encode Sans Semi Expanded', 'Swei Spring CJK TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, 'Segoe UI', sans-serif`,
+  display: `'Noto Sans', 'Swei Spring CJK TC', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif`,
+  mono: `'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace`,
 } as const;
 
 /** Spacing, from the --uwp-space-* scale (1rem = 16px). */

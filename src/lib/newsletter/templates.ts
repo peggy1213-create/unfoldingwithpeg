@@ -4,6 +4,7 @@ import {
   DARK,
   FONTS,
   LIGHT,
+  PALETTE,
   RADIUS,
   SPACE,
   emailAccent,
@@ -91,6 +92,7 @@ function darkModeStyles(): string {
   .uwp-rule { border-color: ${DARK.borderSubtle} !important; }
   .uwp-btn { background: ${DARK.buttonBg} !important; }
   .uwp-btn a { color: ${DARK.buttonText} !important; }
+  .uwp-brand-accent { color: ${PALETTE.rose200} !important; }
 }`;
 }
 
@@ -101,11 +103,25 @@ function darkModeStyles(): string {
  * images are blocked by default in Gmail, Outlook and Apple Mail's privacy
  * mode. The accent rule beneath it is the one piece of colour that always
  * renders, so it does the work the logo would.
+ *
+ * Font stack matches the wordmark SVG's own (Noto Sans / Segoe UI / Helvetica
+ * / Arial) rather than FONTS.display: the masthead is always set in Latin
+ * text, so it doesn't need the CJK fallbacks the rest of the email carries,
+ * and matching the SVG's stack exactly keeps the rendered glyphs the same
+ * shape as the logo wherever Noto Sans itself isn't installed.
+ *
+ * The wordmark SVG and the site header run the name together as
+ * "Unfoldingwithpeg", which works as a logo lockup sitting next to the mark
+ * icon, but alone as plain text in an inbox it reads as a typo rather than a
+ * brand name. So the masthead keeps the space ("Unfolding with") while still
+ * taking the colour split from the wordmark.
  */
+const MASTHEAD_FONT = `'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif`;
+
 function masthead(accent: string, eyebrow?: string): string {
   return `<tr>
 <td style="padding:${SPACE[6]} ${SPACE[8]} 0;">
-<p class="uwp-text" style="margin:0;font-family:${FONTS.display};font-size:15px;font-weight:600;letter-spacing:-0.01em;color:${LIGHT.text};">unfolding with Peg</p>
+<p class="uwp-text" style="margin:0;font-family:${MASTHEAD_FONT};font-size:15px;font-weight:600;letter-spacing:-0.01em;color:${LIGHT.text};">Unfolding with <span class="uwp-brand-accent" style="color:${PALETTE.rose700};">peg</span></p>
 <div style="height:3px;width:44px;margin-top:${SPACE[3]};background:${accent};border-radius:${RADIUS.pill};"></div>
 ${
   eyebrow
