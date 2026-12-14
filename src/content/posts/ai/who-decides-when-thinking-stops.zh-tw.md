@@ -9,6 +9,8 @@ publishedAt: 2026-12-14
 draft: false
 lang: "zh-TW"
 translationKey: "who-decides-when-thinking-stops"
+newsletter: true
+newsletterSendAt: 2026-12-14T13:00:00+08:00
 ---
 
 多數企業的 AI 培訓，背後都假設同一套簡單的解法。只要教會大家寫出更好的指令、提醒模型會產生幻覺，團隊自然就會聰明地使用 AI。

@@ -9,6 +9,8 @@ publishedAt: 2026-12-14
 draft: false
 lang: "en"
 translationKey: "who-decides-when-thinking-stops"
+newsletter: true
+newsletterSendAt: 2026-12-14T13:00:00+08:00
 ---
 
 Most corporate AI training still assumes the same simple fix. Teach people how to write better prompts, explain how models hallucinate, and they will naturally use AI thoughtfully.
