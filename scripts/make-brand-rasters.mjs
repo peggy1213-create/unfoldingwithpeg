@@ -91,11 +91,11 @@ body{width:1200px;height:630px;background:${PAPER};overflow:hidden;position:rela
 <div class="wash">${mark({ stroke: BLUE_100, dot: BLUE_100, size: 620 })}</div>
 <div class="card">
   <div class="row">${mark({ stroke: INK, dot: ROSE_400, size: 92 })}
-    <div class="wordmark">Unfoldingwith<span class="peg">peg</span></div>
+    <div class="wordmark">Studio <span class="peg">Unfolding</span></div>
   </div>
   <div>
     <div class="rule"></div>
-    <div class="name">Peggy Pei-Chun Hsieh ・ 謝佩君</div>
+    <div class="name">Peggy Pei-Chun Hsieh</div>
     <div class="role">Learning experience design, and products for<br>the people who make learning happen ・ 學習體驗設計</div>
   </div>
   <div class="domain">studiounfolding.cc</div>
