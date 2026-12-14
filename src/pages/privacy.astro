@@ -55,15 +55,6 @@ const description =
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
     </p>
 
-    <h2>資料存放在哪裡</h2>
-    <p>
-      訂閱者資料存在 Cloudflare D1（這個網站本身也跑在 Cloudflare Workers 上）。電子報透過
-      Amazon SES 寄送，所以你的電子郵件地址會傳給 SES 以完成投遞。這兩者是我唯一用到的第三方服務。
-    </p>
-    <p>
-      SES 會回報退信與檢舉。如果你的地址永久退信，或你把電子報標記為垃圾信，我會自動把你的地址設為永不寄送，這是維持寄件信譽的必要措施，也對你有利。
-    </p>
-
     <h2>網站本身</h2>
     <p>
       一般瀏覽不需要 cookie，也不會建立任何紀錄。訂閱表單使用 Cloudflare Turnstile 阻擋自動化程式，它會在你的瀏覽器執行一段檢查；Turnstile 的設計目的即是不以追蹤個人的方式運作。
