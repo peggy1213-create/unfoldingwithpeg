@@ -21,7 +21,7 @@ const description =
 ---
 
 <BaseLayout lang="zh-TW" title={title} description={description}>
-  <article class="wrap prose-page uwp-prose">
+  <article class="wrap prose-page prose">
     <h1>隱私說明</h1>
     <p class="prose-page__lede">
       這份說明寫的是實際的狀況，不是樣板。如果你只想知道結論：我只保存寄電子報所必需的資料，不做追蹤，也不分享給第三方。
@@ -30,12 +30,12 @@ const description =
     <h2>電子報訂閱</h2>
     <p>當你訂閱電子報時，我會儲存：</p>
     <ul>
-      <li><strong>你的電子郵件地址</strong>——用來寄電子報，沒有其他用途。</li>
+      <li><strong>你的電子郵件地址</strong>，用來寄電子報，沒有其他用途。</li>
       <li><strong>你選擇的語言</strong>（繁中或英文），以及這個語言是你自己選的、還是從你訂閱時所在的頁面推測的。</li>
-      <li><strong>訂閱與確認的時間</strong>——這是「你確實同意過」的紀錄。</li>
+      <li><strong>訂閱與確認的時間</strong>，這是「你確實同意過」的紀錄。</li>
       <li><strong>訂閱時所在的頁面路徑</strong>，例如 <code>/posts/…</code>。</li>
       <li>
-        <strong>你的 IP 位址的雜湊值</strong>，不是 IP 本身。雜湊時加了一組不會被儲存的隨機值，所以這個欄位無法反推出你的 IP，也無法用來把訂閱者依網路分群。它的用途只有一個：在表單被濫用時判斷來源。
+        <strong>你的 IP 位址的雜湊值</strong>，不是 IP 本身。雜湊時加了一組不會被儲存的隨機值，所以這個欄位無法反推出你的 IP，也無法用來把訂閱者依網路分群。它的用途只有一個，在表單被濫用時判斷來源。
       </li>
       <li><strong>你的瀏覽器 User-Agent 字串</strong>（前 300 字元）。</li>
     </ul>
@@ -54,7 +54,7 @@ const description =
       <code>List-Unsubscribe</code> 標頭，所以 Gmail、Apple Mail 等服務內建的「取消訂閱」按鈕同樣有效。
     </p>
     <p>
-      退訂後，我會把你的狀態標記為已退訂，但<strong>不會立刻刪除整筆紀錄</strong>——保留它才能確保你不會因為之後的匯入或手動操作又被重新加回名單。如果你希望我完整刪除，寄信到
+      退訂後，我會把你的狀態標記為已退訂，但<strong>不會立刻刪除整筆紀錄</strong>，保留它才能確保你不會因為之後的匯入或手動操作又被重新加回名單。如果你希望我完整刪除，寄信到
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
     </p>
 
@@ -64,7 +64,7 @@ const description =
       Amazon SES 寄送，所以你的電子郵件地址會傳給 SES 以完成投遞。這兩者是我唯一用到的第三方服務。
     </p>
     <p>
-      SES 會回報退信與檢舉。如果你的地址永久退信，或你把電子報標記為垃圾信，我會自動把你的地址設為永不寄送——這是維持寄件信譽的必要措施，也對你有利。
+      SES 會回報退信與檢舉。如果你的地址永久退信，或你把電子報標記為垃圾信，我會自動把你的地址設為永不寄送，這是維持寄件信譽的必要措施，也對你有利。
     </p>
 
     <h2>網站本身</h2>
