@@ -169,9 +169,9 @@ ${footerHtml}
 
 /** A link styled as a button, in a table so Outlook honours the background. */
 function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${SPACE[6]} 0;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${SPACE[8]} 0;">
 <tr><td class="uwp-btn" style="background:${LIGHT.buttonBg};border-radius:${RADIUS.md};">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:${SPACE[3]} ${SPACE[6]};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:16px;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:${SPACE[4]} ${SPACE[8]};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:17px;letter-spacing:0.01em;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
