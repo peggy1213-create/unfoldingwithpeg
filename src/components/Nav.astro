@@ -1,6 +1,7 @@
 ---
 import { NEWSLETTER_PUBLIC } from "../utils/flags";
 import LangSwitcher from "./LangSwitcher.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 
 interface Props {
   lang: "zh-TW" | "en";
@@ -76,6 +77,7 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
         </a>
       )
     }
+    <ThemeToggle lang={lang} />
     <LangSwitcher lang={lang} route={route} />
   </div>
 </header>
