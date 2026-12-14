@@ -169,6 +169,11 @@ const t = {
 <div class="wrap">
   <PostGraph post={post} lang={lang} />
   <RelatedPosts post={post} lang={lang} />
+  <p class="post__back">
+    <a class="uwp-link" href={`${base}/posts/`}>
+      <span aria-hidden="true">←</span> {t.back}
+    </a>
+  </p>
   {/*
     Newsletter signup, at the very end of a post rather than in a banner or a
     modal: someone who has just finished reading (and skimmed the related
@@ -183,11 +188,6 @@ const t = {
       </div>
     )
   }
-  <p class="post__back">
-    <a class="uwp-link" href={`${base}/posts/`}>
-      <span aria-hidden="true">←</span> {t.back}
-    </a>
-  </p>
 </div>
 
 <script>
