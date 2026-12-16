@@ -35,7 +35,7 @@ const yearGroups = [
   title="Knowledge hub — Peggy"
   description="Peggy's knowledge hub: unpacking AI, learning design, products, and tech. Search, or browse by topic."
 >
-  <div class="wrap" data-hub data-view="category">
+  <div class="wrap" data-hub data-view="timeline">
     <header class="hub-head">
       <h1 class="sr-only">Knowledge hub</h1>
     </header>
@@ -51,10 +51,10 @@ const yearGroups = [
         aria-label="Browse by"
         data-view-toggle
       >
-        <button type="button" data-view-btn="category" aria-pressed="true">
+        <button type="button" data-view-btn="category" aria-pressed="false">
           By category
         </button>
-        <button type="button" data-view-btn="timeline" aria-pressed="false">
+        <button type="button" data-view-btn="timeline" aria-pressed="true">
           By timeline
         </button>
       </div>
@@ -79,7 +79,7 @@ const yearGroups = [
       <TagFilter tags={tags} lang={lang} />
     </nav>
 
-    <div data-view-panel="category">
+    <div data-view-panel="category" hidden>
       {
         groups.map((group) => (
           <section class="cat-group" data-group>
@@ -100,7 +100,7 @@ const yearGroups = [
       }
     </div>
 
-    <div data-view-panel="timeline" hidden>
+    <div data-view-panel="timeline">
       {
         yearGroups.map(([year, yearPosts]) => (
           <section class="cat-group" data-group>
