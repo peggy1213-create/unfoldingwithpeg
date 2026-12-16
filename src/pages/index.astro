@@ -221,7 +221,11 @@ const hasIssues =
     border-radius: var(--uwp-radius-pill);
     box-shadow: var(--uwp-shadow-md);
   }
-  .hero__visual { margin-top: var(--uwp-space-6); }
+  /* The headline/byline/CTA/motif now carry more visual weight than the old
+     name-only hero, so the generic hero padding leaves too much empty space
+     below the CTA before the next section starts. */
+  .hero { padding-block: var(--uwp-space-16) var(--uwp-space-8); }
+  .hero__visual { margin-top: var(--uwp-space-2); }
   /* The motif already reads as a section break, so the next section
      doesn't need its usual full top padding on top of it. */
   .hero + .section { padding-top: var(--uwp-space-6); }
