@@ -1,0 +1,259 @@
+---
+/**
+ * Read-only view of newsletter unsubscribes: who left, when, and — if they
+ * answered — why, via the optional reason/note on the unsubscribe page (see
+ * src/pages/newsletter/unsubscribe.astro). Feeds from /admin/api/unsubscribes.
+ *
+ * Same access control as the other /admin pages: Cloudflare Access at the
+ * edge, and the password check in src/middleware.ts, which is what actually
+ * enforces it. `noindex` below is belt-and-suspenders for crawlers.
+ */
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Unsubscribes · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 48px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 880px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .note {
+        margin: 0 0 24px;
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 12px;
+        color: var(--ui-muted);
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .back:hover { color: var(--ui-text); }
+
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .stat {
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        min-width: 120px;
+      }
+      .stat__value {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .stat__label {
+        color: var(--ui-muted);
+        font-size: 12px;
+      }
+
+      ul#row-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .row-item {
+        background: var(--ui-panel);
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 12px 16px;
+      }
+      .row-item__top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row-item__email {
+        font-weight: 600;
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .row-item__meta {
+        color: var(--ui-muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .badge {
+        flex: none;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--ui-border);
+        color: var(--ui-muted);
+        margin-top: 6px;
+        display: inline-block;
+      }
+      .badge[data-reason="too_many_emails"],
+      .badge[data-reason="not_relevant"],
+      .badge[data-reason="never_signed_up"],
+      .badge[data-reason="other"] {
+        color: var(--ui-accent);
+        border-color: var(--ui-accent);
+      }
+      .row-item__note {
+        margin: 8px 0 0;
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      .empty {
+        color: var(--ui-muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/admin">&larr; Admin</a>
+      <h1>Unsubscribes</h1>
+      <p class="note">
+        Newest first, most recent 500. Reason and note are both optional, from
+        the unsubscribe page — most rows will have neither.
+      </p>
+      <div class="summary" id="summary"></div>
+      <ul id="row-list"><li class="empty">Loading…</li></ul>
+    </main>
+
+    <script>
+      interface Row {
+        email: string;
+        lang: "zh-TW" | "en";
+        reason:
+          | "too_many_emails"
+          | "not_relevant"
+          | "never_signed_up"
+          | "other"
+          | null;
+        note: string | null;
+        unsubscribed_at: string;
+      }
+
+      const REASON_LABEL: Record<NonNullable<Row["reason"]>, string> = {
+        too_many_emails: "Too many emails",
+        not_relevant: "Not relevant anymore",
+        never_signed_up: "Never signed up",
+        other: "Other",
+      };
+
+      const list = document.getElementById("row-list")!;
+      const summary = document.getElementById("summary")!;
+
+      function escapeHtml(str: string): string {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatWhen(iso: string): string {
+        return new Date(iso).toLocaleString(undefined, {
+          year: "numeric", month: "short", day: "numeric",
+          hour: "numeric", minute: "2-digit",
+        });
+      }
+
+      function stat(value: number | string, label: string): string {
+        return `<div class="stat">
+          <div class="stat__value">${escapeHtml(String(value))}</div>
+          <div class="stat__label">${escapeHtml(label)}</div>
+        </div>`;
+      }
+
+      function renderSummary(rows: Row[]) {
+        const withFeedback = rows.filter((r) => r.reason || r.note).length;
+        const counts: Record<string, number> = {};
+        for (const r of rows) {
+          if (r.reason) counts[r.reason] = (counts[r.reason] ?? 0) + 1;
+        }
+
+        summary.innerHTML = [
+          stat(rows.length, "Unsubscribes shown"),
+          stat(withFeedback, "Left feedback"),
+          ...Object.entries(counts).map(([reason, n]) =>
+            stat(n, REASON_LABEL[reason as keyof typeof REASON_LABEL] ?? reason),
+          ),
+        ].join("");
+      }
+
+      async function load() {
+        try {
+          const res = await fetch("/admin/api/unsubscribes");
+          if (!res.ok) throw new Error();
+          const rows: Row[] = await res.json();
+
+          renderSummary(rows);
+
+          if (rows.length === 0) {
+            list.innerHTML = `<li class="empty">No unsubscribes yet.</li>`;
+            return;
+          }
+
+          list.innerHTML = rows.map((row) => `<li class="row-item">
+            <div class="row-item__top">
+              <span class="row-item__email">${escapeHtml(row.email)}</span>
+              <span class="row-item__meta">${escapeHtml(row.lang)} · ${escapeHtml(formatWhen(row.unsubscribed_at))}</span>
+            </div>
+            ${row.reason ? `<span class="badge" data-reason="${escapeHtml(row.reason)}">${escapeHtml(REASON_LABEL[row.reason] ?? row.reason)}</span>` : ""}
+            ${row.note ? `<p class="row-item__note">${escapeHtml(row.note)}</p>` : ""}
+          </li>`).join("");
+        } catch {
+          list.innerHTML = `<li class="empty">Failed to load.</li>`;
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>

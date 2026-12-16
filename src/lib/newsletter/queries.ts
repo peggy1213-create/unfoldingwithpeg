@@ -214,6 +214,41 @@ export async function setLangByToken(
   return rows.length > 0;
 }
 
+/** One unsubscribe, as /admin/unsubscribes lists it. */
+export interface UnsubscribeFeedbackRow {
+  email: string;
+  lang: Lang;
+  reason: UnsubscribeReason | null;
+  note: string | null;
+  unsubscribed_at: string;
+}
+
+/**
+ * Every unsubscribe, newest first, whether or not they left feedback.
+ *
+ * `updated_at` doubles as the unsubscribe time: nothing else touches an
+ * `unsubscribed` row afterward, so the column that is normally "last write"
+ * is exactly the moment they left.
+ */
+export async function getUnsubscribeFeedback(
+  db: Db,
+  limit: number,
+): Promise<UnsubscribeFeedbackRow[]> {
+  const rows = await db
+    .select({
+      email: subscribers.email,
+      lang: subscribers.lang,
+      reason: subscribers.unsubscribe_reason,
+      note: subscribers.unsubscribe_note,
+      unsubscribed_at: subscribers.updated_at,
+    })
+    .from(subscribers)
+    .where(eq(subscribers.status, "unsubscribed"))
+    .orderBy(sql`${subscribers.updated_at} desc`)
+    .limit(limit);
+  return rows;
+}
+
 /**
  * Force-suppress an address after SES reports a hard bounce or a complaint.
  *
