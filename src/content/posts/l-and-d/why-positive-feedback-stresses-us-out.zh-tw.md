@@ -5,10 +5,10 @@ description: "為什麼善意讚美常讓自我懷疑的人更焦慮，以及如
 category: "L&D"
 themes: ["coaching-mentoring", "personal-growth"]
 tags: ["feedback", "self-worth", "psychological-safety", "mentoring"]
-publishedAt: 2026-12-16
+publishedAt: 2026-12-22
 draft: false
 newsletter: true
-newsletterSendAt: 2026-12-17T10:00:00+08:00
+newsletterSendAt: 2026-12-22T10:00:00+08:00
 lang: "zh-TW"
 translationKey: "why-positive-feedback-stresses-us-out"
 ---

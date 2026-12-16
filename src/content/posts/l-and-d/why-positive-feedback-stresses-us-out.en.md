@@ -5,10 +5,10 @@ description: "Why well-meaning praise often stresses out self-doubting people, a
 category: "L&D"
 themes: ["coaching-mentoring", "personal-growth"]
 tags: ["feedback", "self-worth", "psychological-safety", "mentoring"]
-publishedAt: 2026-12-16
+publishedAt: 2026-12-22
 draft: false
 newsletter: true
-newsletterSendAt: 2026-12-17T10:00:00+08:00
+newsletterSendAt: 2026-12-22T10:00:00+08:00
 lang: "en"
 translationKey: "why-positive-feedback-stresses-us-out"
 ---
