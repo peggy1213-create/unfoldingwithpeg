@@ -1114,6 +1114,7 @@ a.card-link > .uwp-card { height: 100%; }
   gap: var(--uwp-space-3);
   color: var(--uwp-color-text);
 }
+.nl-status__note { margin-bottom: var(--uwp-space-6); }
 /* Footer line back to the site. */
 .nl-status__home {
   margin-top: var(--uwp-space-10);

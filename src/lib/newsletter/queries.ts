@@ -164,18 +164,37 @@ export async function getByUnsubscribeToken(db: Db, token: string) {
     .then((r) => r[0] ?? null);
 }
 
+export type UnsubscribeReason =
+  | "too_many_emails"
+  | "not_relevant"
+  | "never_signed_up"
+  | "other";
+
 /**
  * Unsubscribe by token. Idempotent: unsubscribing twice succeeds.
  *
  * Must stay cheap and side-effect-free beyond the status change, because it is
  * called by mailbox providers' one-click machinery (RFC 8058) with no human
- * present and no chance to retry.
+ * present and no chance to retry. `feedback` is only ever supplied by the
+ * confirmation page's own form, so a one-click POST (which carries only a
+ * token) leaves both columns untouched.
  */
-export async function unsubscribeByToken(db: Db, token: string): Promise<boolean> {
+export async function unsubscribeByToken(
+  db: Db,
+  token: string,
+  feedback?: { reason: UnsubscribeReason | null; note: string | null },
+): Promise<boolean> {
   const now = new Date().toISOString();
   const rows = await db
     .update(subscribers)
-    .set({ status: "unsubscribed", updated_at: now })
+    .set({
+      status: "unsubscribed",
+      updated_at: now,
+      ...(feedback && {
+        unsubscribe_reason: feedback.reason,
+        unsubscribe_note: feedback.note,
+      }),
+    })
     .where(eq(subscribers.unsubscribe_token, token))
     .returning({ id: subscribers.id });
   return rows.length > 0;

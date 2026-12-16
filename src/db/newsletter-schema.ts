@@ -72,6 +72,16 @@ export const subscribers = sqliteTable(
     // of every email ever sent, so a link in a two-year-old issue must still
     // work. Also the key for the preferences page.
     unsubscribe_token: text("unsubscribe_token").notNull().unique(),
+    // Optional exit feedback, captured on the unsubscribe page at the moment
+    // someone leaves — never required, since asking for a reason must not
+    // become friction on the way out. `unsubscribe_reason` is a closed set for
+    // reporting; `unsubscribe_note` is whatever they typed. Both null for the
+    // vast majority of unsubscribes (one-click providers never send them) and
+    // for anyone who unsubscribed before this existed.
+    unsubscribe_reason: text("unsubscribe_reason", {
+      enum: ["too_many_emails", "not_relevant", "never_signed_up", "other"],
+    }),
+    unsubscribe_note: text("unsubscribe_note"),
     // Consent evidence. `consent_source` distinguishes a signup through the
     // site's own double opt-in from a Substack row, and `consent_at` carries
     // the original Substack signup date so the record survives the migration.

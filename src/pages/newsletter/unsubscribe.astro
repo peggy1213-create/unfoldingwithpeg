@@ -65,21 +65,59 @@ const homeHref = lang === "en" ? "/en/newsletter/" : "/newsletter/";
         <>
           <h1>{t.unsubHeading}</h1>
           <p>{t.unsubConfirmBody}</p>
-          {/*
-            The confirm button and the way out sit on one row. Unsubscribing is
-            the destructive choice, so it gets the quieter secondary button and
-            staying subscribed is the plain link — neither is disguised, and
-            nothing here is a trap for a mis-click from an email.
-          */}
-          <div class="nl-status__actions">
-            <form method="POST" action="/api/newsletter/unsubscribe">
-              <input type="hidden" name="token" value={token} />
+          <form method="POST" action="/api/newsletter/unsubscribe">
+            <input type="hidden" name="token" value={token} />
+            {/*
+              Entirely optional: no `required` on the radios or the textarea,
+              and leaving both blank still unsubscribes. Asking why is fine;
+              making it a condition of leaving is not.
+            */}
+            <fieldset class="nl-status__fieldset">
+              <legend class="nl-status__legend">{t.unsubFeedbackLabel}</legend>
+              <div class="nl-status__choices">
+                <label class="nl-status__choice">
+                  <input type="radio" name="reason" value="too_many_emails" />
+                  {t.unsubFeedbackTooMany}
+                </label>
+                <label class="nl-status__choice">
+                  <input type="radio" name="reason" value="not_relevant" />
+                  {t.unsubFeedbackNotRelevant}
+                </label>
+                <label class="nl-status__choice">
+                  <input type="radio" name="reason" value="never_signed_up" />
+                  {t.unsubFeedbackNeverSignedUp}
+                </label>
+                <label class="nl-status__choice">
+                  <input type="radio" name="reason" value="other" />
+                  {t.unsubFeedbackOther}
+                </label>
+              </div>
+            </fieldset>
+            <div class="uwp-field nl-status__note">
+              <label class="sr-only" for="unsub-note">
+                {t.unsubFeedbackNotePlaceholder}
+              </label>
+              <textarea
+                id="unsub-note"
+                class="uwp-field__control uwp-field__textarea"
+                name="note"
+                maxlength="2000"
+                placeholder={t.unsubFeedbackNotePlaceholder}
+              />
+            </div>
+            {/*
+              The confirm button and the way out sit on one row. Unsubscribing is
+              the destructive choice, so it gets the quieter secondary button and
+              staying subscribed is the plain link — neither is disguised, and
+              nothing here is a trap for a mis-click from an email.
+            */}
+            <div class="nl-status__actions">
               <button class="uwp-button uwp-button--secondary" type="submit">
                 {t.unsubConfirmCta}
               </button>
-            </form>
-            <a class="uwp-link" href={homeHref}>{t.unsubKeepCta}</a>
-          </div>
+              <a class="uwp-link" href={homeHref}>{t.unsubKeepCta}</a>
+            </div>
+          </form>
         </>
       )
     }

@@ -59,6 +59,15 @@ export const EMAIL_STRINGS = {
     // button: a link that arrives from an email should never be a dead end
     // with only one button on it.
     unsubKeepCta: "不用了，保留訂閱",
+    // Optional exit feedback, shown above the confirm button. Both the reason
+    // and the note are skippable — asking is fine, requiring an answer on the
+    // way out is not.
+    unsubFeedbackLabel: "方便說說原因嗎？（選填）",
+    unsubFeedbackTooMany: "信太多了",
+    unsubFeedbackNotRelevant: "內容對我已經不太相關",
+    unsubFeedbackNeverSignedUp: "我不記得訂閱過",
+    unsubFeedbackOther: "其他原因",
+    unsubFeedbackNotePlaceholder: "想多說一點嗎？（選填）",
     unsubDoneHeading: "已取消訂閱",
     unsubDoneBody: "你不會再收到這份電子報。謝謝你曾經讀過。",
     unsubInvalidHeading: "這個連結無效",
@@ -120,6 +129,12 @@ export const EMAIL_STRINGS = {
       "Are you sure you want to unsubscribe? You'll stop receiving the newsletter.",
     unsubConfirmCta: "Yes, unsubscribe",
     unsubKeepCta: "No, keep my subscription",
+    unsubFeedbackLabel: "Mind sharing why? (optional)",
+    unsubFeedbackTooMany: "Too many emails",
+    unsubFeedbackNotRelevant: "Not relevant to me anymore",
+    unsubFeedbackNeverSignedUp: "I don't remember signing up",
+    unsubFeedbackOther: "Other reason",
+    unsubFeedbackNotePlaceholder: "Anything you'd like to add? (optional)",
     unsubDoneHeading: "Unsubscribed",
     unsubDoneBody: "You won't receive the newsletter again. Thanks for reading.",
     unsubInvalidHeading: "That link isn't valid",

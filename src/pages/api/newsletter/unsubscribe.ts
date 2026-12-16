@@ -1,7 +1,24 @@
 import type { APIRoute } from "astro";
 import { getNewsletterDb } from "../../../db";
-import { unsubscribeByToken } from "../../../lib/newsletter/queries";
+import {
+  unsubscribeByToken,
+  type UnsubscribeReason,
+} from "../../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../../lib/newsletter/tokens";
+
+const UNSUBSCRIBE_REASONS: readonly UnsubscribeReason[] = [
+  "too_many_emails",
+  "not_relevant",
+  "never_signed_up",
+  "other",
+];
+
+function parseReason(value: FormDataEntryValue | null): UnsubscribeReason | null {
+  return typeof value === "string" &&
+    (UNSUBSCRIBE_REASONS as readonly string[]).includes(value)
+    ? (value as UnsubscribeReason)
+    : null;
+}
 
 export const prerender = false;
 
@@ -27,6 +44,10 @@ export const POST: APIRoute = async ({ request, url }) => {
   // URL from the header) or, for a form submission from our own page, in the
   // body. Check both.
   let token = url.searchParams.get("token");
+  // Only ever present on a form submission from our own confirmation page —
+  // a one-click provider's body carries nothing but the token.
+  let reason: UnsubscribeReason | null = null;
+  let note: string | null = null;
 
   if (!token) {
     try {
@@ -36,6 +57,12 @@ export const POST: APIRoute = async ({ request, url }) => {
         const form = await request.formData();
         const value = form.get("token");
         if (typeof value === "string") token = value;
+        reason = parseReason(form.get("reason"));
+        const noteValue = form.get("note");
+        note =
+          typeof noteValue === "string" && noteValue.trim().length > 0
+            ? noteValue.trim().slice(0, 2000)
+            : null;
       } else if (contentType.includes("application/json")) {
         const body = (await request.json()) as { token?: unknown };
         if (typeof body.token === "string") token = body.token;
@@ -51,7 +78,11 @@ export const POST: APIRoute = async ({ request, url }) => {
 
   if (isWellFormedToken(token)) {
     try {
-      await unsubscribeByToken(getNewsletterDb(), token);
+      await unsubscribeByToken(
+        getNewsletterDb(),
+        token,
+        fromBrowser ? { reason, note } : undefined,
+      );
     } catch (err) {
       // Logged, but still answered 200 for the one-click caller. The
       // subscriber can use the page, and a failure shown to the provider is
