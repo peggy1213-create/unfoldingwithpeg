@@ -58,16 +58,22 @@ export const prerender = false;
       body {
         margin: 0;
         min-height: 100vh;
-        display: flex;
-        justify-content: center;
         background: var(--ui-bg);
         color: var(--ui-text);
         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-        padding: 48px 20px;
+        padding: 32px 24px 60px;
       }
       main {
         width: 100%;
-        max-width: 880px;
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .header-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
       }
       h1 {
         margin: 0 0 4px;
@@ -75,45 +81,105 @@ export const prerender = false;
         letter-spacing: -0.01em;
       }
       .note {
-        margin: 0 0 28px;
+        margin: 0 0 20px;
         color: var(--ui-muted);
         font-size: 13px;
+        max-width: 760px;
       }
-      ul#campaign-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+      .toolbar {
         display: flex;
-        flex-direction: column;
+        align-items: center;
         gap: 10px;
-      }
-      .campaign-item {
-        background: var(--ui-panel);
-        border: 1px solid var(--ui-border);
-        border-radius: 10px;
-        padding: 14px 16px;
-      }
-      .campaign-item__top {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
+        margin-bottom: 14px;
         flex-wrap: wrap;
       }
-      .campaign-item__subject {
-        font-weight: 600;
+      #filter {
+        flex: 1 1 220px;
+        max-width: 320px;
+        padding: 7px 10px;
+        font-size: 13px;
+        border: 1px solid var(--ui-border);
+        border-radius: 6px;
+        background: var(--ui-panel);
+        color: var(--ui-text);
       }
-      .campaign-item__meta {
+      #row-count {
         color: var(--ui-muted);
         font-size: 12px;
+        margin-right: auto;
       }
-      .badge {
-        flex: none;
+      button.export {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 6px;
+        border: 1px solid var(--ui-accent);
+        background: var(--ui-accent);
+        color: var(--ui-panel);
+        cursor: pointer;
+      }
+      button.export:hover { opacity: 0.9; }
+      button.export:disabled { opacity: 0.5; cursor: default; }
+      .sheet-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--ui-border);
+        border-radius: 8px;
+        background: var(--ui-panel);
+      }
+      table.sheet {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      table.sheet thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--ui-panel);
+        color: var(--ui-muted);
+        font-weight: 600;
         font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        text-align: right;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--ui-border);
+        cursor: pointer;
+        user-select: none;
+      }
+      table.sheet thead th:hover { color: var(--ui-text); }
+      table.sheet thead th.sorted::after {
+        content: " " attr(data-arrow);
+      }
+      table.sheet thead th:nth-child(-n+4) { text-align: left; }
+      table.sheet tbody td {
+        text-align: right;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--ui-border);
+      }
+      table.sheet tbody td:nth-child(-n+4) {
+        text-align: left;
+        white-space: normal;
+      }
+      table.sheet tbody tr:last-child td { border-bottom: none; }
+      table.sheet tbody tr:nth-child(even) { background: color-mix(in srgb, var(--ui-border) 25%, transparent); }
+      table.sheet tbody tr.total-row {
+        font-weight: 600;
+        background: color-mix(in srgb, var(--ui-accent) 10%, transparent) !important;
+      }
+      table.sheet tbody tr:hover { background: color-mix(in srgb, var(--ui-accent) 8%, transparent); }
+      td.subject-cell { font-weight: 600; max-width: 260px; }
+      td.danger, th.danger-head { color: var(--ui-danger); }
+      .badge {
+        display: inline-block;
+        font-size: 10px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.03em;
-        padding: 3px 8px;
+        padding: 2px 7px;
         border-radius: 999px;
         border: 1px solid var(--ui-border);
         color: var(--ui-muted);
@@ -122,32 +188,11 @@ export const prerender = false;
       .badge[data-status="sending"],
       .badge[data-status="scheduled"] { color: var(--ui-accent); border-color: var(--ui-accent); }
       .badge[data-status="canceled"] { color: var(--ui-danger); border-color: var(--ui-danger); }
-      table.stats {
-        width: 100%;
-        margin-top: 10px;
-        border-collapse: collapse;
-        font-size: 13px;
-      }
-      table.stats th, table.stats td {
-        text-align: right;
-        padding: 4px 8px;
-      }
-      table.stats th:first-child, table.stats td:first-child {
-        text-align: left;
-        padding-left: 0;
-      }
-      table.stats thead th {
-        color: var(--ui-muted);
-        font-weight: 600;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-        border-bottom: 1px solid var(--ui-border);
-      }
-      table.stats td.danger { color: var(--ui-danger); }
       .empty {
         color: var(--ui-muted);
         font-size: 13px;
+        padding: 20px;
+        text-align: center;
       }
       .back {
         display: inline-block;
@@ -162,15 +207,43 @@ export const prerender = false;
   <body>
     <main>
       <a class="back" href="/admin">&larr; Admin</a>
-      <h1>Campaigns</h1>
+      <div class="header-row">
+        <h1>Campaigns</h1>
+      </div>
       <p class="note">
         Live counts from <code>deliveries</code>, not the one-time snapshot in
         <code>stats_json</code> — opens and clicks keep arriving for days
         after a send finishes. Open counts run high (Apple Mail Privacy
         Protection fetches the tracking pixel on every message, read or not);
-        clicks are the more trustworthy number.
+        clicks are the more trustworthy number. One row per language per
+        campaign, plus a bolded total row; click a column header to sort.
       </p>
-      <ul id="campaign-list"><li class="empty">Loading…</li></ul>
+      <div class="toolbar">
+        <input id="filter" type="search" placeholder="Filter by subject or collection…" />
+        <span id="row-count"></span>
+        <button class="export" id="export-btn" disabled>Export CSV</button>
+      </div>
+      <div class="sheet-wrap">
+        <table class="sheet" id="sheet">
+          <thead>
+            <tr>
+              <th data-key="subject">Subject</th>
+              <th data-key="collection">Collection</th>
+              <th data-key="status">Status</th>
+              <th data-key="when">When</th>
+              <th data-key="lang">Lang</th>
+              <th data-key="sent">Sent</th>
+              <th data-key="opened">Opened</th>
+              <th data-key="openedPct">Opened %</th>
+              <th data-key="clicked">Clicked</th>
+              <th data-key="clickedPct">Clicked %</th>
+              <th data-key="bounced" class="danger-head">Bounced</th>
+              <th data-key="complained" class="danger-head">Complained</th>
+            </tr>
+          </thead>
+          <tbody id="sheet-body"><tr><td class="empty" colspan="12">Loading…</td></tr></tbody>
+        </table>
+      </div>
     </main>
 
     <script>
@@ -194,7 +267,34 @@ export const prerender = false;
         engagement: EngagementRow[];
       }
 
-      const list = document.getElementById("campaign-list")!;
+      interface SheetRow {
+        subject: string;
+        collection: string;
+        status: string;
+        whenIso: string | null;
+        whenLabel: string;
+        lang: string;
+        sent: number;
+        opened: number;
+        openedPct: number;
+        clicked: number;
+        clickedPct: number;
+        bounced: number;
+        complained: number;
+        isTotal: boolean;
+      }
+
+      const tbody = document.getElementById("sheet-body")!;
+      const filterInput = document.getElementById("filter") as HTMLInputElement;
+      const rowCountEl = document.getElementById("row-count")!;
+      const exportBtn = document.getElementById("export-btn") as HTMLButtonElement;
+      const headerCells = Array.from(
+        document.querySelectorAll<HTMLTableCellElement>("table.sheet thead th"),
+      );
+
+      let allRows: SheetRow[] = [];
+      let sortKey: keyof SheetRow = "whenIso";
+      let sortDir: 1 | -1 = -1;
 
       function escapeHtml(str: string): string {
         const div = document.createElement("div");
@@ -210,46 +310,175 @@ export const prerender = false;
         });
       }
 
-      function pct(n: number, of: number): string {
-        if (of === 0) return "—";
-        return `${Math.round((n / of) * 100)}%`;
+      function pctNum(n: number, of: number): number {
+        if (of === 0) return -1;
+        return Math.round((n / of) * 100);
       }
 
-      function statsTable(engagement: EngagementRow[]): string {
-        if (engagement.length === 0) {
-          return `<p class="empty">No deliveries yet.</p>`;
+      function pctLabel(n: number): string {
+        return n < 0 ? "—" : `${n}%`;
+      }
+
+      function rowsFromCampaign(row: CampaignRow): SheetRow[] {
+        const subject = row.subject_zh || row.subject_en || row.translation_key;
+        const whenIso = row.sent_at ?? row.scheduled_at;
+        const whenLabel = formatWhen(whenIso);
+        const base = {
+          subject, collection: row.collection, status: row.status,
+          whenIso, whenLabel,
+        };
+
+        if (row.engagement.length === 0) {
+          return [{
+            ...base, lang: "—", sent: 0, opened: 0, openedPct: -1,
+            clicked: 0, clickedPct: -1, bounced: 0, complained: 0, isTotal: false,
+          }];
         }
-        const totals = engagement.reduce(
-          (acc, r) => ({
-            sent: acc.sent + r.sent,
-            opened: acc.opened + r.opened,
-            clicked: acc.clicked + r.clicked,
-            bounced: acc.bounced + r.bounced,
-            complained: acc.complained + r.complained,
-          }),
-          { sent: 0, opened: 0, clicked: 0, bounced: 0, complained: 0 },
-        );
-        const rows = [...engagement, { lang: "Total" as const, ...totals }];
 
-        return `<table class="stats">
-          <thead>
-            <tr>
-              <th>Language</th><th>Sent</th><th>Opened</th><th>Clicked</th>
-              <th>Bounced</th><th>Complained</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map((r) => `<tr>
-              <td>${escapeHtml(String(r.lang))}</td>
-              <td>${r.sent}</td>
-              <td>${r.opened} (${pct(r.opened, r.sent)})</td>
-              <td>${r.clicked} (${pct(r.clicked, r.sent)})</td>
-              <td class="${r.bounced > 0 ? "danger" : ""}">${r.bounced}</td>
-              <td class="${r.complained > 0 ? "danger" : ""}">${r.complained}</td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`;
+        const perLang: SheetRow[] = row.engagement.map((r) => ({
+          ...base, lang: r.lang, sent: r.sent, opened: r.opened,
+          openedPct: pctNum(r.opened, r.sent), clicked: r.clicked,
+          clickedPct: pctNum(r.clicked, r.sent), bounced: r.bounced,
+          complained: r.complained, isTotal: false,
+        }));
+
+        if (row.engagement.length > 1) {
+          const totals = row.engagement.reduce(
+            (acc, r) => ({
+              sent: acc.sent + r.sent,
+              opened: acc.opened + r.opened,
+              clicked: acc.clicked + r.clicked,
+              bounced: acc.bounced + r.bounced,
+              complained: acc.complained + r.complained,
+            }),
+            { sent: 0, opened: 0, clicked: 0, bounced: 0, complained: 0 },
+          );
+          perLang.push({
+            ...base, lang: "Total", sent: totals.sent, opened: totals.opened,
+            openedPct: pctNum(totals.opened, totals.sent), clicked: totals.clicked,
+            clickedPct: pctNum(totals.clicked, totals.sent), bounced: totals.bounced,
+            complained: totals.complained, isTotal: true,
+          });
+        }
+
+        return perLang;
       }
+
+      function sortRows(rows: SheetRow[]): SheetRow[] {
+        const sorted = [...rows].sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          if (av == null && bv == null) return 0;
+          if (av == null) return 1;
+          if (bv == null) return -1;
+          if (typeof av === "string" && typeof bv === "string") {
+            return av.localeCompare(bv) * sortDir;
+          }
+          return ((av as number) - (bv as number)) * sortDir;
+        });
+        return sorted;
+      }
+
+      function render() {
+        const query = filterInput.value.trim().toLowerCase();
+        const filtered = query
+          ? allRows.filter((r) =>
+              r.subject.toLowerCase().includes(query) ||
+              r.collection.toLowerCase().includes(query),
+            )
+          : allRows;
+        const rows = sortRows(filtered);
+
+        headerCells.forEach((th) => {
+          th.classList.remove("sorted");
+          th.removeAttribute("data-arrow");
+          if (th.dataset.key === sortKey) {
+            th.classList.add("sorted");
+            th.setAttribute("data-arrow", sortDir === 1 ? "▲" : "▼");
+          }
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td class="empty" colspan="12">No campaigns match.</td></tr>`;
+          rowCountEl.textContent = "";
+          exportBtn.disabled = true;
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r) => `<tr class="${r.isTotal ? "total-row" : ""}">
+          <td class="subject-cell">${escapeHtml(r.subject)}</td>
+          <td>${escapeHtml(r.collection)}</td>
+          <td><span class="badge" data-status="${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td>${escapeHtml(r.whenLabel)}</td>
+          <td>${escapeHtml(r.lang)}</td>
+          <td>${r.sent}</td>
+          <td>${r.opened}</td>
+          <td>${pctLabel(r.openedPct)}</td>
+          <td>${r.clicked}</td>
+          <td>${pctLabel(r.clickedPct)}</td>
+          <td class="${r.bounced > 0 ? "danger" : ""}">${r.bounced}</td>
+          <td class="${r.complained > 0 ? "danger" : ""}">${r.complained}</td>
+        </tr>`).join("");
+
+        rowCountEl.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
+        exportBtn.disabled = false;
+      }
+
+      function csvEscape(value: string | number): string {
+        const str = String(value);
+        return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      }
+
+      function exportCsv() {
+        const query = filterInput.value.trim().toLowerCase();
+        const filtered = query
+          ? allRows.filter((r) =>
+              r.subject.toLowerCase().includes(query) ||
+              r.collection.toLowerCase().includes(query),
+            )
+          : allRows;
+        const rows = sortRows(filtered);
+
+        const header = [
+          "Subject", "Collection", "Status", "When", "Lang", "Sent",
+          "Opened", "Opened %", "Clicked", "Clicked %", "Bounced", "Complained",
+        ];
+        const lines = [header.join(",")];
+        for (const r of rows) {
+          lines.push([
+            r.subject, r.collection, r.status, r.whenLabel, r.lang, r.sent,
+            r.opened, pctLabel(r.openedPct), r.clicked, pctLabel(r.clickedPct),
+            r.bounced, r.complained,
+          ].map(csvEscape).join(","));
+        }
+
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `campaigns-${stamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      headerCells.forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.key as keyof SheetRow;
+          if (sortKey === key) {
+            sortDir = sortDir === 1 ? -1 : 1;
+          } else {
+            sortKey = key;
+            sortDir = key === "subject" || key === "collection" || key === "status" || key === "lang" ? 1 : -1;
+          }
+          render();
+        });
+      });
+
+      filterInput.addEventListener("input", render);
+      exportBtn.addEventListener("click", exportCsv);
 
       async function load() {
         try {
@@ -257,27 +486,10 @@ export const prerender = false;
           if (!res.ok) throw new Error();
           const rows: CampaignRow[] = await res.json();
 
-          if (rows.length === 0) {
-            list.innerHTML = `<li class="empty">No campaigns yet.</li>`;
-            return;
-          }
-
-          list.innerHTML = rows.map((row) => {
-            const subject = row.subject_zh || row.subject_en || row.translation_key;
-            const when = row.sent_at ?? row.scheduled_at;
-            return `<li class="campaign-item">
-              <div class="campaign-item__top">
-                <div>
-                  <div class="campaign-item__subject">${escapeHtml(subject)}</div>
-                  <div class="campaign-item__meta">${escapeHtml(row.collection)} · ${row.sent_at ? "sent" : "scheduled"} ${escapeHtml(formatWhen(when))}</div>
-                </div>
-                <span class="badge" data-status="${escapeHtml(row.status)}">${escapeHtml(row.status)}</span>
-              </div>
-              ${statsTable(row.engagement)}
-            </li>`;
-          }).join("");
+          allRows = rows.flatMap(rowsFromCampaign);
+          render();
         } catch {
-          list.innerHTML = `<li class="empty">Failed to load.</li>`;
+          tbody.innerHTML = `<tr><td class="empty" colspan="12">Failed to load.</td></tr>`;
         }
       }
 
