@@ -35,7 +35,7 @@ const yearGroups = [
   title="文章 — Peggy"
   description="Peggy的文章：從學習體驗設計、引導出發，寫給學習與人才發展工作者。可搜尋或依主題瀏覽。"
 >
-  <div class="wrap" data-hub data-view="category">
+  <div class="wrap" data-hub data-view="timeline">
     <header class="hub-head">
       <h1 class="sr-only">文章</h1>
     </header>
@@ -51,10 +51,10 @@ const yearGroups = [
         aria-label="瀏覽方式"
         data-view-toggle
       >
-        <button type="button" data-view-btn="category" aria-pressed="true">
+        <button type="button" data-view-btn="category" aria-pressed="false">
           依分類
         </button>
-        <button type="button" data-view-btn="timeline" aria-pressed="false">
+        <button type="button" data-view-btn="timeline" aria-pressed="true">
           依時間
         </button>
       </div>
@@ -79,7 +79,7 @@ const yearGroups = [
       <TagFilter tags={tags} lang={lang} />
     </nav>
 
-    <div data-view-panel="category">
+    <div data-view-panel="category" hidden>
       {
         groups.map((group) => (
           <section class="cat-group" data-group>
@@ -97,7 +97,7 @@ const yearGroups = [
       }
     </div>
 
-    <div data-view-panel="timeline" hidden>
+    <div data-view-panel="timeline">
       {
         yearGroups.map(([year, yearPosts]) => (
           <section class="cat-group" data-group>
