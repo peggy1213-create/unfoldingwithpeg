@@ -7,6 +7,8 @@ themes: ["coaching-mentoring", "personal-growth"]
 tags: ["feedback", "self-worth", "psychological-safety", "mentoring"]
 publishedAt: 2026-12-16
 draft: false
+newsletter: true
+newsletterSendAt: 2026-12-17T10:00:00+08:00
 lang: "zh-TW"
 translationKey: "why-positive-feedback-stresses-us-out"
 ---
