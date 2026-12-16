@@ -7,9 +7,11 @@ interface Props {
   lang: "zh-TW" | "en";
   /** Language-neutral route, e.g. "/", "/about/", "/contact/". */
   route: string;
+  /** This page has no counterpart in the other language — see BaseLayout. */
+  noLocalePair?: boolean;
 }
 
-const { lang, route } = Astro.props;
+const { lang, route, noLocalePair = false } = Astro.props;
 const zh = lang === "zh-TW";
 
 // Home of the current locale, and locale-prefixed page URLs.
@@ -78,6 +80,6 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
       )
     }
     <ThemeToggle lang={lang} />
-    <LangSwitcher lang={lang} route={route} />
+    {!noLocalePair && <LangSwitcher lang={lang} route={route} />}
   </div>
 </header>

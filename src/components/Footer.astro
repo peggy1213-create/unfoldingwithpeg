@@ -6,9 +6,11 @@ interface Props {
   lang: "zh-TW" | "en";
   /** Language-neutral route, e.g. "/", "/about/", "/contact/". */
   route: string;
+  /** This page has no counterpart in the other language — see BaseLayout. */
+  noLocalePair?: boolean;
 }
 
-const { lang, route } = Astro.props;
+const { lang, route, noLocalePair = false } = Astro.props;
 const zh = lang === "zh-TW";
 // This language's feed: a zh reader subscribing from a zh page should not
 // end up with the English one.
@@ -56,11 +58,13 @@ const feed = FEED_CHANNELS[lang];
           </a>
         </li>
       </ul>
-      <LangSwitcher
-        lang={lang}
-        route={route}
-        class="site-footer__lang"
-      />
+      {!noLocalePair && (
+        <LangSwitcher
+          lang={lang}
+          route={route}
+          class="site-footer__lang"
+        />
+      )}
     </div>
     <p class="site-footer__credit">
       {zh ? "首頁插圖：" : "Homepage illustration: "}

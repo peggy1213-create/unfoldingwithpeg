@@ -38,6 +38,15 @@ interface Props {
    * through to the posts it links.
    */
   follow?: boolean;
+  /**
+   * This exact page has no counterpart in the other language — its language is
+   * decided by something other than the URL (e.g. a subscriber's stored
+   * `lang`, read from a token), so `/en` + route does not exist. Hides the
+   * header/footer language switch, which would otherwise link to a 404. Only
+   * meaningful together with `noindex`, since hreflang alternates are already
+   * skipped there for the same reason.
+   */
+  noLocalePair?: boolean;
 }
 
 const {
@@ -51,6 +60,7 @@ const {
   jsonLd,
   noindex = false,
   follow = false,
+  noLocalePair = false,
 } = Astro.props;
 
 // Derive the language-neutral route (e.g. "/", "/about/", "/contact/") from the
@@ -243,12 +253,12 @@ const extraJsonLd = jsonLd
   <body>
     <a class="skip-link uwp-link" href="#main">{skip}</a>
 
-    <Nav lang={lang} route={route} />
+    <Nav lang={lang} route={route} noLocalePair={noLocalePair} />
 
     <main id="main">
       <slot />
     </main>
 
-    <Footer lang={lang} route={route} />
+    <Footer lang={lang} route={route} noLocalePair={noLocalePair} />
   </body>
 </html>

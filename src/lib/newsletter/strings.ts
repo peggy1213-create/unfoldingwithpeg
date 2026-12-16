@@ -69,7 +69,7 @@ export const EMAIL_STRINGS = {
     unsubFeedbackOther: "其他原因",
     unsubFeedbackNotePlaceholder: "想多說一點嗎？（選填）",
     unsubDoneHeading: "已取消訂閱",
-    unsubDoneBody: "你不會再收到這份電子報。謝謝你曾經讀過。",
+    unsubDoneBody: "你不會再收到這份電子報。謝謝你的支持！",
     unsubInvalidHeading: "這個連結無效",
     unsubInvalidBody: "找不到對應的訂閱。你可能已經取消訂閱了。",
 
