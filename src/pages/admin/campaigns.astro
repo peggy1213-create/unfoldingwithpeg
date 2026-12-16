@@ -166,10 +166,6 @@ export const prerender = false;
       }
       table.sheet tbody tr:last-child td { border-bottom: none; }
       table.sheet tbody tr:nth-child(even) { background: color-mix(in srgb, var(--ui-border) 25%, transparent); }
-      table.sheet tbody tr.total-row {
-        font-weight: 600;
-        background: color-mix(in srgb, var(--ui-accent) 10%, transparent) !important;
-      }
       table.sheet tbody tr:hover { background: color-mix(in srgb, var(--ui-accent) 8%, transparent); }
       td.subject-cell { font-weight: 600; max-width: 260px; }
       td.danger, th.danger-head { color: var(--ui-danger); }
@@ -216,7 +212,9 @@ export const prerender = false;
         after a send finishes. Open counts run high (Apple Mail Privacy
         Protection fetches the tracking pixel on every message, read or not);
         clicks are the more trustworthy number. One row per language per
-        campaign, plus a bolded total row; click a column header to sort.
+        campaign — no combined total row, so summing a column (e.g. Sent)
+        gives the real total without double-counting. Click a column header
+        to sort.
       </p>
       <div class="toolbar">
         <input id="filter" type="search" placeholder="Filter by subject or collection…" />
@@ -281,7 +279,6 @@ export const prerender = false;
         clickedPct: number;
         bounced: number;
         complained: number;
-        isTotal: boolean;
       }
 
       const tbody = document.getElementById("sheet-body")!;
@@ -331,37 +328,16 @@ export const prerender = false;
         if (row.engagement.length === 0) {
           return [{
             ...base, lang: "—", sent: 0, opened: 0, openedPct: -1,
-            clicked: 0, clickedPct: -1, bounced: 0, complained: 0, isTotal: false,
+            clicked: 0, clickedPct: -1, bounced: 0, complained: 0,
           }];
         }
 
-        const perLang: SheetRow[] = row.engagement.map((r) => ({
+        return row.engagement.map((r) => ({
           ...base, lang: r.lang, sent: r.sent, opened: r.opened,
           openedPct: pctNum(r.opened, r.sent), clicked: r.clicked,
           clickedPct: pctNum(r.clicked, r.sent), bounced: r.bounced,
-          complained: r.complained, isTotal: false,
+          complained: r.complained,
         }));
-
-        if (row.engagement.length > 1) {
-          const totals = row.engagement.reduce(
-            (acc, r) => ({
-              sent: acc.sent + r.sent,
-              opened: acc.opened + r.opened,
-              clicked: acc.clicked + r.clicked,
-              bounced: acc.bounced + r.bounced,
-              complained: acc.complained + r.complained,
-            }),
-            { sent: 0, opened: 0, clicked: 0, bounced: 0, complained: 0 },
-          );
-          perLang.push({
-            ...base, lang: "Total", sent: totals.sent, opened: totals.opened,
-            openedPct: pctNum(totals.opened, totals.sent), clicked: totals.clicked,
-            clickedPct: pctNum(totals.clicked, totals.sent), bounced: totals.bounced,
-            complained: totals.complained, isTotal: true,
-          });
-        }
-
-        return perLang;
       }
 
       function sortRows(rows: SheetRow[]): SheetRow[] {
@@ -405,7 +381,7 @@ export const prerender = false;
           return;
         }
 
-        tbody.innerHTML = rows.map((r) => `<tr class="${r.isTotal ? "total-row" : ""}">
+        tbody.innerHTML = rows.map((r) => `<tr>
           <td class="subject-cell">${escapeHtml(r.subject)}</td>
           <td>${escapeHtml(r.collection)}</td>
           <td><span class="badge" data-status="${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
