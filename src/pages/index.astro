@@ -37,9 +37,8 @@ const hasIssues =
       </p>
     </div>
     <a class="uwp-button hero__cta-inline" href="#work-with-me">合作方式</a>
-    <div class="hero__visual">
-      <img class="hero__illustration" src="/assets/illustrations/hero-communication.png" alt="" loading="eager" width="400" height="400" aria-hidden="true" />
-      <p class="hero__illustration-credit">Illustration by Karthik Srinivas / Blush.design</p>
+    <div class="hero__visual" aria-hidden="true">
+      <img class="hero__illustration" src="/assets/illustrations/hero-communication.png" alt="" loading="eager" width="400" height="400" />
     </div>
   </section>
 
@@ -237,15 +236,6 @@ const hasIssues =
   /* The source illustration is black line art on a transparent ground;
      invert it in dark mode so the lines stay visible against the dark bg. */
   :root[data-theme="dark"] .hero__illustration { filter: invert(1); }
-  .hero__illustration-credit {
-    margin-top: var(--uwp-space-2);
-    text-align: center;
-    font-size: var(--uwp-text-xs);
-    color: var(--uwp-color-text-subtle);
-  }
-  @media (min-width: 48rem) {
-    .hero__illustration-credit { transform: translate(8rem, 0); }
-  }
 
   .work-grid {
     list-style: none;

@@ -28,8 +28,19 @@ const hasIssues =
     <p class="hero__eyebrow">Learning experience · Building products for the people who make learning happen</p>
     <h1>Peggy Hsieh</h1>
     <div class="hero__lines">
-      <p>I design learning experiences, and I build with AI for the people who make learning happen.</p>
+      <p>
+        I design
+        <span class="hero__highlight">
+          learning experiences
+          <svg viewBox="0 0 220 24" class="hero__highlight-mark" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 40 3, 175 3, 217 13" fill="none" stroke-width="6" stroke-linecap="round"/></svg>
+        </span>
+        , and I build with AI for the people who make learning happen.
+      </p>
       <p>The thread through all of it, helping people start, and helping them finish.</p>
+    </div>
+    <a class="uwp-button hero__cta-inline" href="#work-with-me">Work with me</a>
+    <div class="hero__visual" aria-hidden="true">
+      <img class="hero__illustration" src="/assets/illustrations/hero-communication.png" alt="" loading="eager" width="400" height="400" />
     </div>
   </section>
 
@@ -184,6 +195,51 @@ const hasIssues =
 </BaseLayout>
 
 <style>
+  /* Hero: bold headline accent, CTA and illustration.
+     Scoped to this page only; .hero__eyebrow/.hero__lines
+     layout itself stays the shared design-system rules in global.css.
+     Mirrors the zh-TW homepage's hero treatment (src/pages/index.astro). */
+  .hero__highlight {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .hero__highlight-mark {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: -0.3em;
+    width: calc(100% + 4px);
+    height: 0.5em;
+    pointer-events: none;
+  }
+  .hero__highlight-mark path { stroke: var(--uwp-color-accent); }
+  .hero__cta-inline {
+    display: inline-flex;
+    margin-top: var(--uwp-space-6);
+    border-radius: var(--uwp-radius-pill);
+    box-shadow: var(--uwp-shadow-md);
+  }
+  .hero__visual { margin-top: var(--uwp-space-6); }
+  /* The illustration already reads as a section break, so the next section
+     doesn't need its usual full top padding on top of it. */
+  .hero + .section { padding-top: var(--uwp-space-6); }
+  .hero__illustration {
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+  }
+  /* The upper-right offset only has room on wider screens; on narrow
+     viewports it would push the illustration past the edge. */
+  @media (min-width: 48rem) {
+    .hero__illustration { transform: translate(8rem, -4.5rem); }
+  }
+  /* The source illustration is black line art on a transparent ground;
+     invert it in dark mode so the lines stay visible against the dark bg. */
+  :root[data-theme="dark"] .hero__illustration { filter: invert(1); }
+
   .work-grid {
     list-style: none;
     padding: 0;
