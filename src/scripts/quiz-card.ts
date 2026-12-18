@@ -1,5 +1,5 @@
 /**
- * Draws the /manifestationquiz result card, front and back, on a 1080×1350
+ * Draws the /manifestationquiz result card on a 1080×1350
  * canvas (4:5, fills a phone screen and posts cleanly to Threads/IG).
  *
  * Always drawn in the light palette, whatever the site theme, so a saved card
@@ -192,41 +192,6 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   ctx.fillStyle = C.rose;
   ctx.fillRect(PAD, y, 10, hintH);
   hintLines.forEach((l, i) => text(ctx, l, PAD + 48, y + 72 + i * 58, { font: `700 40px ${BODY}`, color: C.roseText }));
-
-  await footer(ctx);
-  return canvas;
-}
-
-export async function drawBack(a: QuizAnswers): Promise<HTMLCanvasElement> {
-  await fontsReady();
-  const [canvas, ctx] = setup();
-  const inner = W - PAD * 2;
-
-  eyebrow(ctx, `我的 ${WORKSHOP.weeks} 週小實驗`, PAD + 30);
-  text(ctx, "工作坊當天，在這裡寫下你的計畫。", PAD, PAD + 110, { font: `400 38px ${BODY}`, color: C.muted, maxWidth: inner });
-
-  const blank = (label: string, y: number, lines: number, cue?: string) => {
-    text(ctx, label, PAD, y, { font: `700 64px ${DISPLAY}`, color: C.ink });
-    if (cue) text(ctx, cue, PAD + 150, y - 4, { font: `400 30px ${BODY}`, color: C.subtle, maxWidth: inner - 150 });
-    ctx.strokeStyle = C.line;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([2, 14]);
-    ctx.lineCap = "round";
-    for (let i = 0; i < lines; i++) {
-      const ly = y + 100 + i * 96;
-      ctx.beginPath();
-      ctx.moveTo(PAD, ly);
-      ctx.lineTo(W - PAD, ly);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    return y + 100 + (lines - 1) * 96;
-  };
-
-  // The cue line uses their own Q2/Q3 as a starting suggestion.
-  let y = blank("如果", PAD + 260, 2, `提示：${a.q2}、在${a.q3.replace("其他", "那個地方")}…`);
-  y = blank("那麼我", y + 130, 2);
-  blank("最小版本", y + 130, 1);
 
   await footer(ctx);
   return canvas;
