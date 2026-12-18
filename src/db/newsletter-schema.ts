@@ -308,3 +308,38 @@ export const emailEvents = sqliteTable("email_events", {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
 });
+
+// ===========================================================================
+// Quiz responses
+// ===========================================================================
+//
+// Submissions from the public quizzes on the site, starting with the
+// pre-workshop quiz at /manifestationquiz (see src/lib/quiz/manifestation.ts).
+// They live in this database, not the tracker's, because like the subscriber
+// list they are personal data belonging to the public site.
+//
+// Deliberately minimal: an optional nickname the participant chose (no email,
+// no IP, no user agent), their answers stored as option labels, and the mode
+// derived from Q4. Read and exported at /admin/quiz.
+
+export const quizResponses = sqliteTable(
+  "quiz_responses",
+  {
+    id: text("id").primaryKey(),
+    // Which quiz this row answers, e.g. "manifestation-2026-12".
+    quiz: text("quiz").notNull(),
+    nickname: text("nickname"),
+    q1: text("q1").notNull(),
+    q2: text("q2").notNull(),
+    q3: text("q3").notNull(),
+    q4: text("q4").notNull(),
+    q5: text("q5").notNull(),
+    // 0–10, optional.
+    q6: integer("q6"),
+    mode: text("mode").notNull(),
+    created_at: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (table) => [index("quiz_responses_quiz_created").on(table.quiz, table.created_at)],
+);

@@ -36,6 +36,13 @@
       "when": 1797430354988,
       "tag": "0004_add_unsubscribe_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797596412233,
+      "tag": "0005_add_quiz_responses",
+      "breakpoints": true
     }
   ]
 }
