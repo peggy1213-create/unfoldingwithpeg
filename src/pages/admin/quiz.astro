@@ -1,0 +1,147 @@
+---
+/**
+ * Results of the /manifestationquiz pre-workshop quiz: counts per option for
+ * every question (Q2 and Q4 first, the two the 12/28 slide needs), Q6 average,
+ * and every response with its nickname for trio pairing. CSV export at
+ * /admin/api/quiz.csv.
+ *
+ * Same access control as the other /admin pages: Cloudflare Access at the
+ * edge, and the password check in src/middleware.ts.
+ */
+export const prerender = false;
+
+import { QUESTIONS, QUIZ_ID, MODES } from "../../lib/quiz/manifestation";
+import { listResponses, tally } from "../../lib/quiz/responses";
+
+const rows = await listResponses(QUIZ_ID);
+const modeNames = Object.fromEntries(Object.values(MODES).map((m) => [m.id, m.name]));
+const order = ["q2", "q4", "q1", "q3", "q5"] as const;
+const charts = order.map((key) => {
+  const q = QUESTIONS.find((x) => x.key === key)!;
+  return { key, title: q.title, data: tally(rows, key, q.options) };
+});
+const q6 = rows.map((r) => r.q6).filter((v): v is number => typeof v === "number");
+const q6avg = q6.length ? (q6.reduce((a, b) => a + b, 0) / q6.length).toFixed(1) : "—";
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+---
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Quiz results · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+        --ui-bar: #6595bf;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+          --ui-bar: #94b8d2;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang TC", sans-serif;
+        padding: 48px 20px;
+      }
+      main { max-width: 880px; margin: 0 auto; }
+      h1 { margin: 0 0 4px; font-size: 20px; }
+      h2 { font-size: 15px; margin: 0 0 12px; }
+      .muted { color: var(--ui-muted); }
+      a { color: var(--ui-accent); }
+      .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 24px; }
+      .panel { background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 10px; padding: 16px 18px; }
+      .bar { display: grid; grid-template-columns: 9.5em 1fr 2.5em; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+      .bar__track { height: 12px; background: var(--ui-border); border-radius: 6px; overflow: hidden; }
+      .bar__fill { display: block; height: 100%; background: var(--ui-bar); }
+      .bar__n { text-align: right; font-variant-numeric: tabular-nums; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--ui-border); vertical-align: top; }
+      th { font-weight: 600; color: var(--ui-muted); }
+      .scroll { overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="muted"><a href="/admin">← Admin</a></p>
+      <div class="top">
+        <div>
+          <h1>找出你的「想做卻沒做」模式</h1>
+          <span class="muted">{rows.length} 份回覆 · Q6 平均 {q6avg}（{q6.length} 人填）</span>
+        </div>
+        <a href="/admin/api/quiz.csv">下載 CSV</a>
+      </div>
+
+      <div class="grid">
+        {
+          charts.map((c) => {
+            const max = Math.max(1, ...c.data.map((d) => d.count));
+            return (
+              <section class="panel">
+                <h2>{c.key.toUpperCase()} · {c.title}</h2>
+                {c.data.map((d) => (
+                  <div class="bar">
+                    <span>{d.option}</span>
+                    <span class="bar__track"><span class="bar__fill" style={`width:${(d.count / max) * 100}%`} /></span>
+                    <span class="bar__n">{d.count}</span>
+                  </div>
+                ))}
+              </section>
+            );
+          })
+        }
+      </div>
+
+      <section class="panel scroll">
+        <h2>每份回覆（依 Q2 時段分組用）</h2>
+        {
+          rows.length === 0 ? (
+            <p class="muted">還沒有回覆。</p>
+          ) : (
+            <table>
+              <thead>
+                <tr><th>時間</th><th>暱稱</th><th>Q2 時段</th><th>Q4 念頭</th><th>模式</th><th>Q1</th><th>Q3</th><th>Q5</th><th>Q6</th></tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr>
+                    <td>{fmt(r.created_at)}</td>
+                    <td>{r.nickname ?? <span class="muted">—</span>}</td>
+                    <td>{r.q2}</td>
+                    <td>{r.q4}</td>
+                    <td>{modeNames[r.mode] ?? r.mode}</td>
+                    <td>{r.q1}</td>
+                    <td>{r.q3}</td>
+                    <td>{r.q5}</td>
+                    <td>{r.q6 ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        }
+      </section>
+    </main>
+  </body>
+</html>
