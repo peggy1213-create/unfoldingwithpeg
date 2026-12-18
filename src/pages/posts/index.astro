@@ -5,7 +5,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostCard from "../../components/PostCard.astro";
 import Search from "../../components/Search.astro";
 import TagFilter from "../../components/TagFilter.astro";
-import KnowledgeMap from "../../components/KnowledgeMap.astro";
 import {
   getCategoryGroups,
   getTagGroups,
@@ -39,8 +38,6 @@ const yearGroups = [
     <header class="hub-head">
       <h1 class="sr-only">文章</h1>
     </header>
-
-    <KnowledgeMap groups={groups} lang={lang} />
 
     <Search lang={lang} />
 
