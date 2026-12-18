@@ -5,11 +5,11 @@
  *
  * Flow: intro → Q1–Q5 one per screen (tap to advance) → Q6 0–10 (optional) →
  * nickname (optional) + privacy line → submit. On submit the answers go to
- * /api/quiz/manifestation (D1) and the browser draws a two-sided card:
- *   front  their mode, their own Q2/Q3/Q4 answers, and a hint
- *   back   「如果＿＿，那麼我＿＿」 left blank, filled in at the workshop
- * Each side is a 1080×1350 PNG shown as an <img> (long-press to save on a
- * phone) with a download button beside it.
+ * /api/quiz/manifestation (D1) and the browser draws their card: their
+ * mode, their own Q2/Q3/Q4 answers, and a hint. It is a 1080×1350 PNG shown
+ * as an <img> (long-press to save on a phone) with a download button. The
+ * if–then plan itself is written in their Dao Dao Practice at the workshop,
+ * not on the card, so there is one place for it.
  *
  * The last result is kept in localStorage so the same phone can reopen the
  * card on the day without retaking the quiz.
@@ -128,29 +128,20 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
       <h2 class="quiz__title" data-result-name></h2>
       <p class="quiz__lede" data-result-line></p>
 
-      <div class="quiz__cards">
-        <figure class="quiz__card">
-          <img data-card="front" alt="你的模式卡片正面" />
-          <figcaption>
-            <span>正面：你的模式</span>
-            <a class="uwp-button uwp-button--secondary" data-download="front" download="我的模式卡-正面.png">下載正面</a>
-          </figcaption>
-        </figure>
-        <figure class="quiz__card">
-          <img data-card="back" alt="你的模式卡片背面，留白給工作坊填寫" />
-          <figcaption>
-            <span>背面：工作坊當天填</span>
-            <a class="uwp-button uwp-button--secondary" data-download="back" download="我的模式卡-背面.png">下載背面</a>
-          </figcaption>
-        </figure>
-      </div>
+      <figure class="quiz__card">
+        <img data-card alt="你的模式卡片" />
+        <figcaption>
+          <span>你的模式卡片</span>
+          <a class="uwp-button uwp-button--secondary" data-download download="我的模式卡.png">下載卡片</a>
+        </figcaption>
+      </figure>
       <p class="quiz__hint">在手機上，也可以長按卡片圖片直接存到相簿。</p>
 
       <aside class="uwp-callout uwp-callout--warm">
         <div class="uwp-callout__content">
           <p class="uwp-callout__title">好消息：每一種模式都有對應的設計方法</p>
           <p class="uwp-callout__body">
-            {WORKSHOP.dateLabel} 的工作坊，你會用這張卡片寫出專屬你的 {WORKSHOP.weeks} 週小實驗，也會看到全場最常見的是哪一種模式。記得把卡片帶來。
+            {WORKSHOP.dateLabel} 的工作坊，你會根據這張卡片設計專屬你的 {WORKSHOP.weeks} 週小實驗，也會看到全場最常見的是哪一種模式。
           </p>
         </div>
       </aside>
@@ -285,14 +276,6 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   }
   .quiz__privacy { font-size: var(--uwp-text-sm, .875rem); color: var(--uwp-color-text-muted); margin: 0; }
   .quiz__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .quiz__cards {
-    display: grid;
-    gap: var(--uwp-space-6, 1.5rem);
-  }
-  @media (min-width: 40rem) {
-    .quiz:has(.quiz__result:not([hidden])) { max-width: 52rem; }
-    .quiz__cards { grid-template-columns: 1fr 1fr; }
-  }
   .quiz__card { margin: 0; display: flex; flex-direction: column; gap: var(--uwp-space-3, .75rem); }
   .quiz__card img {
     width: 100%;
@@ -320,7 +303,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 
 <script>
   import { QUESTIONS, modeFor, type QuizAnswers } from "../lib/quiz/manifestation";
-  import { drawFront, drawBack } from "../scripts/quiz-card";
+  import { drawFront } from "../scripts/quiz-card";
 
   const STORAGE_KEY = "uwp-manifestation-quiz";
   const root = document.querySelector<HTMLElement>("[data-quiz]")!;
@@ -445,13 +428,11 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
       saveOk === false ? "提醒：你的答案這次沒有成功送出，卡片不受影響。方便的話，稍後按「重新作答」再送一次。" : "";
     show("result");
 
-    for (const side of ["front", "back"] as const) {
-      const canvas = side === "front" ? await drawFront(answers, mode) : await drawBack(answers);
-      const url = await new Promise<string>((resolve) =>
-        canvas.toBlob((b) => resolve(b ? URL.createObjectURL(b) : canvas.toDataURL("image/png")), "image/png"),
-      );
-      root.querySelector<HTMLImageElement>(`[data-card="${side}"]`)!.src = url;
-      root.querySelector<HTMLAnchorElement>(`[data-download="${side}"]`)!.href = url;
-    }
+    const canvas = await drawFront(answers, mode);
+    const url = await new Promise<string>((resolve) =>
+      canvas.toBlob((b) => resolve(b ? URL.createObjectURL(b) : canvas.toDataURL("image/png")), "image/png"),
+    );
+    root.querySelector<HTMLImageElement>("[data-card]")!.src = url;
+    root.querySelector<HTMLAnchorElement>("[data-download]")!.href = url;
   }
 </script>
