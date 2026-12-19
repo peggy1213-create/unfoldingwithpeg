@@ -150,10 +150,7 @@ const yearGroups = [
   .hub-head {
     padding-top: var(--uwp-space-8);
   }
-  /* The knowledge map carries topics and tags, so the chip rows would repeat
-     it. The tag chips stay in the DOM: the map toggles them to filter. */
-  .browse__group[data-view-only],
-  .browse :global([data-tag-list]) {
+  .browse__group[data-view-only] {
     display: none;
   }
   .browse {
