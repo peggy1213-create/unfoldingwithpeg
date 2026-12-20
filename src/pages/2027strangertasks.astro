@@ -1,0 +1,233 @@
+---
+/**
+ * /2027strangertasks — to-do list of the 2027 tasks strangers assigned Peggy
+ * in her Threads post (https://www.threads.com/@unfoldingwithpeg/post/DhEt-hSgbqU).
+ * zh-TW only, noindex: a personal tracker shared by link, not a page to be
+ * found in search.
+ */
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "2027 陌生人任務清單 — unfolding with Peg";
+const description = "Threads 貼文上，陌生人們留給我的 2027 年小任務，一個一個打勾完成。";
+
+const TASKS = [
+  { who: "haoyong.tools", task: "2027 每月最後一天，花 10 分鐘把這個月的檔案、照片、收據清一遍，只留真的會再打開的" },
+  { who: "pingmuaruo", task: "每月用三分鐘，教陌生人一件事" },
+  { who: "uxauntie", task: "明年找一次學員卡住的時候，先忍住不要救，看他自己繞去哪裡" },
+  { who: "bestwishhappen", task: "喝兩種沒喝過但覺得好喝的茶" },
+  { who: "chashuchan", task: "幫她想一天的發文內容" },
+  { who: "galuen", task: "達成第一個任務後，先犒賞自己，再開始下一個" },
+  { who: "mimimomomikan", task: "學會做三道新的料理" },
+  { who: "jiayi_1029", task: "每天睡滿 8 小時" },
+  { who: "with.light.love", task: "轉發她喜歡的一篇文章，讓更多人看到她" },
+  { who: "bi2arr3luv__", task: "嘗試一次跳水" },
+  { who: "h8s1u2a6n", task: "嘗試一個新運動，找教練上一堂體驗課" },
+  { who: "yuan_1993520", task: "安排一天做公益" },
+  { who: "kuangkuangwu", task: "推廣身心健康教育，正視精神疾病的汙名與歧視" },
+  { who: "shanti.take.care", task: "讓每一天自己過得開心" },
+  { who: "six060708", task: "去高美濕地看夕陽" },
+  { who: "queeminn388", task: "去王品點上最貴的餐點，犒賞自己" },
+  { who: "give_circle", task: "斷捨離，把閒置物品放到 GC贈物網 app 分享給需要的人" },
+  { who: "asagijaz", task: "早上起床先喝一大杯溫水" },
+  { who: "emma_lo666", task: "幫助 10 個陌生人（讓位、指路、借手機等等）" },
+  { who: "wenwen_healing777", task: "每天都要吃飽睡好" },
+  { who: "suisuin0", task: "關心＋幫忙一位不認識的陌生人" },
+  { who: "99tcm", task: "找一個朋友一起去運動" },
+  { who: "taffie.365", task: "畫曼陀羅去認識自己的潛意識" },
+  { who: "yanger.x.ran", task: "玩一次密室逃脫或劇本殺" },
+  { who: "wei.shifu.math", task: "來玩一個數謎遊戲" },
+  { who: "aurorasofi", task: "每天獨舞十分鐘" },
+  { who: "yenlunjanet", task: "每月看一本書" },
+  { who: "c6h5f2j4y", task: "和店員說早安" },
+  { who: "salianliry119", task: "每天醒來，對鏡子裡的自己說「你真好看」" },
+  { who: "jimmy10107", task: "吃飯不看手機 30 分鐘" },
+] as const;
+---
+
+<BaseLayout lang="zh-TW" title={title} description={description} noindex noLocalePair>
+  <section class="wrap tasks">
+    <p class="uwp-card__eyebrow">2027 年度任務</p>
+    <h1 class="tasks__title">陌生人留給我的 2027 小任務</h1>
+    <p class="tasks__lede">
+      在 <a class="uwp-link" href="https://www.threads.com/@unfoldingwithpeg/post/DhEt-hSgbqU" target="_blank" rel="noopener">這篇 Threads 貼文</a>
+      裡，我邀請大家留言指派我一個 2027 年的小任務。這裡是完整清單，我會陸續打勾、記錄執行狀況。
+    </p>
+
+    <p class="tasks__progress" data-progress-label></p>
+
+    <ul class="tasks__list" data-list>
+      {
+        TASKS.map((t, i) => (
+          <li class="tasks__item">
+            <label class="tasks__checkbox">
+              <input type="checkbox" data-task-index={i} />
+              <span class="tasks__box" aria-hidden="true"></span>
+              <span class="tasks__text">
+                {t.task}
+                <span class="tasks__who">— @{t.who}</span>
+              </span>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .tasks {
+    max-width: 38rem;
+    padding-block: var(--uwp-space-8, 2rem) var(--uwp-space-16, 4rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-5, 1.25rem);
+  }
+  .tasks__title {
+    font-family: var(--uwp-font-display);
+    font-weight: 600;
+    font-size: var(--uwp-text-3xl, 1.875rem);
+    line-height: var(--uwp-leading-tight, 1.15);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .tasks__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg, 1.125rem);
+    line-height: var(--uwp-leading-relaxed, 1.75);
+    margin: 0;
+  }
+  .tasks__progress {
+    font-size: var(--uwp-text-sm, .875rem);
+    font-weight: 600;
+    color: var(--uwp-color-primary);
+    margin: 0;
+  }
+  .tasks__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-3, .75rem);
+  }
+  .tasks__item {
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-lg, .875rem);
+    background: var(--uwp-color-surface);
+    transition: border-color 160ms, background 160ms;
+  }
+  .tasks__item:has(input:checked) {
+    background: var(--uwp-color-primary-soft);
+    border-color: var(--uwp-color-primary);
+  }
+  .tasks__checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--uwp-space-3, .75rem);
+    padding: .9rem 1.1rem;
+    cursor: pointer;
+  }
+  .tasks__checkbox input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tasks__box {
+    flex-shrink: 0;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: .15rem;
+    border: 1.5px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md, .5rem);
+    background: var(--uwp-color-surface);
+    position: relative;
+    transition: border-color 160ms, background 160ms;
+  }
+  .tasks__checkbox input:checked + .tasks__box {
+    border-color: var(--uwp-color-primary);
+    background: var(--uwp-color-primary);
+  }
+  .tasks__checkbox input:checked + .tasks__box::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: .35rem;
+    height: .65rem;
+    border: solid var(--uwp-color-primary-soft-text, #fff);
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .tasks__checkbox input:focus-visible + .tasks__box { box-shadow: var(--uwp-shadow-focus); }
+  .tasks__list--readonly .tasks__checkbox { cursor: default; }
+  .tasks__text {
+    font-size: var(--uwp-text-base, 1rem);
+    line-height: var(--uwp-leading-snug, 1.4);
+  }
+  .tasks__checkbox:has(input:checked) .tasks__text {
+    text-decoration: line-through;
+    color: var(--uwp-color-text-muted);
+  }
+  .tasks__who {
+    display: block;
+    font-size: var(--uwp-text-sm, .875rem);
+    color: var(--uwp-color-text-muted);
+    margin-top: .15rem;
+  }
+</style>
+
+<script>
+  // Only Peggy can check items off: opening the page once with ?edit=<EDIT_KEY>
+  // unlocks editing in this browser (remembered via localStorage). Everyone
+  // else sees a read-only list — clicking does nothing.
+  const EDIT_KEY = "Sumeet1990*";
+  const UNLOCK_STORAGE_KEY = "uwp-2027-stranger-tasks-unlocked";
+  const STORAGE_KEY = "uwp-2027-stranger-tasks";
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("edit") === EDIT_KEY) {
+    localStorage.setItem(UNLOCK_STORAGE_KEY, "1");
+    params.delete("edit");
+    const clean = location.pathname + (params.toString() ? `?${params}` : "");
+    history.replaceState(null, "", clean);
+  }
+  const unlocked = localStorage.getItem(UNLOCK_STORAGE_KEY) === "1";
+
+  const list = document.querySelector<HTMLElement>("[data-list]")!;
+  const checkboxes = Array.from(list.querySelectorAll<HTMLInputElement>("input[type=checkbox]"));
+  const progressLabel = document.querySelector<HTMLElement>("[data-progress-label]")!;
+
+  if (!unlocked) {
+    checkboxes.forEach((c) => (c.disabled = true));
+    list.classList.add("tasks__list--readonly");
+  }
+
+  function readSaved(): number[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as number[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function save() {
+    const checked = checkboxes.filter((c) => c.checked).map((c) => Number(c.dataset.taskIndex));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = checkboxes.filter((c) => c.checked).length;
+    progressLabel.textContent = `已完成 ${done} / ${checkboxes.length}`;
+  }
+
+  const saved = new Set(readSaved());
+  checkboxes.forEach((c) => {
+    if (saved.has(Number(c.dataset.taskIndex))) c.checked = true;
+    if (unlocked) c.addEventListener("change", save);
+  });
+  updateProgress();
+</script>
