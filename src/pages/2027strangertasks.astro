@@ -12,39 +12,47 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const title = "2027 陌生人任務清單 — unfolding with Peg";
 const description = "Threads 貼文上，陌生人們留給我的 2027 年小任務，一個一個打勾完成。";
 
-const TASKS = [
-  { who: "haoyong.tools", task: "2027 每月最後一天，花 10 分鐘把這個月的檔案、照片、收據清一遍，只留真的會再打開的" },
-  { who: "pingmuaruo", task: "每月用三分鐘，教陌生人一件事" },
-  { who: "uxauntie", task: "明年找一次學員卡住的時候，先忍住不要救，看他自己繞去哪裡" },
-  { who: "bestwishhappen", task: "喝兩種沒喝過但覺得好喝的茶" },
-  { who: "chashuchan", task: "幫她想一天的發文內容" },
-  { who: "galuen", task: "達成第一個任務後，先犒賞自己，再開始下一個" },
-  { who: "mimimomomikan", task: "學會做三道新的料理" },
-  { who: "jiayi_1029", task: "每天睡滿 8 小時" },
-  { who: "with.light.love", task: "轉發她喜歡的一篇文章，讓更多人看到她" },
-  { who: "bi2arr3luv__", task: "嘗試一次跳水" },
-  { who: "h8s1u2a6n", task: "嘗試一個新運動，找教練上一堂體驗課" },
-  { who: "yuan_1993520", task: "安排一天做公益" },
-  { who: "kuangkuangwu", task: "推廣身心健康教育，正視精神疾病的汙名與歧視" },
-  { who: "shanti.take.care", task: "讓每一天自己過得開心" },
-  { who: "six060708", task: "去高美濕地看夕陽" },
-  { who: "queeminn388", task: "去王品點上最貴的餐點，犒賞自己" },
-  { who: "give_circle", task: "斷捨離，把閒置物品放到 GC贈物網 app 分享給需要的人" },
-  { who: "asagijaz", task: "早上起床先喝一大杯溫水" },
-  { who: "emma_lo666", task: "幫助 10 個陌生人（讓位、指路、借手機等等）" },
-  { who: "wenwen_healing777", task: "每天都要吃飽睡好" },
-  { who: "suisuin0", task: "關心＋幫忙一位不認識的陌生人" },
-  { who: "99tcm", task: "找一個朋友一起去運動" },
-  { who: "taffie.365", task: "畫曼陀羅去認識自己的潛意識" },
-  { who: "yanger.x.ran", task: "玩一次密室逃脫或劇本殺" },
-  { who: "wei.shifu.math", task: "來玩一個數謎遊戲" },
-  { who: "aurorasofi", task: "每天獨舞十分鐘" },
-  { who: "yenlunjanet", task: "每月看一本書" },
-  { who: "c6h5f2j4y", task: "和店員說早安" },
-  { who: "salianliry119", task: "每天醒來，對鏡子裡的自己說「你真好看」" },
-  { who: "jimmy10107", task: "吃飯不看手機 30 分鐘" },
-  { who: "speakwithphoebe", task: "用英文傳一則語音訊息分享一件最近發生的開心小事，參與她的「借我一分鐘，用你的破英文分享快樂」活動" },
-] as const;
+type Difficulty = "easy" | "medium" | "hard";
+
+const DIFFICULTY_META: Record<Difficulty, { label: string; tagClass: string }> = {
+  easy: { label: "簡單", tagClass: "uwp-tag--outline" },
+  medium: { label: "中等", tagClass: "uwp-tag--blue" },
+  hard: { label: "挑戰", tagClass: "uwp-tag--rose" },
+};
+
+const TASKS: { who: string; task: string; difficulty: Difficulty }[] = [
+  { who: "haoyong.tools", task: "2027 每月最後一天，花 10 分鐘把這個月的檔案、照片、收據清一遍，只留真的會再打開的", difficulty: "easy" },
+  { who: "pingmuaruo", task: "每月用三分鐘，教陌生人一件事", difficulty: "medium" },
+  { who: "uxauntie", task: "明年找一次學員卡住的時候，先忍住不要救，看他自己繞去哪裡", difficulty: "medium" },
+  { who: "bestwishhappen", task: "喝兩種沒喝過但覺得好喝的茶", difficulty: "easy" },
+  { who: "chashuchan", task: "幫她想一天的發文內容", difficulty: "easy" },
+  { who: "galuen", task: "達成第一個任務後，先犒賞自己，再開始下一個", difficulty: "easy" },
+  { who: "mimimomomikan", task: "學會做三道新的料理", difficulty: "medium" },
+  { who: "jiayi_1029", task: "每天睡滿 8 小時", difficulty: "medium" },
+  { who: "with.light.love", task: "轉發她喜歡的一篇文章，讓更多人看到她", difficulty: "easy" },
+  { who: "bi2arr3luv__", task: "嘗試一次跳水", difficulty: "hard" },
+  { who: "h8s1u2a6n", task: "嘗試一個新運動，找教練上一堂體驗課", difficulty: "medium" },
+  { who: "yuan_1993520", task: "安排一天做公益", difficulty: "medium" },
+  { who: "kuangkuangwu", task: "推廣身心健康教育，正視精神疾病的汙名與歧視", difficulty: "hard" },
+  { who: "shanti.take.care", task: "讓每一天自己過得開心", difficulty: "easy" },
+  { who: "six060708", task: "去高美濕地看夕陽", difficulty: "easy" },
+  { who: "queeminn388", task: "去王品點上最貴的餐點，犒賞自己", difficulty: "easy" },
+  { who: "give_circle", task: "斷捨離，把閒置物品放到 GC贈物網 app 分享給需要的人", difficulty: "medium" },
+  { who: "asagijaz", task: "早上起床先喝一大杯溫水", difficulty: "easy" },
+  { who: "emma_lo666", task: "幫助 10 個陌生人（讓位、指路、借手機等等）", difficulty: "medium" },
+  { who: "wenwen_healing777", task: "每天都要吃飽睡好", difficulty: "easy" },
+  { who: "suisuin0", task: "關心＋幫忙一位不認識的陌生人", difficulty: "medium" },
+  { who: "99tcm", task: "找一個朋友一起去運動", difficulty: "easy" },
+  { who: "taffie.365", task: "畫曼陀羅去認識自己的潛意識", difficulty: "easy" },
+  { who: "yanger.x.ran", task: "玩一次密室逃脫或劇本殺", difficulty: "easy" },
+  { who: "wei.shifu.math", task: "來玩一個數謎遊戲", difficulty: "easy" },
+  { who: "aurorasofi", task: "每天獨舞十分鐘", difficulty: "easy" },
+  { who: "yenlunjanet", task: "每月看一本書", difficulty: "medium" },
+  { who: "c6h5f2j4y", task: "和店員說早安", difficulty: "easy" },
+  { who: "salianliry119", task: "每天醒來，對鏡子裡的自己說「你真好看」", difficulty: "easy" },
+  { who: "jimmy10107", task: "吃飯不看手機 30 分鐘", difficulty: "medium" },
+  { who: "speakwithphoebe", task: "用英文傳一則語音訊息分享一件最近發生的開心小事，參與她的「借我一分鐘，用你的破英文分享快樂」活動", difficulty: "medium" },
+];
 ---
 
 <BaseLayout lang="zh-TW" title={title} description={description} noindex noLocalePair>
@@ -58,16 +66,30 @@ const TASKS = [
 
     <p class="tasks__progress" data-progress-label></p>
 
+    <div class="tasks__filters" role="group" aria-label="依難度篩選" data-filters>
+      <button type="button" class="tasks__filter" data-filter="all" aria-pressed="true">全部</button>
+      {
+        (Object.keys(DIFFICULTY_META) as Difficulty[]).map((d) => (
+          <button type="button" class="tasks__filter" data-filter={d} aria-pressed="false">
+            {DIFFICULTY_META[d].label}
+          </button>
+        ))
+      }
+    </div>
+
     <ul class="tasks__list" data-list>
       {
         TASKS.map((t, i) => (
-          <li class="tasks__item">
+          <li class="tasks__item" data-difficulty={t.difficulty}>
             <label class="tasks__checkbox">
               <input type="checkbox" data-task-index={i} />
               <span class="tasks__box" aria-hidden="true"></span>
               <span class="tasks__text">
                 {t.task}
-                <span class="tasks__who">— @{t.who}</span>
+                <span class="tasks__meta">
+                  <span class={`uwp-tag ${DIFFICULTY_META[t.difficulty].tagClass}`}>{DIFFICULTY_META[t.difficulty].label}</span>
+                  <span class="tasks__who">@{t.who}</span>
+                </span>
               </span>
             </label>
           </li>
@@ -171,12 +193,39 @@ const TASKS = [
     text-decoration: line-through;
     color: var(--uwp-color-text-muted);
   }
+  .tasks__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--uwp-space-2, .5rem);
+    margin-top: .3rem;
+  }
   .tasks__who {
-    display: block;
     font-size: var(--uwp-text-sm, .875rem);
     color: var(--uwp-color-text-muted);
-    margin-top: .15rem;
   }
+  .tasks__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2, .5rem);
+  }
+  .tasks__filter {
+    font: inherit;
+    font-size: var(--uwp-text-sm, .875rem);
+    cursor: pointer;
+    padding: .4rem .9rem;
+    border-radius: var(--uwp-radius-pill, 999px);
+    border: 1px solid var(--uwp-color-border);
+    background: var(--uwp-color-surface);
+    color: var(--uwp-color-text-muted);
+    transition: border-color 160ms, background 160ms, color 160ms;
+  }
+  .tasks__filter[aria-pressed="true"] {
+    border-color: var(--uwp-color-primary);
+    background: var(--uwp-color-primary-soft);
+    color: var(--uwp-color-primary-soft-text);
+    font-weight: 600;
+  }
+  .tasks__item[hidden] { display: none; }
 </style>
 
 <script>
@@ -231,4 +280,17 @@ const TASKS = [
     if (unlocked) c.addEventListener("change", save);
   });
   updateProgress();
+
+  // Difficulty filter chips.
+  const items = Array.from(list.querySelectorAll<HTMLLIElement>(".tasks__item"));
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter!;
+      filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      items.forEach((li) => {
+        li.hidden = filter !== "all" && li.dataset.difficulty !== filter;
+      });
+    });
+  });
 </script>
