@@ -58,7 +58,7 @@ Thalheimer 在 2018 年提出 LTEM，並在 2024 年 10 月更新至第 13 版�
 - **第 7 層，遷移至工作表現（Transfer to Work Performance）**：在真實工作中應用新技能，區分有輔助支援的遷移（assisted transfer）與獨立完成的完全遷移（full transfer）。
 - **第 8 層，遷移效果（Effects of Transfer）**：當行為改變穩定持續後，對關鍵績效指標（KPI）與利害關係人帶來的下游影響。
 
-![比較柯氏四層次與 LTEM 八個層級的資訊圖表，標示各層級作為學習遷移證據的強弱，並列出 LTEM 做得更好的八件事](./images/ltem-vs-four-levels.png)
+![比較柯氏四層次與 LTEM 八個層級的資訊圖表，標示各層級作為學習遷移證據的強弱，並列出 LTEM 做得更好的八件事](https://studiounfolding.cc/assets/posts/ltem-vs-four-levels.png)
 
 *圖片來源，[It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/)。*
 

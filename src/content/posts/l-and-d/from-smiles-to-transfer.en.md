@@ -58,7 +58,7 @@ At the top sit the outcomes organizations want to see,
 - **Tier 7, Transfer to Work Performance**: applying new skills on the real job, distinguishing assisted transfer (with support) from full transfer (independent execution).
 - **Tier 8, Effects of Transfer**: downstream impact on KPIs and stakeholders once the behavior change holds steady.
 
-![Infographic comparing Kirkpatrick's four levels with LTEM's eight tiers, rating each tier as good, mediocre or poor evidence of transfer, and listing eight things LTEM does better](./images/ltem-vs-four-levels.png)
+![Infographic comparing Kirkpatrick's four levels with LTEM's eight tiers, rating each tier as good, mediocre or poor evidence of transfer, and listing eight things LTEM does better](https://studiounfolding.cc/assets/posts/ltem-vs-four-levels.png)
 
 *Image source, [It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/).*
 
