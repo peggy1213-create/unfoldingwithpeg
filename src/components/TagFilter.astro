@@ -19,15 +19,20 @@ interface Props {
   lang: Lang;
 }
 
+const TAG_PREVIEW_LIMIT = 10;
+
 const { tags, lang } = Astro.props;
 const en = lang === "en";
 const clearLabel = en ? "Clear filters" : "清除篩選";
+const visibleTags = tags.slice(0, TAG_PREVIEW_LIMIT);
+const restTags = tags.slice(TAG_PREVIEW_LIMIT);
+const moreLabel = en ? `+${restTags.length} more` : `顯示其餘 ${restTags.length} 個`;
 ---
 
 <div class="browse__group">
   <ul class="chips" data-tag-list>
     {
-      tags.map((t) => (
+      visibleTags.map((t) => (
         <li>
           <a
             class="uwp-tag uwp-tag--outline tag-chip"
@@ -41,6 +46,27 @@ const clearLabel = en ? "Clear filters" : "清除篩選";
       ))
     }
   </ul>
+  {
+    restTags.length > 0 && (
+      <details class="tag-more">
+        <summary class="tag-more__summary">{moreLabel}</summary>
+        <ul class="chips chips--more" data-tag-list>
+          {restTags.map((t) => (
+            <li>
+              <a
+                class="uwp-tag uwp-tag--outline tag-chip"
+                href={tagHref(t.tag, lang)}
+                data-tag={t.tag}
+                aria-pressed="false"
+              >
+                #{t.tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
   <p class="filter-status" data-filter-status data-lang={lang} aria-live="polite" hidden>
     <span data-filter-count></span>
     <button type="button" class="filter-clear uwp-link" data-filter-clear>
@@ -174,6 +200,33 @@ const clearLabel = en ? "Clear filters" : "清除篩選";
     list-style: none;
     padding: 0;
     margin: 0;
+  }
+  .tag-more {
+    margin-top: var(--uwp-space-2);
+  }
+  .tag-more__summary {
+    display: inline-flex;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+    border: 1px solid var(--uwp-color-border-subtle);
+    border-radius: var(--uwp-radius-full, 999px);
+    padding: var(--uwp-space-1) var(--uwp-space-3);
+  }
+  .tag-more__summary::-webkit-details-marker {
+    display: none;
+  }
+  .tag-more__summary:hover {
+    color: var(--uwp-color-text);
+    border-color: var(--uwp-color-text-subtle);
+  }
+  .tag-more[open] .tag-more__summary {
+    display: none;
+  }
+  .chips--more {
+    margin-top: var(--uwp-space-2);
   }
   .filter-status {
     display: none;

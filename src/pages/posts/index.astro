@@ -42,21 +42,7 @@ const yearGroups = [
     <Search lang={lang} />
 
     <nav class="browse" aria-label="依分類或標籤瀏覽">
-      <div
-        class="view-toggle"
-        role="group"
-        aria-label="瀏覽方式"
-        data-view-toggle
-      >
-        <button type="button" data-view-btn="category" aria-pressed="false">
-          依分類
-        </button>
-        <button type="button" data-view-btn="timeline" aria-pressed="true">
-          依時間
-        </button>
-      </div>
-
-      <div class="browse__group" data-view-only="category">
+      <div class="browse__group">
         <ul class="chips">
           {
             groups.map((group) => (
@@ -74,6 +60,20 @@ const yearGroups = [
         </ul>
       </div>
       <TagFilter tags={tags} lang={lang} />
+
+      <div
+        class="view-toggle"
+        role="group"
+        aria-label="瀏覽方式"
+        data-view-toggle
+      >
+        <button type="button" data-view-btn="category" aria-pressed="false">
+          依分類
+        </button>
+        <button type="button" data-view-btn="timeline" aria-pressed="true">
+          依時間
+        </button>
+      </div>
     </nav>
 
     <div data-view-panel="category" hidden>
@@ -149,9 +149,6 @@ const yearGroups = [
 <style>
   .hub-head {
     padding-top: var(--uwp-space-8);
-  }
-  .browse__group[data-view-only] {
-    display: none;
   }
   .browse {
     margin-top: var(--uwp-space-8);
