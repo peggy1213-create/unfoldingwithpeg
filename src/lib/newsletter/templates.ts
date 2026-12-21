@@ -85,6 +85,8 @@ function darkModeStyles(): string {
   .uwp-card { background: ${DARK.surface} !important; border-color: ${DARK.borderSubtle} !important; }
   .uwp-text, .uwp-card p, .uwp-card li, .uwp-card h1, .uwp-card h2, .uwp-card h3, .uwp-card h4,
   .uwp-card strong, .uwp-card b, .uwp-card em, .uwp-card i { color: ${DARK.text} !important; }
+  .uwp-card td, .uwp-card th { color: ${DARK.text} !important; border-color: ${DARK.borderSubtle} !important; }
+  .uwp-card th { background: ${DARK.sunken} !important; }
   .uwp-muted, .uwp-card .uwp-muted, .uwp-card blockquote { color: ${DARK.muted} !important; }
   .uwp-subtle, .uwp-card .uwp-subtle { color: ${DARK.subtle} !important; }
   .uwp-card a { color: ${DARK.link} !important; }
