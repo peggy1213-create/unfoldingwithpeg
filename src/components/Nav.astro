@@ -34,6 +34,11 @@ const items = [
 
 const navLabel = zh ? "主導覽" : "Primary";
 
+// Resources: announced but not built yet, so it is a disabled nav item with a
+// "coming soon" badge rather than a link, in both locales.
+const resourcesLabel = zh ? "資源" : "Resources";
+const resourcesSoon = zh ? "即將推出" : "Coming soon";
+
 // Subscribe call to action. Hidden until the newsletter is public, for the
 // same reason as the homepage entry and the in-post form — see
 // NEWSLETTER_PUBLIC. A button in the header on every page is the most
@@ -65,6 +70,12 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
             </li>
           ))
         }
+        <li>
+          <span class="site-nav__soon" aria-disabled="true">
+            {resourcesLabel}
+            <span class="site-nav__soon-badge">{resourcesSoon}</span>
+          </span>
+        </li>
       </ul>
     </nav>
     {
