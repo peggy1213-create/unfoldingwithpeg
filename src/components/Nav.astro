@@ -29,8 +29,12 @@ const home = zh ? "/" : "/en/";
 const items = [
   { key: "/", href: home, label: zh ? "首頁" : "Home" },
   { key: "/posts/", href: `${base}/posts/`, label: zh ? "文章" : "Posts" },
-  { key: "/about/", href: `${base}/about/`, label: zh ? "關於" : "About" },
 ];
+const aboutItem = {
+  key: "/about/",
+  href: `${base}/about/`,
+  label: zh ? "關於" : "About",
+};
 
 const navLabel = zh ? "主導覽" : "Primary";
 
@@ -75,6 +79,14 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
             {resourcesLabel}
             <span class="site-nav__soon-badge">{resourcesSoon}</span>
           </span>
+        </li>
+        <li>
+          <a
+            href={aboutItem.href}
+            aria-current={route === aboutItem.key ? "page" : undefined}
+          >
+            {aboutItem.label}
+          </a>
         </li>
       </ul>
     </nav>
