@@ -60,7 +60,7 @@ Thalheimer 在 2018 年提出 LTEM，並在 2024 年 10 月更新至第 13 版�
 
 ![比較柯氏四層次與 LTEM 八個層級的資訊圖表，標示各層級作為學習遷移證據的強弱，並列出 LTEM 做得更好的八件事](./images/ltem-vs-four-levels.png)
 
-*圖片出自 Will Thalheimer 的文章 [It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/)。*
+*圖片來源，[It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/)。*
 
 ## 為什麼 LTEM 可能是更好的選擇，五個關鍵理由
 

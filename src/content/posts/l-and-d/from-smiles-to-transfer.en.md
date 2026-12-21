@@ -60,7 +60,7 @@ At the top sit the outcomes organizations want to see,
 
 ![Infographic comparing Kirkpatrick's four levels with LTEM's eight tiers, rating each tier as good, mediocre or poor evidence of transfer, and listing eight things LTEM does better](./images/ltem-vs-four-levels.png)
 
-*Image by Will Thalheimer, from [It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/).*
+*Image source, [It’s time to retire the Four Levels: the case for LTEM](https://www.linkedin.com/pulse/its-time-retire-four-levels-case-ltem-will-thalheimer-z9ywc/).*
 
 ## Five Reasons LTEM Might Be the Better Choice
 
