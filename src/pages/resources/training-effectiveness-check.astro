@@ -1,6 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TrainingCheckupTool from "../../components/resources/TrainingCheckupTool.astro";
+import { RESOURCES_PUBLIC } from "../../utils/flags";
+
+if (!RESOURCES_PUBLIC) return new Response("Not found", { status: 404 });
 ---
 
 <BaseLayout

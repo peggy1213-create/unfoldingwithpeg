@@ -9,6 +9,7 @@ import {
 import { renderCheckupReportEmail } from "../../../lib/newsletter/templates";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
 import type { Lang } from "../../../utils/i18n";
+import { RESOURCES_PUBLIC } from "../../../utils/flags";
 
 // Server-rendered: writes to D1 and sends mail, must run per request.
 export const prerender = false;
@@ -27,6 +28,8 @@ const MAX_COURSE_NAME_LENGTH = 200;
  * before this will touch the database or send anything.
  */
 export const POST: APIRoute = async ({ request }) => {
+  if (!RESOURCES_PUBLIC) return json(404, { ok: false });
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

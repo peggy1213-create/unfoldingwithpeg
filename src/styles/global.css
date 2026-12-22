@@ -687,6 +687,27 @@ a.uwp-tag:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
   color: var(--uwp-color-text);
   border-bottom-color: var(--uwp-color-accent);
 }
+.site-nav__soon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uwp-space-1);
+  padding: var(--uwp-space-1) 0;
+  font-family: var(--uwp-font-display); /* Noto Sans */
+  font-weight: var(--uwp-weight-medium);
+  color: var(--uwp-color-text-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+.site-nav__soon-badge {
+  font-family: var(--uwp-font-sans);
+  font-size: var(--uwp-text-xs);
+  font-weight: var(--uwp-weight-normal);
+  padding: 0 var(--uwp-space-2);
+  border-radius: 999px;
+  background-color: var(--uwp-color-surface-sunken);
+  color: var(--uwp-color-text-muted);
+  white-space: nowrap;
+}
 /* --- Footer ------------------------------------------------------------- */
 .site-footer {
   margin-top: var(--uwp-space-24);

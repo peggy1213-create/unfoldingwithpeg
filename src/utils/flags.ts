@@ -31,3 +31,13 @@
  * marked "NEWSLETTER (add back when NEWSLETTER_PUBLIC is true)" there.
  */
 export const NEWSLETTER_PUBLIC = true;
+
+/**
+ * Whether the resources section (/resources/, the training checkup and its
+ * API) is available. Off on the production site for now.
+ *
+ * On in `astro dev` and in the dev-site build, which sets PUBLIC_RESOURCES=1
+ * (scripts/deploy-dev.mjs). To publish it, set this to `true`.
+ */
+export const RESOURCES_PUBLIC =
+  import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";
