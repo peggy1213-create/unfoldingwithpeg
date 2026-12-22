@@ -25,6 +25,7 @@ const hasIssues =
 
   <!-- ==== 1. HERO ====================================================== -->
   <section class="wrap hero">
+    <div class="hero__text">
     <p class="hero__eyebrow">Learning experience design · Building products for the people who make learning happen</p>
     <h1>
       Designing learning journeys that
@@ -37,6 +38,7 @@ const hasIssues =
       <p>Peggy Hsieh · Learning Experience Designer · In-person &amp; Online Training Design · Edtech Product Strategy</p>
     </div>
     <a class="uwp-button uwp-button--accent hero__cta-inline" href="#work-with-me">Work with me</a>
+    </div>
     <div class="hero__visual" aria-hidden="true">
       <svg class="hero__motif" viewBox="0 0 260 260" aria-hidden="true">
         <path d="M15 200 C 60 85, 200 215, 245 55" fill="none" stroke="var(--uwp-color-accent)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" />
@@ -50,21 +52,26 @@ const hasIssues =
   <!-- ==== 2. WHAT I'M WORKING ON ==================================== -->
   <section id="working-on" class="wrap section">
     <div class="section__head">
-      <p class="section__kicker">What I'm working on</p>
+      <h2 class="home-h2">What I'm working on</h2>
     </div>
 
     <ul class="work-grid">
       <li class="work-card">
-        <p class="work-card__role">Learning Experience Design · 2022 – present</p>
-        <h3 class="work-card__title">TalentLabs</h3>
+        <p class="work-card__role">Solo build · shipped 2026</p>
+        <h3 class="work-card__title">
+          <a class="uwp-link" href="https://www.in-betweens.cc" target="_blank" rel="noopener noreferrer">in-betweens.cc →</a>
+        </h3>
         <p class="work-card__desc">
-          Empowering tech, business, and HR professionals by aligning corporate goals with learner needs. I lead learning experience design to create journeys that drive real behavioral change, not just motivation.
+          A solo-developed online Lenormand divination app. Built entirely from concept to launch using AI (primarily Claude), proving my ability to both define a clear product vision and independently execute it.
         </p>
         <ul class="work-card__tags">
-          <li><span class="uwp-tag uwp-tag--blue">B2B enterprise</span></li>
-          <li><span class="uwp-tag uwp-tag--blue">AI capability</span></li>
-          <li><span class="uwp-tag uwp-tag--outline">Learning design</span></li>
+          <li><span class="uwp-tag uwp-tag--blue">Solo build</span></li>
+          <li><span class="uwp-tag uwp-tag--blue">AI-assisted</span></li>
+          <li><span class="uwp-tag uwp-tag--outline">Web app</span></li>
         </ul>
+        <p class="work-card__link">
+          <a class="uwp-link" href="https://github.com/peggy1213-create" target="_blank" rel="noopener noreferrer">See more on GitHub →</a>
+        </p>
       </li>
 
       <li class="work-card">
@@ -83,29 +90,25 @@ const hasIssues =
       </li>
 
       <li class="work-card">
-        <p class="work-card__role">Solo build · shipped 2026</p>
-        <h3 class="work-card__title">
-          <a class="uwp-link" href="https://www.in-betweens.cc" target="_blank" rel="noopener noreferrer">in-betweens.cc →</a>
-        </h3>
+        <p class="work-card__role">Learning Experience Design · 2022 – present</p>
+        <h3 class="work-card__title">TalentLabs</h3>
         <p class="work-card__desc">
-          A solo-developed online Lenormand divination app. Built entirely from concept to launch using AI (primarily Claude), proving my ability to both define a clear product vision and independently execute it.
+          Empowering tech, business, and HR professionals by aligning corporate goals with learner needs. I lead learning experience design to create journeys that drive real behavioral change, not just motivation.
         </p>
         <ul class="work-card__tags">
-          <li><span class="uwp-tag uwp-tag--blue">Solo build</span></li>
-          <li><span class="uwp-tag uwp-tag--blue">AI-assisted</span></li>
-          <li><span class="uwp-tag uwp-tag--outline">Web app</span></li>
+          <li><span class="uwp-tag uwp-tag--blue">B2B enterprise</span></li>
+          <li><span class="uwp-tag uwp-tag--blue">AI capability</span></li>
+          <li><span class="uwp-tag uwp-tag--outline">Learning design</span></li>
         </ul>
-        <p class="work-card__link">
-          <a class="uwp-link" href="https://github.com/peggy1213-create" target="_blank" rel="noopener noreferrer">See more on GitHub →</a>
-        </p>
       </li>
     </ul>
   </section>
 
   <!-- ==== WHAT YOU CAN HIRE ME FOR ================================== -->
-  <section id="work-with-me" class="wrap section">
+  <section id="work-with-me" class="section services">
+    <div class="wrap services__grid">
     <div class="section__head">
-      <p class="section__kicker">What you can hire me for</p>
+      <h2 class="home-h2">What you can hire me for</h2>
       <p>Certified in Brinkerhoff High Performance Learning Journeys®</p>
     </div>
 
@@ -135,12 +138,13 @@ const hasIssues =
         </div>
       </li>
     </ol>
+    </div>
   </section>
 
   <!-- ==== 3. WRITING & MENTIONS ====================================== -->
   <section id="work-featured" class="wrap section">
     <div class="section__head">
-      <p class="section__kicker">Work & Featured</p>
+      <h2 class="home-h2">Features</h2>
     </div>
 
     <ul class="mention-list">
@@ -180,7 +184,7 @@ const hasIssues =
       >
         <div class="nl-home">
           <div>
-            <p class="section__kicker">Newsletter</p>
+            <h2 class="home-h2">Newsletter</h2>
             <p class="nl-home__desc">{nl.formBlurb}</p>
             {hasIssues && (
               <p class="nl-home__more">
@@ -198,10 +202,16 @@ const hasIssues =
 </BaseLayout>
 
 <style>
-  /* Hero: bold headline accent, CTA and illustration.
-     Scoped to this page only; .hero__eyebrow/.hero__lines
-     layout itself stays the shared design-system rules in global.css.
-     Mirrors the zh-TW homepage's hero treatment (src/pages/index.astro). */
+  /* Hero: text and the journey motif side by side, short enough that the
+     current work shows without scrolling on a laptop. */
+  .hero {
+    display: grid;
+    gap: var(--uwp-space-8);
+    align-items: center;
+    padding-block: var(--uwp-space-16) var(--uwp-space-12);
+  }
+  .hero h1 { font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem); line-height: 1.2; text-wrap: balance; }
+  .hero__tail { display: block; }
   .hero__highlight {
     position: relative;
     display: inline-block;
@@ -211,60 +221,89 @@ const hasIssues =
     position: absolute;
     left: -2px;
     right: -2px;
-    bottom: -0.3em;
+    bottom: -0.18em;
     width: calc(100% + 4px);
-    height: 0.5em;
+    height: 0.4em;
     pointer-events: none;
   }
   .hero__highlight-mark path { stroke: var(--uwp-color-accent); }
+  .hero__lines p { font-size: var(--uwp-text-lg); }
   .hero__cta-inline {
     display: inline-flex;
-    margin-top: var(--uwp-space-6);
+    margin-top: var(--uwp-space-8);
     border-radius: var(--uwp-radius-pill);
     box-shadow: var(--uwp-shadow-md);
   }
-  /* The headline/byline/CTA/motif now carry more visual weight than the old
-     name-only hero, so the generic hero padding leaves too much empty space
-     below the CTA before the next section starts. */
-  .hero { padding-block: var(--uwp-space-16) var(--uwp-space-8); }
-  .hero__visual { margin-top: var(--uwp-space-2); }
-  /* The motif already reads as a section break, so the next section
-     doesn't need its usual full top padding on top of it. */
-  .hero + .section { padding-top: var(--uwp-space-6); }
-  .hero__motif {
-    display: block;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 11rem;
-    height: auto;
-  }
-  /* The upper-right offset only has room on wider screens; on narrow
-     viewports it would push the motif past the edge. */
-  @media (min-width: 48rem) {
-    .hero__motif { transform: translate(8rem, -2rem); }
+  .hero__visual { display: none; }
+  .hero__motif { display: block; width: 100%; height: auto; }
+  @media (min-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .hero__visual { display: block; }
   }
 
+  .home-h2 {
+    margin: 0;
+    font-size: var(--uwp-text-2xl);
+  }
+  .home-h2::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 4px;
+    margin-bottom: var(--uwp-space-4);
+    border-radius: 2px;
+    background: var(--uwp-color-accent);
+  }
+
+  /* Current work: three stops on one dotted path, not three boxes. */
+  .hero + .section { padding-top: 0; }
   .work-grid {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--uwp-space-6);
-  }
-  @media (min-width: 48rem) {
-    .work-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+    gap: var(--uwp-space-10);
   }
   .work-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--uwp-space-3);
-    padding: var(--uwp-space-6);
-    border: 1px solid var(--uwp-color-border-subtle);
-    border-radius: var(--uwp-radius-lg, 12px);
-    background: var(--uwp-color-surface, transparent);
+    padding-left: var(--uwp-space-8);
+  }
+  .work-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--uwp-color-primary-solid);
+  }
+  .work-card:nth-child(n + 2)::before { background: var(--uwp-color-accent); }
+  .work-card::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 1.5rem;
+    bottom: calc(-1 * var(--uwp-space-10) + 0.5rem);
+    border-left: 2px dotted var(--uwp-color-accent);
+  }
+  .work-card:last-child::after { display: none; }
+  @media (min-width: 48rem) {
+    .work-grid { grid-template-columns: repeat(3, 1fr); gap: var(--uwp-space-8); }
+    .work-card { padding: var(--uwp-space-10) 0 0; }
+    .work-card::before { top: 0; }
+    .work-card::after {
+      left: 22px;
+      right: calc(-1 * var(--uwp-space-8) + 8px);
+      top: 6px;
+      bottom: auto;
+      border-left: 0;
+      border-top: 2px dotted var(--uwp-color-accent);
+    }
   }
   .work-card__role {
     font-size: var(--uwp-text-sm);
@@ -272,7 +311,7 @@ const hasIssues =
     margin: 0;
   }
   .work-card__title {
-    font-size: var(--uwp-text-xl);
+    font-size: var(--uwp-text-2xl);
     margin: 0;
   }
   .work-card__desc {
@@ -292,34 +331,42 @@ const hasIssues =
     padding-top: var(--uwp-space-2);
     font-size: var(--uwp-text-sm);
   }
-  /* What you can hire me for — hairline rows rather than more cards, so the section
-     reads as a menu of services and not a third grid of the same box. */
+
+  /* Services: the one full-width band on the page, so the offer stands out. */
+  .section.services {
+    background: var(--uwp-color-surface-sunken);
+    padding-block: var(--uwp-space-16);
+  }
+  .services + .section { padding-top: var(--uwp-space-16); }
+  .services__grid { display: grid; gap: var(--uwp-space-8); }
+  .services .section__head { margin: 0; }
+  @media (min-width: 60rem) {
+    .services__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      gap: var(--uwp-space-12);
+    }
+  }
   .offer-list {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--uwp-color-border-subtle);
   }
   .offer {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--uwp-space-2);
-    padding-block: var(--uwp-space-5);
-    border-bottom: 1px solid var(--uwp-color-border-subtle);
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--uwp-space-4);
+    padding-block: var(--uwp-space-6);
+    border-top: 1px solid var(--uwp-color-border);
   }
-  @media (min-width: 48rem) {
-    .offer {
-      grid-template-columns: 6rem minmax(0, 1fr);
-      gap: var(--uwp-space-6);
-      align-items: baseline;
-      padding-block: var(--uwp-space-6);
-    }
-  }
+  .offer:first-child { border-top: 0; padding-top: 0; }
+  .offer:last-child { padding-bottom: 0; }
   .offer__n {
     margin: 0;
-    font-size: var(--uwp-text-sm);
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-2xl);
+    line-height: 1.3;
     color: var(--uwp-color-accent-emphasis);
-    font-weight: var(--uwp-weight-semibold);
+    font-weight: var(--uwp-weight-bold);
   }
   .offer__body {
     display: flex;
@@ -341,37 +388,18 @@ const hasIssues =
     color: var(--uwp-color-text-muted);
   }
 
+  /* Featured links: a quiet index, lighter than everything above it. */
   .mention-list {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--uwp-space-4);
+    border-top: 1px solid var(--uwp-color-border-subtle);
   }
   .mention-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--uwp-space-1);
-    padding: var(--uwp-space-5) var(--uwp-space-6);
-    border: 1px solid var(--uwp-color-border-subtle);
-    border-radius: var(--uwp-radius-lg, 12px);
-    background: var(--uwp-color-surface, transparent);
-  }
-  .mention-item__source {
-    font-size: var(--uwp-text-xs);
-    font-weight: var(--uwp-weight-medium);
-    color: var(--uwp-color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    padding-block: var(--uwp-space-4);
+    border-bottom: 1px solid var(--uwp-color-border-subtle);
   }
   .mention-item__title {
-    font-size: var(--uwp-text-sm);
     font-weight: var(--uwp-weight-semibold);
-  }
-  .mention-item__desc {
-    color: var(--uwp-color-text-muted);
-    margin: 0;
-    font-size: var(--uwp-text-sm);
   }
 </style>
