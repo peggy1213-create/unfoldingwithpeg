@@ -13,7 +13,8 @@ const zh = lang === "zh-TW";
 // a jump link to an anchor that is not rendered would scroll nowhere.
 const items = [
   { id: "working-on", label: zh ? "目前在做的" : "What I'm working on" },
-  { id: "work-featured", label: "Work & Featured" },
+  { id: "work-with-me", label: zh ? "可以找我做" : "What you can hire me for" },
+  { id: "work-featured", label: "Features" },
   ...(NEWSLETTER_PUBLIC
     ? [{ id: "newsletter", label: zh ? "電子報" : "Newsletter" }]
     : []),
