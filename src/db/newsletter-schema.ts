@@ -343,3 +343,44 @@ export const quizResponses = sqliteTable(
   },
   (table) => [index("quiz_responses_quiz_created").on(table.quiz, table.created_at)],
 );
+
+// ===========================================================================
+// Checkup reports
+// ===========================================================================
+//
+// One row per submission of the Learning Transfer Check
+// (src/components/resources/TrainingCheckupTool.astro). Unlike quizResponses
+// above, this one DOES carry an email address: the whole point is a
+// "view your report again" link mailed to the person who answered, so the
+// token here is a credential (same shape as the newsletter's own tokens) and
+// not just a row id.
+//
+// Deliberately NOT a foreign key to `subscribers`: unsubscribing from the
+// newsletter later must not break a link to a report someone already has
+// saved or printed.
+
+export const checkupReports = sqliteTable(
+  "checkup_reports",
+  {
+    id: text("id").primaryKey(),
+    // Unguessable — see src/lib/newsletter/tokens.ts generateToken(). This is
+    // what the emailed link carries; anyone holding it can view that report,
+    // the same trust model as the confirmation and unsubscribe links.
+    token: text("token").notNull().unique(),
+    email: text("email").notNull(),
+    lang: text("lang", { enum: ["zh-TW", "en"] }).notNull(),
+    course_name: text("course_name"),
+    stakes: text("stakes", { enum: ["routine", "high"] })
+      .notNull()
+      .default("routine"),
+    // 0–2 each, matching the quiz's own option scores.
+    q1: integer("q1").notNull(),
+    q2: integer("q2").notNull(),
+    q3: integer("q3").notNull(),
+    q4: integer("q4").notNull(),
+    created_at: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (table) => [index("checkup_reports_email_created").on(table.email, table.created_at)],
+);

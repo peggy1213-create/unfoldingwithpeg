@@ -58,9 +58,64 @@ async function fetchWithSnsFixup(
   return handle(request, env, ctx);
 }
 
+/**
+ * Password gate for the whole dev site. Active only where SITE_GATE is set
+ * (env.staging in wrangler.jsonc), and fails closed until SITE_PASSWORD has been
+ * set with `wrangler secret put SITE_PASSWORD --env staging`. The dev site has
+ * none of the live site's Cloudflare Access rules, so without this its private
+ * pages would be open to anyone.
+ */
+function gate(request: Request, password: unknown): Response | null {
+  if (typeof password !== "string" || password.length === 0) {
+    return new Response("Dev site password is not set.", { status: 503 });
+  }
+  const match = /^Basic\s+(.+)$/i.exec(request.headers.get("Authorization") ?? "");
+  if (match) {
+    try {
+      const decoded = atob(match[1]);
+      if (decoded.slice(decoded.indexOf(":") + 1) === password) return null;
+    } catch {
+      // Not valid base64: fall through to the challenge.
+    }
+  }
+  return new Response("Authentication required.", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="Dev site", charset="UTF-8"' },
+  });
+}
+
+async function fetchSite(request: Request, env: Env, ctx: ExecutionContext) {
+  const vars = env as unknown as Record<string, unknown>;
+  // Localhost is Astro's prerender server during the build, which renders pages
+  // through this Worker. A request from the internet cannot carry that hostname.
+  const { hostname } = new URL(request.url);
+  if (!vars.SITE_GATE || hostname === "localhost" || hostname === "127.0.0.1") {
+    return fetchWithSnsFixup(request, env, ctx);
+  }
+
+  const refused = gate(request, vars.SITE_PASSWORD);
+  if (refused) return refused;
+
+  let response: Response | undefined;
+  if (request.method === "GET" || request.method === "HEAD") {
+    const assets = vars.ASSETS as Fetcher | undefined;
+    const asset = await assets?.fetch(request.clone());
+    if (asset && asset.status !== 404) response = asset;
+  }
+  response ??= await fetchWithSnsFixup(request, env, ctx);
+
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   /** The Astro app, reached through the fix-up above. */
-  fetch: fetchWithSnsFixup,
+  fetch: fetchSite,
 
   /**
    * Newsletter sender, fired by the cron trigger in wrangler.jsonc.

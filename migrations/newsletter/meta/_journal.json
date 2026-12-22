@@ -43,6 +43,13 @@
       "when": 1797596412233,
       "tag": "0005_add_quiz_responses",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797891758627,
+      "tag": "0006_classy_romulus",
+      "breakpoints": true
     }
   ]
 }
