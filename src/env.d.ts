@@ -8,6 +8,8 @@ interface ImportMetaEnv {
    * is a Worker secret and never reaches the client.
    */
   readonly PUBLIC_TURNSTILE_SITE_KEY?: string;
+  /** "1" turns the resources section on in a built site (the dev site). */
+  readonly PUBLIC_RESOURCES?: string;
 }
 
 interface ImportMeta {

@@ -7,6 +7,9 @@ import TrainingCheckupTool from "../../../components/resources/TrainingCheckupTo
 import { getNewsletterDb } from "../../../db";
 import { getCheckupReportByToken } from "../../../lib/newsletter/queries";
 import { isWellFormedToken } from "../../../lib/newsletter/tokens";
+import { RESOURCES_PUBLIC } from "../../../utils/flags";
+
+if (!RESOURCES_PUBLIC) return new Response("Not found", { status: 404 });
 
 /**
  * Permalink mailed by /api/checkup/save.ts: "view your report again".
