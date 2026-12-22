@@ -117,6 +117,7 @@
 | 76 | 燈號 | 紅燈｜高機率「無法學以致用」 | Red Light \| High risk of “taught, not used” |
 | 77 | 標題 | 目前設計容易停留在出席與滿意度 | Too reliant on attendance and satisfaction scores |
 | 78 | 說明 | 你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。 | Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won’t prove that training changed performance. |
+| 78b | 說明（兩項皆非 0 分） | 四個面向目前都只做到一部分，整體還不夠扎實。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。 | All four areas are only partly covered so far. Relying on completion or satisfaction ratings alone won’t prove that training changed performance. |
 | 79 | 下一步標題 | 下一步建議：做完整的成效評估規劃 | Recommended Next Step: Plan a Full Evaluation |
 | 80 | 下一步內容 | 重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
 | 81 | 下一步標題（一般課程） | 下一步建議：先補上缺口 | Recommended Next Step: Fix the Gaps First |
