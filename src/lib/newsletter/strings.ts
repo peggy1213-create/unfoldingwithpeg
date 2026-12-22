@@ -51,6 +51,13 @@ export const EMAIL_STRINGS = {
     confirmInvalidBody:
       "確認連結只能使用一次，也可能已經過期。請回到訂閱頁面重新送出一次。",
 
+    // --- Checkup report email ---
+    checkupReportSubject: "你的培訓成效快速檢測報告",
+    checkupReportHeading: "報告已經準備好了",
+    checkupReportBody:
+      "這是你剛剛完成的培訓成效快速檢測結果，收藏這封信，之後隨時可以回來查看或下載 PDF。",
+    checkupReportCta: "查看我的報告 →",
+
     // --- Unsubscribe ---
     unsubHeading: "取消訂閱",
     unsubConfirmBody: "確定要取消訂閱嗎？你將不再收到這份電子報。",
@@ -104,7 +111,7 @@ export const EMAIL_STRINGS = {
 
     // --- Signup outcomes ---
     signupOk: "Check your inbox and click the link in the confirmation email.",
-    signupInvalid: "That email address doesn't look right — please check it.",
+    signupInvalid: "That email address doesn't look right. Please check it.",
     signupBotCheck:
       "That check didn't pass. Please refresh the page and try again.",
     signupRateLimited: "Too many requests. Please try again shortly.",
@@ -116,12 +123,19 @@ export const EMAIL_STRINGS = {
     confirmBody: "Click the button below to confirm your subscription.",
     confirmCta: "Confirm subscription",
     confirmIgnore:
-      "If this wasn't you, just ignore this email — nothing will happen.",
+      "If this wasn't you, just ignore this email. Nothing will happen.",
     confirmedHeading: "You're subscribed 🎉",
     confirmedBody: "Thank you. The next issue will land in your inbox.",
     confirmInvalidHeading: "That link has expired",
     confirmInvalidBody:
       "Confirmation links work once and may time out. Please sign up again from the newsletter page.",
+
+    // --- Checkup report email ---
+    checkupReportSubject: "Your Learning Transfer Check report",
+    checkupReportHeading: "Your report is ready",
+    checkupReportBody:
+      "Here's the result from the Learning Transfer Check you just completed. Keep this email so you can come back and view or download the PDF anytime.",
+    checkupReportCta: "View my report →",
 
     // --- Unsubscribe ---
     unsubHeading: "Unsubscribe",
@@ -139,7 +153,7 @@ export const EMAIL_STRINGS = {
     unsubDoneBody: "You won't receive the newsletter again. Thanks for reading.",
     unsubInvalidHeading: "That link isn't valid",
     unsubInvalidBody:
-      "No matching subscription found — you may already have unsubscribed.",
+      "No matching subscription found. You may already have unsubscribed.",
 
     // --- Preferences ---
     prefsHeading: "Newsletter preferences",
@@ -171,7 +185,10 @@ export function strings(lang: Lang): NewsletterStrings {
 // ---------------------------------------------------------------------------
 
 /** Canonical site origin. Matches `site` in astro.config.mjs. */
-export const ORIGIN = "https://studiounfolding.cc";
+// PUBLIC_SITE_ORIGIN is set only when building the dev site, so that its
+// emailed links point back at itself rather than at the live site.
+export const ORIGIN: string =
+  import.meta.env.PUBLIC_SITE_ORIGIN || "https://studiounfolding.cc";
 
 /**
  * Envelope and header addresses.
@@ -190,6 +207,11 @@ export const SENDER = {
 
 export function confirmUrl(token: string): string {
   return `${ORIGIN}/newsletter/confirm/?token=${token}`;
+}
+
+/** Permalink to a saved Learning Transfer Check report. */
+export function checkupReportUrl(token: string): string {
+  return `${ORIGIN}/resources/training-effectiveness-check/report/?token=${token}`;
 }
 
 /**

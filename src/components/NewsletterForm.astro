@@ -30,12 +30,27 @@ interface Props {
    * So this must be deployed before TURNSTILE_SECRET_KEY is set, never after.
    */
   turnstileSiteKey?: string;
+  /**
+   * Overrides the submit button's label (default: t.formSubmit, "Subscribe").
+   * For a gated-content use (e.g. "unlock this PDF") where the form is doing
+   * double duty and shouldn't read like a plain newsletter signup button.
+   */
+  submitLabel?: string;
+  /**
+   * Overrides the consent line under the form (default: t.formConsent, the
+   * plain "you'll get a confirmation email" disclosure). For a gated-content
+   * use, where the email also unlocks something besides subscribing — say so
+   * honestly instead of using copy written for a plain newsletter signup.
+   */
+  consentText?: string;
 }
 
 const {
   lang,
   compact = false,
   turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
+  submitLabel,
+  consentText,
 } = Astro.props;
 const t = strings(lang);
 
@@ -116,7 +131,7 @@ const trapId = `nl-website-${variant}`;
       type="submit"
       data-newsletter-submit
     >
-      {t.formSubmit}
+      {submitLabel ?? t.formSubmit}
     </button>
   </form>
 
@@ -131,7 +146,7 @@ const trapId = `nl-website-${variant}`;
   </p>
 
   <p class="nl__consent">
-    {t.formConsent} <a class="uwp-link" href={privacyHref}>{t.formPrivacyLink}</a>
+    {consentText ?? t.formConsent} <a class="uwp-link" href={privacyHref}>{t.formPrivacyLink}</a>
   </p>
 </section>
 
@@ -187,10 +202,17 @@ const trapId = `nl-website-${variant}`;
         }
 
         try {
+          const formData = new FormData(form);
+          // Captured before reset() clears the field below — an embedding
+          // page (e.g. a gated download) that needs to know who just
+          // subscribed has no other way to get it, since the event fires
+          // after the form is already cleared and hidden.
+          const email = String(formData.get("email") ?? "");
+
           const res = await fetch(form.action, {
             method: "POST",
             headers: { Accept: "application/json" },
-            body: new FormData(form),
+            body: formData,
           });
           const data = (await res.json()) as { ok?: boolean; message?: string };
 
@@ -198,6 +220,11 @@ const trapId = `nl-website-${variant}`;
           if (data.ok) {
             form.reset();
             form.hidden = true;
+            // Lets an embedding page (e.g. a gated download) react to a
+            // successful signup without parsing the response itself.
+            root?.dispatchEvent(
+              new CustomEvent("newsletter:subscribed", { detail: { email } }),
+            );
           }
         } catch {
           // Network failure, or a response that was not JSON. Report it in the

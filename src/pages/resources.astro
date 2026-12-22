@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const lang = "zh-TW";
+
+const resources = [
+  {
+    href: "/resources/training-effectiveness-check/",
+    audience: "適用於企業／組織培訓。",
+    title: "培訓成效快速檢測",
+    text: "回答 4 個問題，讓你知道你內訓課程是否需要進一步調整。",
+    tag: "學習成效評估",
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title="資源"
+  description="給學習與人才發展工作者的工具和資源，從學習遷移設計出發。"
+>
+  <div class="wrap resources-page">
+    <header class="resources-page__head">
+      <h1>資源</h1>
+      <p>給學習與人才發展工作者的工具和資源，陸續更新中。</p>
+    </header>
+
+    <div class="resources-page__grid">
+      {
+        resources.map((r) => (
+          <a class="card-link" href={r.href}>
+            <article class="uwp-card uwp-card--outlined uwp-card--interactive">
+              <div class="uwp-card__body">
+                <span class="uwp-tag uwp-tag--blue">{r.tag}</span>
+                <h2 class="uwp-card__title">{r.title}</h2>
+                <p class="uwp-card__text">{r.text}</p>
+                <p class="resources-page__audience">{r.audience}</p>
+              </div>
+              <div class="uwp-card__footer">
+                <span class="uwp-link uwp-link--standalone">
+                  開始檢測 <span class="uwp-link__arrow">→</span>
+                </span>
+              </div>
+            </article>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .resources-page { padding-block: var(--uwp-space-12) var(--uwp-space-16); }
+  .resources-page__head h1 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-3xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .resources-page__head p {
+    color: var(--uwp-color-text-muted);
+    max-width: var(--uwp-measure);
+    margin: 0 0 var(--uwp-space-10);
+  }
+  .resources-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--uwp-space-5);
+  }
+  .resources-page__grid .uwp-card__body { gap: var(--uwp-space-2); }
+  .resources-page__grid .uwp-tag { align-self: flex-start; }
+  .resources-page__grid .uwp-card__footer { justify-content: flex-end; }
+  .resources-page__audience {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    margin: 0;
+  }
+</style>

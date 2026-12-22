@@ -12,6 +12,7 @@ import {
 import {
   ORIGIN,
   SENDER,
+  checkupReportUrl,
   confirmUrl,
   preferencesUrl,
   strings,
@@ -238,6 +239,48 @@ ${button(url, t.confirmCta)}
   return {
     subject: t.confirmSubject,
     html: shell({ lang, preheader: t.confirmBody, bodyHtml, footerHtml }),
+    text,
+  };
+}
+
+/**
+ * "Here's your report" email for the Learning Transfer Check.
+ *
+ * Carries no unsubscribe link for the same reason the confirmation email
+ * doesn't: this fires on the same request as the newsletter signup, before
+ * that signup is even confirmed, so the recipient isn't an active subscriber
+ * yet. The link it carries is a bearer token (see checkup_reports.token) —
+ * holding it is what proves the report is yours, same trust model as the
+ * confirmation link.
+ */
+export function renderCheckupReportEmail(
+  lang: Lang,
+  reportToken: string,
+): RenderedEmail {
+  const t = strings(lang);
+  const url = checkupReportUrl(reportToken);
+
+  const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.checkupReportHeading)}</h1>
+<p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.checkupReportBody)}</p>
+${button(url, t.checkupReportCta)}`;
+
+  const footerHtml = `<p style="margin:0 0 ${SPACE[1]};">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
+<p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
+
+  const text = [
+    t.checkupReportHeading,
+    "",
+    t.checkupReportBody,
+    "",
+    url,
+    "",
+    "—",
+    `unfolding with Peg · ${ORIGIN}/`,
+  ].join("\n");
+
+  return {
+    subject: t.checkupReportSubject,
+    html: shell({ lang, preheader: t.checkupReportBody, bodyHtml, footerHtml }),
     text,
   };
 }

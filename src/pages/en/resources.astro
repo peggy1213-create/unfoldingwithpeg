@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const lang = "en";
+
+const resources = [
+  {
+    href: "/en/resources/training-effectiveness-check/",
+    audience: "For organizational training.",
+    title: "Learning Transfer Check",
+    text: "Answer 4 questions to find out whether your in-house course needs adjusting.",
+    tag: "Learning evaluation",
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title="Resources"
+  description="Tools and resources for L&D and talent-development practitioners, grounded in learning-transfer design."
+>
+  <div class="wrap resources-page">
+    <header class="resources-page__head">
+      <h1>Resources</h1>
+      <p>Tools and resources for L&D and talent-development practitioners. More to come.</p>
+    </header>
+
+    <div class="resources-page__grid">
+      {
+        resources.map((r) => (
+          <a class="card-link" href={r.href}>
+            <article class="uwp-card uwp-card--outlined uwp-card--interactive">
+              <div class="uwp-card__body">
+                <span class="uwp-tag uwp-tag--blue">{r.tag}</span>
+                <h2 class="uwp-card__title">{r.title}</h2>
+                <p class="uwp-card__text">{r.text}</p>
+                <p class="resources-page__audience">{r.audience}</p>
+              </div>
+              <div class="uwp-card__footer">
+                <span class="uwp-link uwp-link--standalone">
+                  Get Started <span class="uwp-link__arrow">→</span>
+                </span>
+              </div>
+            </article>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .resources-page { padding-block: var(--uwp-space-12) var(--uwp-space-16); }
+  .resources-page__head h1 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-3xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .resources-page__head p {
+    color: var(--uwp-color-text-muted);
+    max-width: var(--uwp-measure);
+    margin: 0 0 var(--uwp-space-10);
+  }
+  .resources-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--uwp-space-5);
+  }
+  .resources-page__grid .uwp-card__body { gap: var(--uwp-space-2); }
+  .resources-page__grid .uwp-tag { align-self: flex-start; }
+  .resources-page__grid .uwp-card__footer { justify-content: flex-end; }
+  .resources-page__audience {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    margin: 0;
+  }
+</style>

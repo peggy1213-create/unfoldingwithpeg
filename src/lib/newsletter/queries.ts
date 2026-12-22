@@ -1,6 +1,7 @@
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import {
   campaigns,
+  checkupReports,
   deliveries,
   emailEvents,
   subscribers,
@@ -736,4 +737,83 @@ export async function getStalePending(db: Db, olderThanIso: string) {
         sql`${subscribers.confirm_token} IS NOT NULL`,
       ),
     );
+}
+
+// ---------------------------------------------------------------------------
+// Checkup reports
+// ---------------------------------------------------------------------------
+
+export interface SaveCheckupReportInput {
+  email: string;
+  lang: Lang;
+  courseName: string | null;
+  stakes: "routine" | "high";
+  q1: number;
+  q2: number;
+  q3: number;
+  q4: number;
+}
+
+/** How many reports one address can be sent in any 24 hours. */
+export const MAX_CHECKUP_REPORTS_PER_DAY = 3;
+
+/**
+ * Persist one Learning Transfer Check submission and return its access
+ * token, or null when this address has reached the daily limit. Each saved row
+ * sends one email, and the save endpoint has no bot check of its own, so the
+ * limit is what stops it being used to flood an inbox.
+ *
+ * The count and the insert are one statement, so a burst of simultaneous
+ * requests cannot all pass the check before any of them has written.
+ *
+ * Otherwise always a fresh row — unlike `startSignup`, there is no identity to
+ * upsert against: the same person retaking the quiz with a different answer
+ * gets a new, independent report rather than overwriting the last one.
+ */
+export async function saveCheckupReport(
+  db: Db,
+  input: SaveCheckupReportInput,
+): Promise<string | null> {
+  const token = generateToken();
+  const now = new Date();
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const result = await db.run(sql`
+    INSERT INTO ${checkupReports}
+      (id, token, email, lang, course_name, stakes, q1, q2, q3, q4, created_at)
+    SELECT ${crypto.randomUUID()}, ${token}, ${input.email}, ${input.lang},
+      ${input.courseName}, ${input.stakes}, ${input.q1}, ${input.q2},
+      ${input.q3}, ${input.q4}, ${now.toISOString()}
+    WHERE (
+      SELECT COUNT(*) FROM ${checkupReports}
+      WHERE email = ${input.email} AND created_at > ${dayAgo}
+    ) < ${MAX_CHECKUP_REPORTS_PER_DAY}
+  `);
+  return result.meta.changes > 0 ? token : null;
+}
+
+/** Look up a saved report by its bearer token, for the report page. */
+export async function getCheckupReportByToken(db: Db, token: string) {
+  return db
+    .select()
+    .from(checkupReports)
+    .where(eq(checkupReports.token, token))
+    .then((r) => r[0] ?? null);
+}
+
+/**
+ * Whether this email has an existing subscriber row (pending or otherwise).
+ *
+ * The checkup-report save endpoint requires this before it will persist a
+ * report or send the "here's your report" email: the newsletter signup
+ * (Turnstile-gated) always runs first and creates this row, so requiring it
+ * here stops the report endpoint — which has no bot check of its own — from
+ * being used on its own to spam an arbitrary address.
+ */
+export async function hasSubscriberRow(db: Db, email: string): Promise<boolean> {
+  const row = await db
+    .select({ id: subscribers.id })
+    .from(subscribers)
+    .where(eq(subscribers.email, email))
+    .then((r) => r[0]);
+  return row !== undefined;
 }

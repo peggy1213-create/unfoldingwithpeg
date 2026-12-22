@@ -5,6 +5,7 @@ import {
 } from "../../../lib/newsletter/issue-body";
 import {
   personalize,
+  renderCheckupReportEmail,
   renderConfirmationEmail,
 } from "../../../lib/newsletter/templates";
 import type { Lang } from "../../../utils/i18n";
@@ -124,6 +125,16 @@ export async function listPreviews(): Promise<PreviewItem[]> {
   }
 
   for (const lang of ["zh-TW", "en"] as Lang[]) {
+    items.push({
+      id: `checkup-report.${lang}`,
+      label: lang === "zh-TW" ? "檢測報告信" : "Checkup report email",
+      lang,
+      source: "confirmation",
+      subject: renderCheckupReportEmail(lang, DEMO_TOKEN).subject,
+    });
+  }
+
+  for (const lang of ["zh-TW", "en"] as Lang[]) {
     const entry = sampleEntry(lang);
     items.push({
       id: `sample.${lang}`,
@@ -163,6 +174,10 @@ export async function renderPreview(
 
   if (kind === "confirm" && isLang) {
     return renderConfirmationEmail(lang, DEMO_TOKEN);
+  }
+
+  if (kind === "checkup-report" && isLang) {
+    return renderCheckupReportEmail(lang, DEMO_TOKEN);
   }
 
   if (kind === "sample" && isLang) {

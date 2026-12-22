@@ -72,5 +72,43 @@
 			"database_id": "e68f0c52-61ed-445a-bd87-9d443f72a1ac",
 			"migrations_dir": "migrations/newsletter"
 		}
-	]
+	],
+
+	// The dev site: a separate Worker with its own empty databases. Build with
+	// CLOUDFLARE_ENV=staging, then `wrangler deploy` (see `npm run deploy:dev`).
+	// Environments do not inherit bindings or vars, so everything is repeated.
+	"env": {
+		"staging": {
+			"name": "unfoldingwithpeg-dev",
+			// Only the custom domain: the workers.dev address is switched off.
+			"workers_dev": false,
+			"routes": [
+				{ "pattern": "dev.studiounfolding.cc", "custom_domain": true }
+			],
+			// No cron: the dev site never sends a campaign or scheduled email.
+			"triggers": { "crons": [] },
+			// Every request, static files included, goes through the password
+			// gate in src/worker.ts.
+			"assets": { "run_worker_first": true },
+			"vars": {
+				"SITE_GATE": "1",
+				// Cloudflare's published always-pass Turnstile test secret.
+				"TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA"
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "job-tracker-dev",
+					"database_id": "4634134d-e4bb-467d-99d9-d8e55e56586d",
+					"migrations_dir": "migrations/tracker"
+				},
+				{
+					"binding": "NEWSLETTER_DB",
+					"database_name": "newsletter-dev",
+					"database_id": "bf32236a-6371-4ecd-9def-8dfdcfd07195",
+					"migrations_dir": "migrations/newsletter"
+				}
+			]
+		}
+	}
 }

@@ -1,0 +1,73 @@
+---
+// Server-rendered: looks up a token in D1 on every request.
+export const prerender = false;
+
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import TrainingCheckupTool from "../../../components/resources/TrainingCheckupTool.astro";
+import { getNewsletterDb } from "../../../db";
+import { getCheckupReportByToken } from "../../../lib/newsletter/queries";
+import { isWellFormedToken } from "../../../lib/newsletter/tokens";
+
+/**
+ * Permalink mailed by /api/checkup/save.ts: "view your report again".
+ *
+ * Rendered in the language the report was submitted in, read from the saved
+ * row rather than this route's own locale — same reasoning as
+ * src/pages/newsletter/confirm.astro. There is no form here and nothing to
+ * post; the token in the URL is itself the only input.
+ */
+const token = Astro.url.searchParams.get("token") ?? "";
+
+const report = isWellFormedToken(token)
+  ? await getCheckupReportByToken(getNewsletterDb(), token)
+  : null;
+
+const lang = report?.lang ?? "zh-TW";
+const zh = lang === "zh-TW";
+
+const title = zh
+  ? report
+    ? "你的培訓成效快速檢測報告"
+    : "找不到這份報告"
+  : report
+    ? "Your Learning Transfer Check Report"
+    : "Report Not Found";
+const description = zh
+  ? "你先前完成的培訓成效快速檢測結果。"
+  : "The result of the Learning Transfer Check you completed earlier.";
+---
+
+<BaseLayout lang={lang} title={title} description={description} noindex noLocalePair>
+  {
+    report ? (
+      <TrainingCheckupTool
+        lang={lang}
+        prefill={{
+          courseName: report.course_name,
+          stakes: report.stakes,
+          q1: report.q1,
+          q2: report.q2,
+          q3: report.q3,
+          q4: report.q4,
+        }}
+      />
+    ) : (
+      <div class="wrap nl-status">
+        <h1>{zh ? "這個連結已失效" : "This link is no longer valid"}</h1>
+        <p>
+          {zh
+            ? "找不到這份報告，連結可能已經失效。請回到檢測頁面重新填寫一次。"
+            : "This report couldn't be found. The link may be invalid. Please retake the check from its page."}
+        </p>
+        <p class="nl-status__actions">
+          <a
+            class="uwp-button uwp-button--secondary"
+            href={zh ? "/resources/training-effectiveness-check/" : "/en/resources/training-effectiveness-check/"}
+          >
+            {zh ? "重新開始檢測" : "Retake the check"}
+          </a>
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>

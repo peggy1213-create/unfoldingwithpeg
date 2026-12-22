@@ -1,0 +1,1757 @@
+---
+import NewsletterForm from "../NewsletterForm.astro";
+
+interface Props {
+  lang: "zh-TW" | "en";
+  /**
+   * Renders straight to an already-unlocked result screen instead of the
+   * intro, for the saved-report permalink (src/pages/resources/
+   * training-effectiveness-check/report.astro). Scores are 0–2, matching the
+   * quiz's own option scores.
+   */
+  prefill?: {
+    courseName: string | null;
+    stakes: "routine" | "high";
+    q1: number;
+    q2: number;
+    q3: number;
+    q4: number;
+  } | null;
+}
+
+const { lang, prefill = null } = Astro.props;
+const prefillBlob = prefill ? JSON.stringify(prefill) : null;
+const zh = lang === "zh-TW";
+
+// Static chrome: labels that don't change with quiz state. Rendered directly
+// by Astro so they're part of the page's real markup (and indexable text),
+// not reconstructed by the client script.
+const t = zh
+  ? {
+      eyebrow: "",
+      stepBefore: "",
+      stepOf: (n: number) => `第 ${n} / 4 題`,
+      stepResult: "診斷結果",
+      h1: "培訓成效快速檢測",
+      lead: "回答 4 個問題，讓你知道你內訓課程是否需要進一步調整。",
+      audience: "適用於企業／組織培訓。",
+      timing: "適合在設計課程時，或再次開課前檢視使用。",
+      courseLabel: "課程／培訓名稱（選填）",
+      coursePlaceholder: "例如：新進主管回饋技巧工作坊",
+      stakesLabel: "這是一般例行課程，還是重要或高成本的培訓？",
+      stakesRoutineTitle: "一般例行課程",
+      stakesRoutineSub: "規模小、成本低，影響範圍有限",
+      stakesHighTitle: "高預算／重點專案",
+      stakesHighSub: "具策略重要性，或投入成本高",
+      startBtn: "開始檢測 →",
+      exampleShow: "▸ 看一個客訴課範例",
+      exampleHide: "▾ 隱藏客訴課範例",
+      prevBtn: "← 上一步",
+      nextBtn: "下一題 →",
+      lastNextBtn: "查看診斷結果 →",
+      courseFallback: "未命名課程",
+      typeLabel: "類型",
+      courseFieldLabel: "課程",
+      gateTitle: "解鎖你的完整診斷報告",
+      gateSub: "輸入 Email，立即解鎖個人化 PDF 報告，並取得需加強項目的專屬建議。",
+      gatePerks: ["4 項指標的詳細評分", "需加強的 1–2 項專屬建議", "可下載、列印的 PDF 版本"],
+      unlockCta: "解鎖我的報告 →",
+      gateConsent: "確認 Email 後，也會收到我的每週電子報（可隨時取消）。",
+      printEyebrow: "培訓成效快速檢測報告",
+      unlockedSub: "報告連結會寄到你的信箱。確認 Email 後，也會收到我的每週電子報。",
+      downloadBtn: "下載／列印 PDF",
+      templatesHeading: "專屬建議",
+      copyTemplatesBtn: "複製建議",
+      guardrailLabel: "提醒",
+      restartBtn: "重新填寫",
+      copyBtn: "複製診斷摘要",
+      toastCopied: "已複製診斷摘要！",
+      toastCopyFailed: "無法自動複製，請手動選取文字",
+      toastPrint: "正在開啟列印視窗，請選擇「另存為 PDF」",
+      footnote: "參考 Will Thalheimer（2024）學習遷移評估模型（LTEM 第 13 版）與績效導向學員問卷概念簡化設計。",
+      summaryHeading: "【培訓成效快速檢測摘要】",
+      summaryCourse: "課程名稱",
+      summaryType: "專案類型",
+      summaryVerdict: "綜合判讀",
+      summaryTip: "建議",
+      summaryNext: "下一步",
+    }
+  : {
+      eyebrow: "",
+      stepBefore: "",
+      stepOf: (n: number) => `Question ${n} of 4`,
+      stepResult: "Results",
+      h1: "Learning Transfer Check",
+      lead: "Answer 4 questions to find out whether your in-house course needs adjusting.",
+      audience: "For organizational training.",
+      timing: "Use it while designing a course, or before running it again.",
+      courseLabel: "Course / Program Name (optional)",
+      coursePlaceholder: "e.g., New Manager Feedback Workshop",
+      stakesLabel: "Is this a routine course, or one that's strategically important or costly?",
+      stakesRoutineTitle: "Routine Course",
+      stakesRoutineSub: "Small-scale, low-cost, with limited impact",
+      stakesHighTitle: "High-Budget / Strategic",
+      stakesHighSub: "Matters to strategy, or costs a lot",
+      startBtn: "Get Started →",
+      exampleShow: "▸ See a customer service example",
+      exampleHide: "▾ Hide the example",
+      prevBtn: "← Back",
+      nextBtn: "Next →",
+      lastNextBtn: "View Diagnosis →",
+      courseFallback: "Untitled Course",
+      typeLabel: "Scope",
+      courseFieldLabel: "Course",
+      gateTitle: "Unlock Your Full Report",
+      gateSub:
+        "Enter your email to unlock your personalized PDF report, plus recommendations for the areas that need work.",
+      gatePerks: [
+        "Detailed scoring on all 4 metrics",
+        "Recommendations for the areas that need work",
+        "A downloadable, printable PDF",
+      ],
+      unlockCta: "Unlock My Report →",
+      gateConsent:
+        "Confirm your email to also get my weekly newsletter (unsubscribe anytime).",
+      printEyebrow: "Learning Transfer Check Report",
+      unlockedSub: "A link to your report is on its way to your inbox. Confirm your email to get my weekly newsletter too.",
+      downloadBtn: "Download / Print PDF",
+      templatesHeading: "Your Recommendations",
+      copyTemplatesBtn: "Copy Recommendations",
+      guardrailLabel: "Guardrail",
+      restartBtn: "Start Over",
+      copyBtn: "Copy Summary",
+      toastCopied: "Summary copied!",
+      toastCopyFailed: "Could not copy automatically. Please select and copy manually.",
+      toastPrint: "Opening the print dialog and choose \u201cSave as PDF\u201d",
+      footnote: "Inspired by LTEM Version 13 and Performance-Focused Learner Surveys (Thalheimer, 2024).",
+      summaryHeading: "Learning Transfer Check Summary",
+      summaryCourse: "Course",
+      summaryType: "Scope",
+      summaryVerdict: "Diagnosis",
+      summaryTip: "Tip",
+      summaryNext: "Next step",
+    };
+
+// Dynamic content: swapped in per question / per diagnosis by the client
+// script below. Kept as data (not markup) because which of it is on screen
+// depends on quiz state.
+const questions = zh
+  ? [
+      {
+        tag: "工作改變",
+        title: "有清楚定義學員「上完課後，回\u2060到工作上要做什麼不一樣的事」嗎？",
+        example:
+          "客訴課範例：不再照稿唸規定，而是先確認客戶問題與情緒，再提出可行方案，讓二次申訴率下降。",
+        options: [
+          { score: 2, label: "有，而且很具體", sub: "能說出清楚的職場行為或對應指標" },
+          { score: 1, label: "大概有方向，但還不夠具體", sub: "知道希望變好，還沒寫成具體行為" },
+          { score: 0, label: "目前只停留在「聽懂／了解概念」", sub: "尚未連結到實際工作行為改變" },
+        ],
+        tips: {
+          0: "試著補上一句：「上完課後，學員遇到＿情況時，會改成做＿。」",
+          1: "再往前推一步，寫成可以直接「觀察到」的具體動作。",
+          2: "很棒！清楚的工作目標是設計練習與驗證成效的起點。",
+        },
+      },
+      {
+        tag: "課堂實作",
+        title: "課堂上，學員有沒有親手練習「貼近真實工作的決定或任務」？",
+        example:
+          "客訴課範例：不只聽講或做選擇題，也不要先幫學員點破問題點，而是直接給一段真實混亂的客訴對話，讓他們自己判讀狀況、決定先說什麼並演練。",
+        options: [
+          { score: 2, label: "有，貼近真實情境且需自己判斷", sub: "包含模擬演練、無提示案例判讀與決策實作" },
+          { score: 1, label: "有做選擇題或簡化練習", sub: "比較偏觀念回想，還不夠貼近真實工作" },
+          { score: 0, label: "主要還是聽講、看簡報或影片", sub: "學員幾乎沒有動手練習做決定" },
+        ],
+        tips: {
+          0: "把 20% 講課時間換成 1 個真實案例討論或演練，學習保留度會大幅提升。",
+          1: "把單純記憶題或已給答案方向的練習，改成「給你一段含干擾資訊的真實情境，自己先判讀再決定怎麼做」。",
+          2: "很好！讓學員在安全環境犯錯並獲得回饋，是課堂最有效的設計。",
+        },
+      },
+      {
+        tag: "延後檢核",
+        title: "課後幾天到 2 週（理想為 1 週以上），你們怎麼確認學員「還記得、而且做對了」？",
+        example:
+          "客訴課範例：幾天後發一則 3 分鐘情境短題；若想更進一步驗證工作遷移，也可請主管抽聽一通真實通話並用檢核表回饋。",
+        options: [
+          { score: 2, label: "有，安排延後情境題或實際工作檢核", sub: "能確認學員在 3 天以上（理想 1 週以上）仍記得並應用" },
+          { score: 1, label: "只有在下課當下做測驗或問卷", sub: "只能看出當下短期記憶，不確定幾天後還記不記得" },
+          { score: 0, label: "只看出席率、完訓率或滿意度", sub: "缺乏任何客觀的學習保留驗證" },
+        ],
+        tips: {
+          0: "這是多數課程最大的盲點！課後至少 3 天以上（理想 1–2 週）補一題 3 分鐘情境短測，就能差很多。",
+          1: "把一部分測驗往後挪到課後 3 天以上（理想 1–2 週）再測，才是真的在驗證長期記憶與遷移。",
+          2: "太讚了！延後檢核能讓你看到真正的學習留存，而不只是短期記憶。",
+        },
+      },
+      {
+        tag: "課後支援",
+        title: "回到工作後，主管或團隊有安排什麼支援讓它真的落地？",
+        example:
+          "客訴課範例：把舊的話術檢核表換掉，並在週會撥 5 分鐘討論學員本週遇到的棘手案例。",
+        options: [
+          { score: 2, label: "有，固定追蹤與工作輔助工具", sub: "例如檢核表、Job Aid 或週會回饋機制" },
+          { score: 1, label: "有提醒學員應用，但沒固定追蹤機制", sub: "多半靠學員自己自律" },
+          { score: 0, label: "上完課就結束了，沒有後續安排", sub: "缺乏課後提醒或消除環境障礙" },
+        ],
+        tips: {
+          0: "挑一個最小可行的動作：例如請主管或同事在兩週內問學員一次「最近用這招遇過什麼阻力？」",
+          1: "把口頭提醒變成固定節奏（例如週會 5 分鐘分享或一頁式速查表），才不容易失效。",
+          2: "很完整！少了課後阻礙、多了課後支持，訓練才會真正轉成工作成果。",
+        },
+      },
+    ]
+  : [
+      {
+        tag: "Job Behavior",
+        title: "Have you clearly defined what learners should do differently back at work?",
+        example:
+          "Customer service example: Instead of reading policy scripts verbatim, agents acknowledge the customer\u2019s issue first and propose a clear next step, reducing repeat complaints.",
+        options: [
+          { score: 2, label: "Yes, it is specific and observable", sub: "Tied to clear workplace actions or measurable outcomes" },
+          { score: 1, label: "Rough idea, not fully specific yet", sub: "We know what should improve, just not exact behaviors" },
+          { score: 0, label: "Mostly focused on \u201cunderstanding concepts\u201d", sub: "Not yet connected to real on-the-job actions" },
+        ],
+        tips: {
+          0: "Try completing this sentence: \u201cAfter the course, when facing ___, learners will now do ___.\u201d",
+          1: "Push one step further by describing an action that can be directly observed.",
+          2: "Strong start! Clear behavior goals anchor both your practice exercises and evaluation.",
+        },
+      },
+      {
+        tag: "Real Practice",
+        title: "During class, do learners practice the decisions and tasks they'll face on the job?",
+        example:
+          "Customer service example: Instead of slides, multiple-choice recall, or telling learners what went wrong, have them read a messy escalated call without hints, evaluate the issue, decide how to respond, and act.",
+        options: [
+          { score: 2, label: "Yes, realistic scenarios or unassisted tasks", sub: "Learners read a messy situation without hints, decide, and act" },
+          { score: 1, label: "Guided practice or multiple-choice quizzes", sub: "Checks basic recall, not realistic job judgment" },
+          { score: 0, label: "Mostly lecture, slides, or video", sub: "Little to no hands-on decision making" },
+        ],
+        tips: {
+          0: "Swap 20% of lecture time for one realistic case exercise. Retention rises dramatically.",
+          1: "Upgrade recall quizzes into short scenarios with relevant and distracting details, so learners must evaluate the situation before deciding.",
+          2: "Great design. Safe practice with realistic feedback drives genuine skill transfer.",
+        },
+      },
+      {
+        tag: "Delayed Check",
+        title: "Several days after the course (ideally 1\u20132 weeks), how will you check that learners still remember what they learned and apply it correctly?",
+        example:
+          "Customer service example: Send one 3-minute scenario question days later, oror, even better, observe one real call on the job to verify work transfer.",
+        options: [
+          { score: 2, label: "Yes, a delayed check or on-the-job observation", sub: "Checks remembering after 3+ days (ideally 1+ week), or real work output" },
+          { score: 1, label: "Only an immediate quiz or survey at the end of class", sub: "Shows short-term memory only, not lasting retention days later" },
+          { score: 0, label: "Attendance, completion, or satisfaction ratings only", sub: "No objective proof that learning stuck" },
+        ],
+        tips: {
+          0: "This is the biggest blind spot in most courses. Add one 3-minute scenario check 3+ days later (ideally 1\u20132 weeks).",
+          1: "Move part of your quiz at least 3\u20134 days (ideally 1\u20132 weeks) after the course to test real remembering instead of immediate recall.",
+          2: "Excellent. Delayed checks give you real evidence of learning transfer.",
+        },
+      },
+      {
+        tag: "On-the-Job Support",
+        title: "Back on the job, what will managers or the team do to help learners put the new skill into practice?",
+        example:
+          "Customer service example: Retire the old script checklist and spend 5 minutes in weekly team huddles reviewing one tricky real case.",
+        options: [
+          { score: 2, label: "Regular follow-up and job aids", sub: "Clear checklists, coaching cues, or huddle check-ins" },
+          { score: 1, label: "Verbal reminders only, no fixed routine", sub: "Mostly depends on individual willpower" },
+          { score: 0, label: "Training ends when class is dismissed", sub: "No post-class reinforcement or barrier removal" },
+        ],
+        tips: {
+          0: "Pick one tiny habit: ask a manager or peer to check in once within two weeks on what got in the way.",
+          1: "Turn reminders into a lightweight routine (e.g., a 1-page job aid or 5-minute team huddle).",
+          2: "Solid follow-through. Removing friction on the job turns training into lasting performance.",
+        },
+      },
+    ];
+
+const diagnosis = zh
+  ? {
+      red: {
+        badge: "紅燈｜高機率「無法學以致用」",
+        title: "目前設計容易停留在出席與滿意度",
+        desc: "你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
+        descNoZero: "四個面向目前都只做到一部分，整體還不夠扎實。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
+        ctaTitle: "下一步建議：做完整的成效評估規劃",
+        ctaDesc:
+          "重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+        routineCtaTitle: "下一步建議：先補上缺口",
+        routineCtaDesc:
+          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+      },
+      yellow: {
+        badge: "黃燈｜有基礎，但還差臨門一腳",
+        title: "課程設計不錯，補上缺口效果會更好",
+        desc: "你已經避開了純講課與只看滿意度的陷阱！只要再補強下方標示黃燈的 1–2 個環節（尤其是延後檢核或課後追蹤），就能讓學習真正落地。",
+        ctaTitle: "下一步建議：先補強弱項",
+        ctaDesc:
+          "先加強 1–2 個分數較低的項目。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+        routineCtaTitle: "下一步建議：先補上缺口",
+        routineCtaDesc:
+          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+      },
+      greenHigh: {
+        badge: "綠燈｜高預算專案建議再強化嚴謹度",
+        title: "基礎非常紮實！適合做最後的嚴謹度把關",
+        desc: "因為是高預算或重點專案，建議保留延後學習檢核搭配 KPI，並規劃如何排除其他變因（例如改版或政策調整），同時留意是否有非預期的中性或負面影響。",
+        ctaTitle: "下一步建議：取得主管與團隊共識",
+        ctaDesc:
+          "和主管確認分工、利害關係人影響（含正負面）與驗證方式，讓成果報告更具說服力。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+      },
+      greenRoutine: {
+        badge: "綠燈｜已達標，可直接開課！",
+        title: "這堂課的設計很紮實",
+        desc: "對於一般例行課程而言，你的設計已經兼顧工作改變、真實練習、延後檢核與課後支援。",
+        descOneGap: "對於一般例行課程而言，你的設計已經很紮實，只有一項還可以再加強（見下方標示「可再強化」的項目）。",
+        ctaTitle: "下一步建議：保留這次的摘要",
+        ctaDesc: "把這次的 4 題摘要複製下來當作開課備忘。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+      },
+      statusMeta: { 0: "需優先補齊", 1: "可再強化", 2: "表現紮實" },
+    }
+  : {
+      red: {
+        badge: "Red Light | High risk of \u201ctaught, not used\u201d",
+        title: "Too reliant on attendance and satisfaction scores",
+        desc: "Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
+        descNoZero: "All four areas are only partly covered so far. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
+        ctaTitle: "Recommended Next Step: Plan a Full Evaluation",
+        ctaDesc:
+          "For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+        routineCtaTitle: "Recommended Next Step: Fix the Gaps First",
+        routineCtaDesc:
+          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+      },
+      yellow: {
+        badge: "Yellow Light | Solid base, 1\u20132 missing links",
+        title: "Good foundation. Close the gap for real impact",
+        desc: "You\u2019ve already avoided pure lecture and smile-sheet traps. Tightening the 1\u20132 yellow areas below (especially delayed checks or follow-up routines) will meaningfully boost transfer.",
+        ctaTitle: "Recommended Next Step: Strengthen Weak Areas",
+        ctaDesc:
+          "Start by strengthening one or two lower-scoring areas. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+        routineCtaTitle: "Recommended Next Step: Fix the Gaps First",
+        routineCtaDesc:
+          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+      },
+      greenHigh: {
+        badge: "Green Light | Extra rigor advised for high-stakes rollouts",
+        title: "Strong design. Lock in stakeholder alignment",
+        desc: "Because this is a high-budget or strategic initiative, confirm practice stays unassisted, keep learning checks alongside KPIs, and plan how to isolate training\u2019s impact from other changes, and watch for neutral or unintended negative effects too.",
+        ctaTitle: "Recommended Next Step: Align Managers and Your Team",
+        ctaDesc:
+          "Agree with managers and sponsors on success criteria, stakeholder impacts (positive or negative) and how you\u2019ll check them. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+      },
+      greenRoutine: {
+        badge: "Green Light | Ready to launch",
+        title: "Solid course design",
+        desc: "For a routine course, you\u2019ve covered all four essentials: clear behavior change, realistic practice, delayed checking, and on-the-job support.",
+        descOneGap: "For a routine course, your design is solid, with just one area to strengthen (marked \u201cCan Strengthen\u201d below).",
+        ctaTitle: "Recommended Next Step: Keep This Summary",
+        ctaDesc:
+          "Save or copy this summary for your launch notes. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+      },
+      statusMeta: { 0: "Priority Gap", 1: "Can Strengthen", 2: "Strong" },
+    };
+
+// "Fix Your Gap" mini-templates: the real extra content unlocked by
+// subscribing, not just a PDF of what's already on screen. `{course}` is
+// swapped in client-side for the (HTML-escaped) course name.
+const templates = zh
+  ? {
+      catalog: {
+        q1: {
+          tag: "工作改變",
+          title: "行為目標句型模板",
+          promptTemplate:
+            "「上完《{course}》後，學員遇到【具體工作情境】時，會改成【可以觀察到的具體動作】，而不是【原本的舊習慣】。」",
+          guardrail: "這個動作能被直接觀察到嗎？如果不行，請把動詞寫得更具體。",
+        },
+        q2: {
+          tag: "課堂實作",
+          title: "真實情境練習題",
+          promptTemplate:
+            "從《{course}》挑 1 個真實案例，包含：\n(a) 核心問題\n(b) 1 個干擾資訊\n(c) 不先給提示\n改問學員：「你覺得真正問題是什麼？你會怎麼決定？第一步會先說什麼或做什麼？」",
+          guardrail: "不要先幫學員點破問題點，讓他們自己判讀狀況後再做決定與演練。",
+        },
+        q3: {
+          tag: "延後檢核",
+          title: "3 分鐘延後檢核訊息模板（課後 3–14 天）",
+          promptTemplate:
+            "「《{course}》3 分鐘小複習：如果遇到【貼近工作的短情境】，你會怎麼處理？為什麼？」",
+          guardrail: "至少在課後 3 天以上（理想 1–2 週）執行。進階做法：改為看 1 個真實工作表現。",
+        },
+        q4: {
+          tag: "課後支援",
+          title: "5 分鐘回饋模板",
+          promptTemplate:
+            "《{course}》結束後連續兩週，主管或小組負責人可以提問：\n(1)「這週哪個情境有試著用新方法？」\n(2)「過程中遇到什麼阻力？」移除阻力：「我們會同步停用或更新的舊規定或作法。」",
+          guardrail: "把口頭提醒變成固定節奏，比單次宣導有效得多。",
+        },
+      },
+      highStakes: {
+        badge: "加碼・高預算專案可信度檢核",
+        title: "排除干擾變因與副作用檢查表",
+        promptTemplate:
+          "針對《{course}》預先寫下：\n(1) 同時期發生的其他變動。\n(2) 搭配 KPI 的延後學習檢核（課後 3 天以上）。\n(3) 需留意的非預期中性或負面影響。",
+        guardrail: "單看工作 KPI 很難證明是培訓造成的改變，建議保留延後學習檢核並同步觀察負面副作用。",
+      },
+      routine: {
+        badge: "加碼・全綠燈開課檢核",
+        title: "輕量開課確認清單",
+        promptTemplate:
+          "《{course}》已達標：\n[ ] 已向主管與學員說明具體行為目標\n[ ] 已排定延後檢核時間（3 天以上，理想 1–2 週）\n[ ] 課後追蹤負責人",
+        guardrail: "除非未來擴大成跨部門大型專案，否則不需要額外增加繁複評估流程。",
+      },
+    }
+  : {
+      catalog: {
+        q1: {
+          tag: "Job Behavior",
+          title: "Behavior Goal Starter",
+          promptTemplate:
+            "\u201cAfter {course}, when facing [specific work trigger], learners will [specific, observable action] instead of [old habit].\u201d",
+          guardrail: "Can this action be directly observed? If not, make the verb more specific.",
+        },
+        q2: {
+          tag: "Real Practice",
+          title: "Realistic Scenario Question",
+          promptTemplate:
+            "Pick 1 real case from {course} with:\n(a) the core problem\n(b) 1 distracting detail\n(c) zero hints\nAsk learners: \u201cWhat's really going on here? What do you decide? What do you say or do first?\u201d",
+          guardrail: "Don't give away the diagnosis up front. Let learners evaluate the situation before deciding and acting.",
+        },
+        q3: {
+          tag: "Delayed Check",
+          title: "3-Minute Check-In Message (Days 3\u201314)",
+          promptTemplate:
+            "\u201cQuick 3-minute check from {course}: Here's a real situation [insert short case]. How would you handle it, and why?\u201d",
+          guardrail: "Run it at least 3+ days after the course (ideally 1\u20132 weeks). Bonus upgrade: observe 1 real work task on the job.",
+        },
+        q4: {
+          tag: "On-the-Job Support",
+          title: "5-Minute Feedback Prompt",
+          promptTemplate:
+            "For 2 weeks after {course}, a manager or team lead can ask:\n(1) \u201cWhere did you try the new approach?\u201d\n(2) \u201cWhat got in the way?\u201d Friction removal: \u201cOld rule or practice we'll retire.\u201d",
+          guardrail: "Pick one fixed routine instead of relying on a one-time reminder.",
+        },
+      },
+      highStakes: {
+        badge: "Bonus \u00b7 High-Stakes Credibility Check",
+        title: "Before-and-After Attribution Check",
+        promptTemplate:
+          "For {course}, list:\n(1) Other changes happening at the same time.\n(2) Learning check paired with KPI (delayed 3+ days).\n(3) One unintended neutral or negative side effect to watch.",
+        guardrail: "Work KPIs alone rarely isolate training's causal impact. Pair them with delayed learning checks.",
+      },
+      routine: {
+        badge: "Bonus \u00b7 All Green Launch Checklist",
+        title: "Keep-It-Light Launch Checklist",
+        promptTemplate:
+          "Ready to run {course}:\n[ ] Behavior goal shared with manager & learners\n[ ] Delayed check scheduled (3+ days, ideally 1-2 weeks)\n[ ] Post-class owner",
+        guardrail: "No heavy evaluation paperwork needed unless this expands into a high-stakes rollout.",
+      },
+    };
+
+const dataBlob = JSON.stringify({ questions, diagnosis, templates });
+---
+
+<div class="checkup" data-checkup data-lang={lang}>
+  <div class="checkup__progress">
+    <div class="checkup__progress-head">
+      <span class="checkup__eyebrow">{t.eyebrow}</span>
+      <span class="checkup__step" data-step-label>{t.stepBefore}</span>
+    </div>
+    <div class="checkup__track">
+      <div class="checkup__fill" data-progress-fill></div>
+    </div>
+  </div>
+
+  <section class="uwp-card checkup__card" data-screen="intro">
+    <div class="uwp-card__body">
+      <h1 class="checkup__h1">{t.h1}</h1>
+      <p class="checkup__lead">{t.lead}<br />{t.timing}</p>
+      <p class="checkup__audience">{t.audience}</p>
+
+      <div class="uwp-field checkup__field">
+        <label class="uwp-field__label" for="checkupCourseName">{t.courseLabel}</label>
+        <input
+          id="checkupCourseName"
+          class="uwp-field__control"
+          type="text"
+          data-course-input
+          placeholder={t.coursePlaceholder}
+        />
+      </div>
+
+      <div class="checkup__field">
+        <span class="uwp-field__label">{t.stakesLabel}</span>
+        <div class="checkup__stakes" data-stakes-group>
+          <button type="button" class="checkup__stakes-btn is-selected" data-stakes="routine">
+            <span class="checkup__stakes-title">{t.stakesRoutineTitle}</span>
+            <span class="checkup__stakes-sub">{t.stakesRoutineSub}</span>
+          </button>
+          <button type="button" class="checkup__stakes-btn" data-stakes="high">
+            <span class="checkup__stakes-title">{t.stakesHighTitle}</span>
+            <span class="checkup__stakes-sub">{t.stakesHighSub}</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="uwp-button uwp-button--lg checkup__block" data-start-btn>
+        {t.startBtn}
+      </button>
+    </div>
+  </section>
+
+  <section class="uwp-card checkup__card" data-screen="question" hidden>
+    <div class="uwp-card__body">
+      <span class="uwp-card__eyebrow" data-q-eyebrow></span>
+      <h2 class="checkup__h2" data-q-title></h2>
+
+      <button type="button" class="checkup__example-toggle" data-example-toggle>
+        {t.exampleShow}
+      </button>
+      <div class="uwp-callout uwp-callout--warm checkup__example" data-example-box hidden>
+        <p class="uwp-callout__body" data-example-text></p>
+      </div>
+
+      <div class="checkup__options" data-q-options></div>
+
+      <div class="checkup__nav">
+        <button type="button" class="uwp-button uwp-button--secondary" data-prev-btn>
+          {t.prevBtn}
+        </button>
+        <button type="button" class="uwp-button" data-next-btn disabled>
+          {t.nextBtn}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="uwp-card checkup__card" data-screen="result" hidden>
+    <div class="uwp-card__body">
+      <img
+        src="/assets/brand/studio-unfolding-logo-horizontal.svg"
+        alt="Studio Unfolding"
+        class="checkup__print-logo checkup__print-logo--first"
+      />
+      <div class="checkup__print-header" data-print-header>
+        <div class="checkup__print-headline">
+          <p class="checkup__print-eyebrow">{t.printEyebrow}</p>
+          <p class="checkup__print-date" data-print-date></p>
+        </div>
+      </div>
+
+      <div class="uwp-callout checkup__banner" data-result-banner>
+        <div class="uwp-callout__content">
+          <span class="checkup__badge" data-result-badge></span>
+          <h2 class="checkup__result-title" data-result-title></h2>
+          <p class="uwp-callout__body" data-result-desc></p>
+        </div>
+      </div>
+
+      <p class="checkup__meta" data-result-meta></p>
+
+      <div class="checkup__bars" data-result-bars></div>
+
+      <div class="uwp-callout uwp-callout--warm checkup__cta">
+        <div class="uwp-callout__content">
+          <span class="uwp-callout__title" data-cta-title></span>
+          <p class="uwp-callout__body" data-cta-desc></p>
+        </div>
+      </div>
+
+      <div class="checkup__unlock" data-unlock-panel hidden>
+        <div class="uwp-callout checkup__unlocked" data-unlocked-banner>
+          <div class="uwp-callout__content">
+            <span class="uwp-callout__title" data-unlocked-title></span>
+            <p class="uwp-callout__body">{t.unlockedSub}</p>
+          </div>
+        </div>
+        <button type="button" class="uwp-button checkup__block" data-download-btn>
+          {t.downloadBtn}
+        </button>
+
+        <div class="checkup__templates" data-templates-section>
+          <div class="checkup__templates-head">
+            <h3 class="checkup__templates-heading">{t.templatesHeading}</h3>
+            <button type="button" class="uwp-button uwp-button--secondary checkup__templates-copy" data-copy-templates-btn>
+              {t.copyTemplatesBtn}
+            </button>
+          </div>
+          <div class="checkup__templates-list" data-templates-list></div>
+          <img
+            src="/assets/brand/studio-unfolding-logo-horizontal.svg"
+            alt="Studio Unfolding"
+            class="checkup__print-logo checkup__print-logo--next"
+          />
+        </div>
+      </div>
+
+      <div class="checkup__gate" data-gate-panel>
+        <div class="checkup__gate-head">
+          <span class="checkup__gate-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <div>
+            <h3 class="checkup__gate-title">{t.gateTitle}</h3>
+            <p class="checkup__gate-sub">{t.gateSub}</p>
+          </div>
+        </div>
+        <ul class="checkup__gate-perks">
+          {t.gatePerks.map((perk) => (
+            <li>{perk}</li>
+          ))}
+        </ul>
+        <NewsletterForm lang={lang} compact submitLabel={t.unlockCta} consentText={t.gateConsent} />
+      </div>
+
+      <div class="checkup__nav">
+        <button type="button" class="uwp-button uwp-button--secondary" data-restart-btn>
+          {t.restartBtn}
+        </button>
+        <button type="button" class="uwp-button" data-copy-btn>
+          {t.copyBtn}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p class="checkup__footnote">{t.footnote}</p>
+
+  <div class="checkup__toast" data-toast></div>
+
+  <script type="application/json" data-checkup-data set:html={dataBlob} />
+  {prefillBlob && (
+    <script type="application/json" data-checkup-prefill set:html={prefillBlob} />
+  )}
+</div>
+
+<script>
+  interface Option {
+    score: number;
+    label: string;
+    sub: string;
+  }
+  interface Question {
+    tag: string;
+    title: string;
+    example: string;
+    options: Option[];
+    tips: Record<string, string>;
+  }
+  interface DiagLevel {
+    badge: string;
+    title: string;
+    desc: string;
+    descOneGap?: string;
+    descNoZero?: string;
+    ctaTitle: string;
+    ctaDesc: string;
+    routineCtaTitle?: string;
+    routineCtaDesc?: string;
+  }
+  interface TemplateDef {
+    tag?: string;
+    badge?: string;
+    title: string;
+    promptTemplate: string;
+    guardrail: string;
+  }
+  interface CheckupData {
+    questions: Question[];
+    diagnosis: {
+      red: DiagLevel;
+      yellow: DiagLevel;
+      greenHigh: DiagLevel;
+      greenRoutine: DiagLevel;
+      statusMeta: Record<string, string>;
+    };
+    templates: {
+      catalog: Record<"q1" | "q2" | "q3" | "q4", TemplateDef>;
+      highStakes: TemplateDef;
+      routine: TemplateDef;
+    };
+  }
+
+  (() => {
+    const root = document.querySelector<HTMLElement>("[data-checkup]");
+    if (!root) return;
+
+    const json = root.querySelector<HTMLScriptElement>(
+      "script[data-checkup-data]",
+    )?.textContent;
+    if (!json) return;
+    const data = JSON.parse(json) as CheckupData;
+
+    const lang = root.dataset.lang === "en" ? "en" : "zh-TW";
+    const zh = lang === "zh-TW";
+
+    const strings = zh
+      ? {
+          stepBefore: "",
+          stepOf: (n: number) => `第 ${n} / 4 題`,
+          stepResult: "診斷結果",
+          exampleShow: "▸ 看一個客訴課範例",
+          exampleHide: "▾ 隱藏客訴課範例",
+          lastNextBtn: "查看診斷結果 →",
+          nextBtn: "下一題 →",
+          courseFallback: "未命名課程",
+          typeLabel: "類型",
+          courseFieldLabel: "課程",
+          toastCopied: "已複製診斷摘要！",
+          toastCopyFailed: "無法自動複製，請手動選取文字",
+          toastPrint: "正在開啟列印視窗，請選擇「另存為 PDF」",
+          guardrailLabel: "提醒",
+          priorityBadge: (n: number, tag: string) => `優先補強 ${n}・${tag}`,
+          unlockedTitle: (n: number) => `已解鎖診斷報告 PDF ＋ ${n} 份專屬建議`,
+          summaryHeading: "【培訓成效快速檢測摘要】",
+          summaryCourse: "課程名稱",
+          summaryType: "專案類型",
+          summaryVerdict: "綜合判讀",
+          summaryTip: "建議",
+          summaryNext: "下一步",
+          stakesHigh: "高預算／重點專案",
+          stakesRoutine: "一般例行課程",
+        }
+      : {
+          stepBefore: "",
+          stepOf: (n: number) => `Question ${n} of 4`,
+          stepResult: "Results",
+          exampleShow: "\u25b8 See a customer service example",
+          exampleHide: "\u25be Hide the example",
+          lastNextBtn: "View Diagnosis →",
+          nextBtn: "Next →",
+          courseFallback: "Untitled Course",
+          typeLabel: "Scope",
+          courseFieldLabel: "Course",
+          toastCopied: "Summary copied!",
+          toastCopyFailed: "Could not copy automatically. Please select and copy manually.",
+          toastPrint: "Opening the print dialog and choose \u201cSave as PDF\u201d",
+          guardrailLabel: "Guardrail",
+          priorityBadge: (n: number, tag: string) => `Priority #${n} \u00b7 ${tag}`,
+          unlockedTitle: (n: number) => `PDF report + ${n} tailored recommendation${n > 1 ? "s" : ""} unlocked`,
+          summaryHeading: "Learning Transfer Check Summary",
+          summaryCourse: "Course",
+          summaryType: "Scope",
+          summaryVerdict: "Diagnosis",
+          summaryTip: "Tip",
+          summaryNext: "Next step",
+          stakesHigh: "High-Budget / Strategic",
+          stakesRoutine: "Routine Course",
+        };
+
+    type Answers = Record<"q1" | "q2" | "q3" | "q4", number | null>;
+    const qKeys: Array<"q1" | "q2" | "q3" | "q4"> = ["q1", "q2", "q3", "q4"];
+
+    const state = {
+      screen: 0, // 0 intro, 1..4 questions, 5 result
+      courseName: "",
+      stakes: "routine" as "routine" | "high",
+      answers: { q1: null, q2: null, q3: null, q4: null } as Answers,
+      showExample: false,
+      pdfUnlocked: false,
+    };
+
+    const screens = {
+      intro: root.querySelector<HTMLElement>('[data-screen="intro"]')!,
+      question: root.querySelector<HTMLElement>('[data-screen="question"]')!,
+      result: root.querySelector<HTMLElement>('[data-screen="result"]')!,
+    };
+    const stepLabel = root.querySelector<HTMLElement>("[data-step-label]")!;
+    const progressFill = root.querySelector<HTMLElement>("[data-progress-fill]")!;
+    const toast = root.querySelector<HTMLElement>("[data-toast]")!;
+
+    function showToast(msg: string) {
+      toast.textContent = msg;
+      toast.classList.add("is-visible");
+      setTimeout(() => toast.classList.remove("is-visible"), 2200);
+    }
+
+    function copyText(text: string) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(strings.toastCopied))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text: string) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(strings.toastCopied);
+      } catch {
+        showToast(strings.toastCopyFailed);
+      }
+      document.body.removeChild(ta);
+    }
+
+    let advanceTimer: number | undefined;
+
+    function setScreen(n: number) {
+      window.clearTimeout(advanceTimer);
+      state.screen = n;
+      screens.intro.hidden = n !== 0;
+      screens.question.hidden = !(n >= 1 && n <= 4);
+      screens.result.hidden = n !== 5;
+
+      if (n === 0) {
+        stepLabel.textContent = strings.stepBefore;
+        progressFill.style.width = "10%";
+      } else if (n >= 1 && n <= 4) {
+        stepLabel.textContent = strings.stepOf(n);
+        progressFill.style.width = `${15 + n * 18}%`;
+      } else {
+        stepLabel.textContent = strings.stepResult;
+        progressFill.style.width = "100%";
+      }
+
+      if (n >= 1 && n <= 4) renderQuestion(n - 1);
+      if (n === 5) renderResult();
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // --- Intro ---------------------------------------------------------
+    const courseInput = root.querySelector<HTMLInputElement>("[data-course-input]")!;
+    courseInput.addEventListener("input", () => {
+      state.courseName = courseInput.value;
+    });
+    const stakesGroup = root.querySelector<HTMLElement>("[data-stakes-group]")!;
+    stakesGroup.querySelectorAll<HTMLButtonElement>(".checkup__stakes-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.stakes = (btn.dataset.stakes as "routine" | "high") ?? "routine";
+        stakesGroup
+          .querySelectorAll(".checkup__stakes-btn")
+          .forEach((b) => b.classList.toggle("is-selected", b === btn));
+      });
+    });
+    root.querySelector<HTMLButtonElement>("[data-start-btn]")!.addEventListener("click", () => {
+      state.showExample = false;
+      setScreen(1);
+    });
+
+    // --- Question --------------------------------------------------------
+    const qEyebrow = root.querySelector<HTMLElement>("[data-q-eyebrow]")!;
+    const qTitle = root.querySelector<HTMLElement>("[data-q-title]")!;
+    const exampleToggle = root.querySelector<HTMLButtonElement>("[data-example-toggle]")!;
+    const exampleBox = root.querySelector<HTMLElement>("[data-example-box]")!;
+    const exampleText = root.querySelector<HTMLElement>("[data-example-text]")!;
+    const qOptions = root.querySelector<HTMLElement>("[data-q-options]")!;
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-prev-btn]")!;
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-next-btn]")!;
+
+    function renderQuestion(index: number) {
+      const q = data.questions[index];
+      const key = qKeys[index];
+      qEyebrow.textContent = zh
+        ? `第 ${index + 1} 題 \u00b7 ${q.tag}`
+        : `Question ${index + 1} \u00b7 ${q.tag}`;
+      qTitle.textContent = q.title;
+
+      exampleToggle.textContent = state.showExample ? strings.exampleHide : strings.exampleShow;
+      exampleBox.hidden = !state.showExample;
+      exampleText.textContent = q.example;
+
+      qOptions.innerHTML = "";
+      q.options.forEach((opt) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "checkup__option";
+        if (state.answers[key] === opt.score) card.classList.add("is-selected");
+        card.innerHTML = `
+          <span class="checkup__option-dot"></span>
+          <span class="checkup__option-text">
+            <span class="checkup__option-label">${escapeHtml(opt.label)}</span>
+            <span class="checkup__option-sub">${escapeHtml(opt.sub)}</span>
+          </span>`;
+        card.addEventListener("click", () => {
+          state.answers[key] = opt.score;
+          renderQuestion(index);
+          // Brief pause so the selection is visible before moving on.
+          window.clearTimeout(advanceTimer);
+          advanceTimer = window.setTimeout(() => {
+            state.showExample = false;
+            setScreen(index + 2);
+          }, 350);
+        });
+        qOptions.appendChild(card);
+      });
+
+      nextBtn.textContent = index === 3 ? strings.lastNextBtn : strings.nextBtn;
+      nextBtn.disabled = state.answers[key] === null;
+    }
+
+    exampleToggle.addEventListener("click", () => {
+      state.showExample = !state.showExample;
+      renderQuestion(state.screen - 1);
+    });
+    prevBtn.addEventListener("click", () => {
+      state.showExample = false;
+      setScreen(state.screen - 1 <= 0 ? 0 : state.screen - 1);
+    });
+    nextBtn.addEventListener("click", () => {
+      const key = qKeys[state.screen - 1];
+      if (state.answers[key] === null) return;
+      state.showExample = false;
+      setScreen(state.screen === 4 ? 5 : state.screen + 1);
+    });
+
+    // --- Result -------------------------------------------------------
+    function getDiagnosis() {
+      const s1 = state.answers.q1 ?? 0;
+      const s2 = state.answers.q2 ?? 0;
+      const s3 = state.answers.q3 ?? 0;
+      const s4 = state.answers.q4 ?? 0;
+      const total = s1 + s2 + s3 + s4;
+
+      // Red and yellow share the diagnosis, but only high-stakes programs are
+      // pointed to the fuller evaluation plan.
+      const forStakes = (d: DiagLevel) =>
+        state.stakes === "routine"
+          ? { ...d, ctaTitle: d.routineCtaTitle ?? d.ctaTitle, ctaDesc: d.routineCtaDesc ?? d.ctaDesc }
+          : d;
+
+      if (s2 === 0 || s3 === 0 || total <= 4) {
+        // With no zero in either area, red came from the total alone, so don't
+        // claim that practice or the delayed check is missing.
+        const red = data.diagnosis.red;
+        const desc = s2 === 0 || s3 === 0 ? red.desc : (red.descNoZero ?? red.desc);
+        return { level: "red" as const, ...forStakes(red), desc, total };
+      }
+      if (total <= 6) {
+        return { level: "yellow" as const, ...forStakes(data.diagnosis.yellow), total };
+      }
+      if (state.stakes === "high") {
+        return { level: "green" as const, ...data.diagnosis.greenHigh, total };
+      }
+      const routine = data.diagnosis.greenRoutine;
+      // 7 of 8 means one area only scored partly, so don't claim all four.
+      const desc = total < 8 ? (routine.descOneGap ?? routine.desc) : routine.desc;
+      return { level: "green" as const, ...routine, desc, total };
+    }
+
+    const resultBanner = root.querySelector<HTMLElement>("[data-result-banner]")!;
+    const resultBadge = root.querySelector<HTMLElement>("[data-result-badge]")!;
+    const resultTitle = root.querySelector<HTMLElement>("[data-result-title]")!;
+    const resultDesc = root.querySelector<HTMLElement>("[data-result-desc]")!;
+    const resultMeta = root.querySelector<HTMLElement>("[data-result-meta]")!;
+    const resultBars = root.querySelector<HTMLElement>("[data-result-bars]")!;
+    const ctaTitle = root.querySelector<HTMLElement>("[data-cta-title]")!;
+    const ctaDesc = root.querySelector<HTMLElement>("[data-cta-desc]")!;
+    const unlockPanel = root.querySelector<HTMLElement>("[data-unlock-panel]")!;
+    const unlockedTitleEl = root.querySelector<HTMLElement>("[data-unlocked-title]")!;
+    const gatePanel = root.querySelector<HTMLElement>("[data-gate-panel]")!;
+    const printDate = root.querySelector<HTMLElement>("[data-print-date]")!;
+    const templatesList = root.querySelector<HTMLElement>("[data-templates-list]")!;
+    const copyTemplatesBtn = root.querySelector<HTMLButtonElement>("[data-copy-templates-btn]")!;
+
+    // The actual content unlocked by subscribing: 1-2 fill-in-the-blank
+    // templates targeting the lowest-scoring questions, or a bonus template
+    // when every question already scored well.
+    function getFixGapTemplates(courseLabel: string) {
+      const gaps = qKeys
+        .map((key) => ({ key, score: state.answers[key] ?? 0 }))
+        .filter((item) => item.score < 2)
+        .sort((a, b) => a.score - b.score)
+        .slice(0, 2);
+
+      if (gaps.length > 0) {
+        return gaps.map((item, idx) => ({
+          badge: strings.priorityBadge(idx + 1, data.templates.catalog[item.key].tag ?? ""),
+          ...data.templates.catalog[item.key],
+        }));
+      }
+
+      const bonus = state.stakes === "high" ? data.templates.highStakes : data.templates.routine;
+      return [{ badge: bonus.badge ?? "", ...bonus }];
+    }
+
+    // zh follows the source file's full-width punctuation; en uses plain
+    // ASCII separators, matching each language's own HTML source exactly.
+    const colon = zh ? "\uff1a" : ": ";
+    const sep = zh ? " \uff5c " : " | ";
+    const kv = (label: string, value: string) => `${label}${colon}${value}`;
+
+    function renderResult() {
+      const diag = getDiagnosis();
+      const courseLabel = state.courseName.trim() || strings.courseFallback;
+      const stakesLabel = state.stakes === "high" ? strings.stakesHigh : strings.stakesRoutine;
+
+      resultBanner.classList.remove("checkup__banner--red", "checkup__banner--yellow", "checkup__banner--green");
+      resultBanner.classList.add(`checkup__banner--${diag.level}`);
+      resultBadge.textContent = zh
+        ? `${diag.badge}\uff08${diag.total} / 8 \u5206\uff09`
+        : `${diag.badge} (${diag.total} / 8)`;
+      resultTitle.textContent = diag.title;
+      resultDesc.textContent = diag.desc;
+      resultMeta.textContent = `${kv(strings.courseFieldLabel, courseLabel)}${sep}${kv(strings.typeLabel, stakesLabel)}`;
+
+      resultBars.innerHTML = "";
+      data.questions.forEach((q, idx) => {
+        const key = qKeys[idx];
+        const score = state.answers[key] ?? 0;
+        const row = document.createElement("div");
+        row.className = "checkup__bar";
+        row.innerHTML = `
+          <div class="checkup__bar-head">
+            <span>${escapeHtml(q.tag)}</span>
+            <span class="checkup__bar-status" data-score="${score}">${escapeHtml(data.diagnosis.statusMeta[String(score)])}</span>
+          </div>
+          <div class="checkup__bar-track">
+            <div class="checkup__bar-fill" data-score="${score}"></div>
+          </div>
+          <p class="checkup__bar-tip">${escapeHtml(q.tips[String(score)])}</p>
+        `;
+        resultBars.appendChild(row);
+      });
+
+      ctaTitle.textContent = diag.ctaTitle;
+      const contactEmail = "hello@studiounfolding.cc";
+      const [beforeEmail, afterEmail] = diag.ctaDesc.split(contactEmail);
+      if (afterEmail === undefined) {
+        ctaDesc.textContent = diag.ctaDesc;
+      } else {
+        const mail = document.createElement("a");
+        mail.href = `mailto:${contactEmail}`;
+        mail.className = "uwp-link";
+        mail.textContent = contactEmail;
+        ctaDesc.replaceChildren(beforeEmail, mail, afterEmail);
+      }
+
+      unlockPanel.hidden = !state.pdfUnlocked;
+      gatePanel.hidden = state.pdfUnlocked;
+
+      if (state.pdfUnlocked) {
+        const templates = getFixGapTemplates(courseLabel);
+        unlockedTitleEl.textContent = strings.unlockedTitle(templates.length);
+        templatesList.innerHTML = templates
+          .map((tpl) => {
+            const promptHtml = tpl.promptTemplate.replace(
+              "{course}",
+              `<strong>${escapeHtml(courseLabel)}</strong>`,
+            );
+            return `
+              <div class="checkup__template-card">
+                <span class="checkup__template-badge">${escapeHtml(tpl.badge ?? "")}</span>
+                <h4 class="checkup__template-title">${escapeHtml(tpl.title)}</h4>
+                <div class="checkup__template-prompt">${promptHtml}</div>
+                <p class="checkup__template-guardrail"><strong>${escapeHtml(strings.guardrailLabel)}${colon}</strong>${escapeHtml(tpl.guardrail)}</p>
+              </div>`;
+          })
+          .join("");
+      }
+
+      printDate.textContent = new Date().toLocaleDateString(zh ? "zh-TW" : "en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    }
+
+    // Chrome can hang or silently fail to finish "Save as PDF" when the page
+    // being printed still holds a cross-origin iframe (Turnstile renders one
+    // inside the gate panel), even when it is hidden with CSS — a long-
+    // standing Chromium bug with cross-origin iframes during print. The gate
+    // is already hidden once unlocked; detaching it from the DOM entirely
+    // for the print call, then putting it back once the dialog closes, works
+    // around that without disturbing the live Turnstile widget otherwise.
+    // The PDF is always light: switch the theme for the print job only, then
+    // restore it. Covers the download button and the browser's own Ctrl+P.
+    const html = document.documentElement;
+    let themeBeforePrint: string | null = null;
+    window.addEventListener("beforeprint", () => {
+      themeBeforePrint = html.getAttribute("data-theme");
+      html.setAttribute("data-theme", "light");
+    });
+    window.addEventListener("afterprint", () => {
+      if (themeBeforePrint === null) html.removeAttribute("data-theme");
+      else html.setAttribute("data-theme", themeBeforePrint);
+    });
+
+    function printSafely() {
+      const parent = gatePanel.parentElement;
+      const next = gatePanel.nextSibling;
+      parent?.removeChild(gatePanel);
+      const restore = () => {
+        if (next) parent?.insertBefore(gatePanel, next);
+        else parent?.appendChild(gatePanel);
+        window.removeEventListener("afterprint", restore);
+      };
+      window.addEventListener("afterprint", restore);
+      window.print();
+    }
+
+    // The email gate is the real newsletter signup form (NewsletterForm).
+    // On a successful subscribe it fires "newsletter:subscribed" on its own
+    // [data-newsletter] root; unlock the report and offer the print dialog.
+    const newsletterRoot = gatePanel.querySelector<HTMLElement>("[data-newsletter]");
+    newsletterRoot?.addEventListener("newsletter:subscribed", ((event: CustomEvent<{ email?: string }>) => {
+      state.pdfUnlocked = true;
+      renderResult();
+      showToast(strings.toastPrint);
+      setTimeout(printSafely, 250);
+
+      // Best-effort: save this submission and email a "view it again" link.
+      // Never blocks the in-page unlock above, which already happened — if
+      // this fails, the person still has the report open right now, they
+      // just won't get the follow-up email.
+      const email = event.detail?.email;
+      if (email) {
+        fetch("/api/checkup/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            lang,
+            courseName: state.courseName.trim() || null,
+            stakes: state.stakes,
+            q1: state.answers.q1,
+            q2: state.answers.q2,
+            q3: state.answers.q3,
+            q4: state.answers.q4,
+          }),
+        }).catch(() => {});
+      }
+    }) as EventListener);
+
+    root.querySelector<HTMLButtonElement>("[data-download-btn]")!.addEventListener("click", () => {
+      showToast(strings.toastPrint);
+      setTimeout(printSafely, 180);
+    });
+
+    copyTemplatesBtn.addEventListener("click", () => {
+      const courseLabel = state.courseName.trim() || strings.courseFallback;
+      const templates = getFixGapTemplates(courseLabel);
+      const text = templates
+        .map((tpl) => {
+          const plainPrompt = tpl.promptTemplate.replace("{course}", courseLabel);
+          return `[${tpl.badge}] ${tpl.title}\n${plainPrompt}\n${strings.guardrailLabel}${colon}${tpl.guardrail}`;
+        })
+        .join("\n\n");
+      copyText(text);
+    });
+
+    root.querySelector<HTMLButtonElement>("[data-restart-btn]")!.addEventListener("click", () => {
+      state.courseName = "";
+      state.stakes = "routine";
+      state.answers = { q1: null, q2: null, q3: null, q4: null };
+      state.showExample = false;
+      state.pdfUnlocked = false;
+      courseInput.value = "";
+      stakesGroup
+        .querySelectorAll(".checkup__stakes-btn")
+        .forEach((b) => b.classList.toggle("is-selected", (b as HTMLElement).dataset.stakes === "routine"));
+      setScreen(0);
+    });
+
+    root.querySelector<HTMLButtonElement>("[data-copy-btn]")!.addEventListener("click", () => {
+      const diag = getDiagnosis();
+      const courseLabel = state.courseName.trim() || strings.courseFallback;
+      const stakesLabel = state.stakes === "high" ? strings.stakesHigh : strings.stakesRoutine;
+      const lines = [
+        strings.summaryHeading,
+        kv(strings.summaryCourse, courseLabel),
+        kv(strings.summaryType, stakesLabel),
+        kv(
+          strings.summaryVerdict,
+          zh ? `${diag.badge}\uff08${diag.total} / 8 \u5206\uff09` : `${diag.badge} (${diag.total} / 8)`,
+        ),
+        "",
+      ];
+      data.questions.forEach((q, idx) => {
+        const key = qKeys[idx];
+        const score = state.answers[key] ?? 0;
+        const opt = q.options.find((o) => o.score === score);
+        lines.push(`${idx + 1}. ${kv(q.tag, opt ? opt.label : "")}`);
+        lines.push(`   ${kv(strings.summaryTip, q.tips[String(score)])}`);
+      });
+      lines.push("", kv(strings.summaryNext, diag.ctaDesc));
+      copyText(lines.join("\n"));
+    });
+
+    function escapeHtml(str: string) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const prefillJson = root.querySelector<HTMLScriptElement>(
+      "script[data-checkup-prefill]",
+    )?.textContent;
+    if (prefillJson) {
+      const prefill = JSON.parse(prefillJson) as {
+        courseName: string | null;
+        stakes: "routine" | "high";
+        q1: number;
+        q2: number;
+        q3: number;
+        q4: number;
+      };
+      state.courseName = prefill.courseName ?? "";
+      state.stakes = prefill.stakes;
+      state.answers = {
+        q1: prefill.q1,
+        q2: prefill.q2,
+        q3: prefill.q3,
+        q4: prefill.q4,
+      };
+      state.pdfUnlocked = true;
+      courseInput.value = state.courseName;
+      setScreen(5);
+    } else {
+      setScreen(0);
+    }
+  })();
+</script>
+
+<style>
+  .checkup {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-block: var(--uwp-space-8) var(--uwp-space-16);
+  }
+  /* The card has its own padding; only the progress/footnote text that
+     sits directly in .checkup (outside the card) needs this gutter so it
+     doesn't touch the screen edge on mobile. */
+  .checkup__progress,
+  .checkup__footnote {
+    padding-inline: var(--uwp-space-6);
+  }
+  /* .uwp-card / .uwp-callout set their own `display`, which otherwise wins
+     the cascade over the UA [hidden] rule at equal specificity. */
+  .checkup [hidden] {
+    display: none !important;
+  }
+  .checkup__progress {
+    margin-bottom: var(--uwp-space-6);
+  }
+  .checkup__progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--uwp-space-3);
+    margin-bottom: var(--uwp-space-2);
+  }
+  .checkup__eyebrow {
+    font-size: var(--uwp-text-xs);
+    font-weight: var(--uwp-weight-semibold);
+    letter-spacing: var(--uwp-tracking-wide);
+    text-transform: uppercase;
+    color: var(--uwp-color-accent-emphasis);
+  }
+  .checkup__step {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-medium);
+    color: var(--uwp-color-text-muted);
+    white-space: nowrap;
+  }
+  .checkup__track {
+    height: 6px;
+    background: var(--uwp-color-border-subtle);
+    border-radius: var(--uwp-radius-pill);
+    overflow: hidden;
+  }
+  .checkup__fill {
+    height: 100%;
+    width: 0%;
+    background: var(--uwp-color-primary-solid);
+    border-radius: var(--uwp-radius-pill);
+    transition: width 0.35s ease;
+  }
+
+  .checkup__card { margin-bottom: var(--uwp-space-6); }
+  .checkup__h1 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-3xl);
+    font-weight: var(--uwp-weight-heading);
+    line-height: var(--uwp-leading-tight);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .checkup__h2 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-xl);
+    font-weight: var(--uwp-weight-heading);
+    line-height: var(--uwp-leading-snug);
+    margin: 0 0 var(--uwp-space-3);
+    /* Override the sitewide h1-h6 `text-wrap: balance` (global.css), which
+       evens out line lengths instead of filling each line to the edge. */
+    text-wrap: wrap;
+  }
+  .checkup__audience {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    margin: 0 0 var(--uwp-space-4);
+  }
+  .checkup__lead {
+    color: var(--uwp-color-text-muted);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .checkup__field { margin-top: var(--uwp-space-5); }
+  .checkup__block { width: 100%; margin-top: var(--uwp-space-6); }
+
+  .checkup__stakes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--uwp-space-3);
+    margin-top: var(--uwp-space-3);
+  }
+  .checkup__stakes-btn {
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    background: var(--uwp-color-surface);
+    border: 1.5px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md);
+    padding: var(--uwp-space-3);
+    transition: border-color var(--uwp-transition), background-color var(--uwp-transition);
+  }
+  .checkup__stakes-btn:hover { border-color: var(--uwp-color-primary); }
+  .checkup__stakes-btn.is-selected {
+    border-color: var(--uwp-color-primary);
+    background: var(--uwp-color-primary-soft);
+  }
+  .checkup__stakes-title {
+    display: block;
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-primary-emphasis);
+  }
+  .checkup__stakes-sub {
+    display: block;
+    font-size: var(--uwp-text-xs);
+    color: var(--uwp-color-text-muted);
+    margin-top: 2px;
+  }
+
+  .checkup__example-toggle {
+    align-self: flex-start;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: var(--uwp-space-1) 0;
+    font-family: inherit;
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    cursor: pointer;
+    margin-bottom: var(--uwp-space-2);
+  }
+  .checkup__example { margin-bottom: var(--uwp-space-2); }
+
+  .checkup__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-2);
+    margin-top: var(--uwp-space-1);
+  }
+  .checkup__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--uwp-space-3);
+    margin-top: var(--uwp-space-6);
+  }
+
+  .checkup__banner { align-items: flex-start; margin-bottom: var(--uwp-space-5); }
+  .checkup__badge {
+    display: block;
+    font-size: var(--uwp-text-xs);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .checkup__result-title {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: var(--uwp-space-1) 0 0;
+  }
+  .checkup__banner--red { --_edge: var(--uwp-danger-500); --_wash: color-mix(in srgb, var(--uwp-danger-500) 12%, var(--uwp-color-bg)); }
+  .checkup__banner--red .checkup__badge { color: var(--uwp-danger-500); }
+  .checkup__banner--yellow { --_edge: var(--uwp-warning-500); --_wash: color-mix(in srgb, var(--uwp-warning-500) 14%, var(--uwp-color-bg)); }
+  .checkup__banner--yellow .checkup__badge { color: var(--uwp-warning-500); }
+  .checkup__banner--green { --_edge: var(--uwp-success-500); --_wash: color-mix(in srgb, var(--uwp-success-500) 12%, var(--uwp-color-bg)); }
+  .checkup__banner--green .checkup__badge { color: var(--uwp-success-500); }
+
+  .checkup__meta { font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); margin: 0 0 var(--uwp-space-4); }
+
+  .checkup__bars { display: flex; flex-direction: column; gap: var(--uwp-space-3); margin-bottom: var(--uwp-space-5); }
+
+  .checkup__cta { margin-bottom: var(--uwp-space-5); }
+
+  .checkup__gate, .checkup__unlock { margin-bottom: var(--uwp-space-2); }
+  .checkup__gate {
+    background: var(--uwp-color-accent-soft);
+    border: 1px solid var(--uwp-color-accent);
+    border-radius: var(--uwp-radius-lg);
+    padding: var(--uwp-space-5);
+  }
+  .checkup__gate-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--uwp-space-3);
+    margin-bottom: var(--uwp-space-3);
+  }
+  .checkup__gate-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--uwp-radius-pill);
+    background: color-mix(in srgb, var(--uwp-color-accent) 16%, transparent);
+    color: var(--uwp-color-accent-emphasis);
+  }
+  .checkup__gate-icon svg { width: 1.1rem; height: 1.1rem; }
+  .checkup__gate-title { font-family: var(--uwp-font-display); font-size: var(--uwp-text-lg); font-weight: var(--uwp-weight-heading); margin: 0 0 var(--uwp-space-1); }
+  .checkup__gate-sub { font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); margin: 0; }
+  .checkup__gate-perks {
+    list-style: none;
+    margin: 0 0 var(--uwp-space-4);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-1);
+  }
+  .checkup__gate-perks li {
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text);
+    padding-left: var(--uwp-space-5);
+    position: relative;
+  }
+  .checkup__gate-perks li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--uwp-color-accent-emphasis);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .checkup__unlocked { margin-bottom: var(--uwp-space-3); }
+
+  .checkup__templates {
+    margin-top: var(--uwp-space-6);
+    padding-top: var(--uwp-space-5);
+    border-top: 1.5px dashed var(--uwp-color-border);
+  }
+  .checkup__templates-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--uwp-space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--uwp-space-4);
+  }
+  .checkup__templates-heading {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-lg);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0;
+  }
+  .checkup__templates-copy { flex: none; }
+  .checkup__templates-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-3);
+  }
+
+  .checkup__footnote {
+    text-align: center;
+    font-size: var(--uwp-text-xs);
+    color: var(--uwp-color-text-subtle);
+    margin-top: var(--uwp-space-4);
+    line-height: var(--uwp-leading-normal);
+  }
+
+  .checkup__toast {
+    position: fixed;
+    bottom: var(--uwp-space-5);
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--uwp-color-text);
+    color: var(--uwp-color-bg);
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    padding: var(--uwp-space-2) var(--uwp-space-5);
+    border-radius: var(--uwp-radius-pill);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 50;
+  }
+  .checkup__toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 560px) {
+    .checkup__stakes { grid-template-columns: 1fr; }
+    .checkup__nav { flex-direction: column-reverse; }
+    .checkup__nav .uwp-button { width: 100%; }
+  }
+
+  .checkup__print-header,
+  .checkup__print-logo { display: none; }
+
+  @media print {
+    @page { margin: 1.5cm; }
+
+    * {
+      print-color-adjust: exact !important;
+      -webkit-print-color-adjust: exact !important;
+    }
+
+    .checkup__progress,
+    .checkup__card[data-screen="intro"],
+    .checkup__card[data-screen="question"],
+    .checkup__nav,
+    .checkup__gate,
+    .checkup__unlocked,
+    [data-download-btn],
+    .checkup__footnote,
+    .checkup__toast {
+      display: none !important;
+    }
+
+    .uwp-card.checkup__card,
+    .uwp-card.checkup__card .uwp-card__body {
+      display: block !important;
+      overflow: visible !important;
+    }
+
+    .checkup__templates {
+      break-before: page;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    /* One logo per page, bottom right. They are ordinary page content because
+       fixed and page-margin logos did not print from Edge. 100vh is one page. */
+    .uwp-card.checkup__card { position: relative; }
+    .checkup__print-logo { display: block; height: 32px; width: auto; }
+    .checkup__print-logo--first {
+      position: absolute;
+      top: calc(100vh - 24mm);
+      right: var(--uwp-space-8);
+    }
+    .checkup__templates {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 20mm);
+    }
+    .checkup__print-logo--next { margin: auto 0 0 auto; }
+    /* Leaves room for the page-one logo, on Letter paper as well as A4. */
+    .checkup__print-header,
+    .checkup__banner,
+    .checkup__meta,
+    .checkup__bars,
+    .checkup__cta { zoom: 0.92; }
+
+    .uwp-card.checkup__card {
+      box-shadow: none !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    .checkup__print-header {
+      display: flex;
+      align-items: center;
+      gap: var(--uwp-space-4);
+      margin-bottom: var(--uwp-space-5);
+      padding-bottom: var(--uwp-space-4);
+      border-bottom: 2px solid #000;
+    }
+    .checkup__print-eyebrow {
+      margin: 0;
+      font-size: 11px;
+      font-weight: var(--uwp-weight-semibold);
+      letter-spacing: var(--uwp-tracking-wide);
+      text-transform: uppercase;
+      color: #000;
+    }
+    .checkup__print-date {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .checkup__banner,
+    .checkup__cta {
+      break-inside: avoid;
+      box-shadow: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Rules for option cards and score bars, which the client script below
+     builds with innerHTML — Astro's scoped-style attribute is only applied
+     to markup present in this file's template, not to nodes created at
+     runtime, so these have to live outside that scope. */
+  .checkup__option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--uwp-space-3);
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    background: var(--uwp-color-surface);
+    border: 1.5px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md);
+    padding: var(--uwp-space-3) var(--uwp-space-4);
+    transition: border-color var(--uwp-transition), background-color var(--uwp-transition);
+  }
+  .checkup__option:hover { border-color: var(--uwp-color-primary); }
+  .checkup__option.is-selected {
+    border-color: var(--uwp-color-primary);
+    background: var(--uwp-color-primary-soft);
+  }
+  .checkup__option-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--uwp-color-border-strong);
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+  }
+  .checkup__option.is-selected .checkup__option-dot {
+    border-color: var(--uwp-color-primary);
+    background: var(--uwp-color-primary);
+  }
+  .checkup__option.is-selected .checkup__option-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--uwp-color-text-on-primary);
+  }
+  .checkup__option-label {
+    display: block;
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-text);
+  }
+  .checkup__option-sub {
+    display: block;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+    margin-top: 2px;
+  }
+
+  .checkup__bar {
+    background: var(--uwp-color-surface-sunken);
+    border: 1px solid var(--uwp-color-border-subtle);
+    border-radius: var(--uwp-radius-md);
+    padding: var(--uwp-space-3) var(--uwp-space-4);
+  }
+  .checkup__bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    margin-bottom: var(--uwp-space-2);
+  }
+  .checkup__bar-status {
+    font-size: var(--uwp-text-xs);
+    font-weight: var(--uwp-weight-semibold);
+    padding: 1px var(--uwp-space-2);
+    border-radius: var(--uwp-radius-pill);
+  }
+  .checkup__bar-status[data-score="0"] { background: var(--uwp-danger-100); color: var(--uwp-danger-500); }
+  .checkup__bar-status[data-score="1"] { background: var(--uwp-warning-100); color: var(--uwp-warning-500); }
+  .checkup__bar-status[data-score="2"] { background: var(--uwp-success-100); color: var(--uwp-success-500); }
+  .checkup__bar-track { height: 6px; background: var(--uwp-color-border-subtle); border-radius: var(--uwp-radius-pill); overflow: hidden; margin-bottom: var(--uwp-space-2); }
+  .checkup__bar-fill { height: 100%; width: 20%; border-radius: var(--uwp-radius-pill); }
+  .checkup__bar-fill[data-score="0"] { width: 20%; background: var(--uwp-danger-500); }
+  .checkup__bar-fill[data-score="1"] { width: 58%; background: var(--uwp-warning-500); }
+  .checkup__bar-fill[data-score="2"] { width: 100%; background: var(--uwp-success-500); }
+  .checkup__bar-tip { font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); margin: 0; line-height: var(--uwp-leading-normal); }
+
+  .checkup__template-card {
+    background: var(--uwp-color-surface-sunken);
+    border: 1.5px solid var(--uwp-color-border-subtle);
+    border-left: 4px solid var(--uwp-color-accent);
+    border-radius: var(--uwp-radius-md);
+    padding: var(--uwp-space-4);
+  }
+  .checkup__template-badge {
+    display: inline-block;
+    font-size: var(--uwp-text-xs);
+    font-weight: var(--uwp-weight-semibold);
+    padding: 1px var(--uwp-space-2);
+    border-radius: var(--uwp-radius-pill);
+    background: var(--uwp-color-accent-soft);
+    color: var(--uwp-color-accent-emphasis);
+    margin-bottom: var(--uwp-space-2);
+  }
+  .checkup__template-title {
+    font-size: var(--uwp-text-base);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-primary-emphasis);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .checkup__template-prompt {
+    white-space: pre-line;
+    background: var(--uwp-color-surface);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-sm);
+    padding: var(--uwp-space-3);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text);
+    line-height: var(--uwp-leading-normal);
+    margin-bottom: var(--uwp-space-2);
+  }
+  .checkup__template-guardrail {
+    font-size: var(--uwp-text-xs);
+    color: var(--uwp-color-text-muted);
+    line-height: var(--uwp-leading-normal);
+    margin: 0;
+  }
+
+  @page {
+    margin: 14mm 10mm 18mm;
+  }
+
+  @media print {
+    .site-header,
+    .site-footer {
+      display: none !important;
+    }
+    html,
+    body,
+    .uwp-card.checkup__card {
+      background: #fff !important;
+    }
+    /* Nothing below the report, or it spills onto a blank third page. */
+    body,
+    body *:has(.checkup__templates) {
+      min-height: 0 !important;
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    .checkup__templates { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+    .checkup__bar,
+    .checkup__template-card {
+      break-inside: avoid;
+      border-color: #ccc;
+    }
+    .checkup__templates-copy {
+      display: none !important;
+    }
+  }
+</style>

@@ -29,6 +29,11 @@ const home = zh ? "/" : "/en/";
 const items = [
   { key: "/", href: home, label: zh ? "首頁" : "Home" },
   { key: "/posts/", href: `${base}/posts/`, label: zh ? "文章" : "Posts" },
+  {
+    key: "/resources/",
+    href: `${base}/resources/`,
+    label: zh ? "資源" : "Resources",
+  },
 ];
 const aboutItem = {
   key: "/about/",
@@ -37,11 +42,6 @@ const aboutItem = {
 };
 
 const navLabel = zh ? "主導覽" : "Primary";
-
-// Resources: announced but not built yet, so it is a disabled nav item with a
-// "coming soon" badge rather than a link, in both locales.
-const resourcesLabel = zh ? "資源" : "Resources";
-const resourcesSoon = zh ? "即將推出" : "Coming soon";
 
 // Subscribe call to action. Hidden until the newsletter is public, for the
 // same reason as the homepage entry and the in-post form — see
@@ -74,12 +74,6 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
             </li>
           ))
         }
-        <li>
-          <span class="site-nav__soon" aria-disabled="true">
-            {resourcesLabel}
-            <span class="site-nav__soon-badge">{resourcesSoon}</span>
-          </span>
-        </li>
         <li>
           <a
             href={aboutItem.href}
