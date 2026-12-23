@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { theories } from "../../data/theories";
 import { RESOURCES_PUBLIC } from "../../utils/flags";
 
 if (!RESOURCES_PUBLIC) return new Response("Not found", { status: 404 });
@@ -9,7 +10,7 @@ const lang = "en";
 const resources = [
   {
     href: "/en/resources/training-effectiveness-check/",
-    audience: "For organizational training.",
+    audience: "For organizational training",
     title: "Learning Transfer Check",
     text: "Answer 4 questions to find out whether your in-house course needs adjusting.",
     tag: "Learning evaluation",
@@ -24,10 +25,13 @@ const resources = [
 >
   <div class="wrap resources-page">
     <header class="resources-page__head">
-      <h1>Resources</h1>
+      <h1 class="resources-page__title">Resources</h1>
       <p>Tools and resources for L&D and talent-development practitioners. More to come.</p>
     </header>
 
+    <div class="resources-page__cols">
+    <section class="resources-page__section">
+    <h2 class="resources-page__section-title">Tools</h2>
     <div class="resources-page__grid">
       {
         resources.map((r) => (
@@ -35,19 +39,37 @@ const resources = [
             <article class="uwp-card uwp-card--outlined uwp-card--interactive">
               <div class="uwp-card__body">
                 <span class="uwp-tag uwp-tag--blue">{r.tag}</span>
-                <h2 class="uwp-card__title">{r.title}</h2>
+                <h3 class="uwp-card__title">{r.title}</h3>
                 <p class="uwp-card__text">{r.text}</p>
                 <p class="resources-page__audience">{r.audience}</p>
               </div>
               <div class="uwp-card__footer">
                 <span class="uwp-link uwp-link--standalone">
-                  Get Started <span class="uwp-link__arrow">→</span>
+                  Open <span class="uwp-link__arrow">→</span>
                 </span>
               </div>
             </article>
           </a>
         ))
       }
+    </div>
+    </section>
+
+    <section class="resources-page__section">
+      <h2 class="resources-page__section-title">Theories</h2>
+      <ul class="resources-page__chips">
+        {
+          theories.map((th) => (
+            <li>
+              <a href={`/en/resources/theories/#${th.id}`}>{th.name["en"]}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="uwp-link uwp-link--standalone" href="/en/resources/theories/">
+        See full explanations <span class="uwp-link__arrow">→</span>
+      </a>
+    </section>
     </div>
   </div>
 </BaseLayout>
@@ -67,7 +89,7 @@ const resources = [
   }
   .resources-page__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     gap: var(--uwp-space-5);
   }
   .resources-page__grid .uwp-card__body { gap: var(--uwp-space-2); }
@@ -78,5 +100,45 @@ const resources = [
     font-weight: var(--uwp-weight-semibold);
     color: var(--uwp-color-accent-emphasis);
     margin: 0;
+  }
+  /* Kept for heading structure and screen readers, not shown. */
+  .resources-page__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .resources-page__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--uwp-space-12);
+    align-items: start;
+  }
+  @media (min-width: 48rem) {
+    .resources-page__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
+  }
+  .resources-page__section-title {
+    font-size: var(--uwp-text-xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0 0 var(--uwp-space-4);
+  }
+  .resources-page__chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--uwp-space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--uwp-space-4);
+  }
+  .resources-page__chips a {
+    display: block;
+    height: 100%;
+    padding: var(--uwp-space-2) var(--uwp-space-3);
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: var(--uwp-radius-md, 0.75rem);
+    font-size: var(--uwp-text-sm);
+    text-decoration: none;
   }
 </style>
