@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MembersOnly from "../../components/resources/MembersOnly.astro";
+import { SIGN_IN_PUBLIC } from "../../utils/flags";
+
+export const prerender = false;
+
+if (!SIGN_IN_PUBLIC) return new Response("Not found", { status: 404 });
+---
+
+<BaseLayout lang="zh-TW" title="訂閱者登入" description="訂閱者用 email 驗證碼登入。" noindex>
+  <MembersOnly lang="zh-TW">
+    <div class="wrap signed-in">
+      <h1>訂閱者登入</h1>
+      <p>你已經登入，可以造訪訂閱者專屬資源頁面。</p>
+      <a class="uwp-link uwp-link--standalone" href="/resources/">回到資源 <span class="uwp-link__arrow">→</span></a>
+    </div>
+  </MembersOnly>
+</BaseLayout>
+
+<style>
+  .signed-in { padding-block: var(--uwp-space-12) var(--uwp-space-6); }
+</style>

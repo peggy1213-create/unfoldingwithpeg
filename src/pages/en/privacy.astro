@@ -1,4 +1,5 @@
 ---
+import { SIGN_IN_PUBLIC } from "../../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -112,6 +113,18 @@ const description =
       uses Cloudflare Turnstile to block automated submissions; it runs a check
       in your browser and is designed to work without tracking individuals.
     </p>
+
+    {SIGN_IN_PUBLIC && (
+      <Fragment>
+        <h2 id="sign-in">Subscriber sign-in</h2>
+        <p>
+          Some resources are for subscribers only. To sign in, I email you a 6-digit code and temporarily store a hash of it (not the code itself), when it was sent and how many times it was tried. The code expires after 10 minutes.
+        </p>
+        <p>
+          Signing in stores one cookie in your browser with your subscriber ID and an expiry date. It holds no email address and isn't used for tracking. It lasts 90 days from your last visit to a subscribers-only resource. "Sign out" deletes it, and it stops opening anything once you unsubscribe.
+        </p>
+      </Fragment>
+    )}
 
     <h2>Questions</h2>
     <p>

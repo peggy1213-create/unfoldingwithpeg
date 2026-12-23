@@ -285,6 +285,35 @@ ${button(url, t.checkupReportCta)}`;
   };
 }
 
+/** The 6-digit code that signs a subscriber in to members-only resources. */
+export function renderSignInCodeEmail(lang: Lang, code: string): RenderedEmail {
+  const t =
+    lang === "en"
+      ? {
+          subject: `${code} is your sign-in code`,
+          heading: "Your sign-in code",
+          body: "Type this code on the page you were on. It works once and expires in 10 minutes. If you didn't ask for it, you can ignore this email.",
+        }
+      : {
+          subject: `${code} 是你的登入驗證碼`,
+          heading: "你的登入驗證碼",
+          body: "回到剛剛的頁面輸入這組驗證碼。驗證碼只能使用一次，10 分鐘後失效。如果不是你本人操作，忽略這封信即可。",
+        };
+
+  const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.heading)}</h1>
+<p class="uwp-text" style="margin:0 0 ${SPACE[4]};font-size:32px;letter-spacing:0.3em;font-weight:600;color:${LIGHT.text};">${escapeHtml(code)}</p>
+<p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.body)}</p>`;
+
+  const footerHtml = `<p style="margin:0 0 ${SPACE[1]};">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
+<p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
+
+  return {
+    subject: t.subject,
+    html: shell({ lang, preheader: t.body, bodyHtml, footerHtml }),
+    text: [t.heading, "", code, "", t.body, "", `unfolding with Peg · ${ORIGIN}/`].join("\n"),
+  };
+}
+
 /**
  * The footer appended to every issue, per language and per subscriber.
  *

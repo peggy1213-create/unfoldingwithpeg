@@ -1,0 +1,21 @@
+---
+// Test page for the sign-in flow. Local and dev site only: it 404s in
+// production even once resources are published.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MembersOnly from "../../components/resources/MembersOnly.astro";
+
+export const prerender = false;
+
+if (!import.meta.env.DEV && import.meta.env.PUBLIC_RESOURCES !== "1") {
+  return new Response("Not found", { status: 404 });
+}
+---
+
+<BaseLayout lang="zh-TW" title="訂閱者專屬" description="訂閱者專屬" noindex>
+  <MembersOnly lang="zh-TW">
+    <div class="wrap prose">
+      <h1>訂閱者專屬</h1>
+      <p>你已經登入，可以造訪訂閱者專屬資源頁面。</p>
+    </div>
+  </MembersOnly>
+</BaseLayout>

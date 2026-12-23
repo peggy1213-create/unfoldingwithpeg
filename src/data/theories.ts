@@ -33,6 +33,8 @@ export interface Theory {
   inPractice: Text;
   /** Where it is oversold or easy to misuse. */
   caveat: Text;
+  /** Kept in this file but left off the site. */
+  hidden?: boolean;
 }
 
 const allTheories: Theory[] = [
@@ -87,6 +89,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "transfer-of-learning",
+    hidden: true,
     name: { "zh-TW": "學習遷移模型", en: "Transfer of Learning Model" },
     source: {
       "zh-TW": "Baldwin 與 Ford，1988 年",
@@ -110,6 +113,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "self-determination",
+    hidden: true,
     name: { "zh-TW": "自我決定論", en: "Self-Determination Theory" },
     source: {
       "zh-TW": "Edward Deci 與 Richard Ryan，1985 年起",
@@ -272,4 +276,6 @@ const allTheories: Theory[] = [
 ];
 
 /** What the pages render: dev-only entries are dropped on the production site. */
-export const theories: Theory[] = allTheories.filter((t) => !t.devOnly || RESOURCES_PUBLIC);
+export const theories: Theory[] = allTheories.filter(
+  (t) => !t.hidden && (!t.devOnly || RESOURCES_PUBLIC),
+);

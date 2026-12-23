@@ -48,3 +48,17 @@ export const RESOURCES_PUBLIC =
  * it shows "Coming soon" there) and Theories & Models.
  */
 export const THEORIES_PUBLIC = true;
+
+/**
+ * Whether the Resources index shows its Tools section at all. Off for now.
+ * This only hides the section; RESOURCES_PUBLIC still decides whether the
+ * tool pages themselves can be opened.
+ */
+export const SHOW_TOOLS_SECTION: boolean = false;
+
+/**
+ * Whether subscribers can sign in: the sign-in page, its link on the Resources
+ * index, the code API and the privacy note. Separate from RESOURCES_PUBLIC so
+ * sign-in can be on while the tools are still off.
+ */
+export const SIGN_IN_PUBLIC: boolean = true;

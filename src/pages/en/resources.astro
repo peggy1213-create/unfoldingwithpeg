@@ -1,21 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { theories } from "../../data/theories";
-import { RESOURCES_PUBLIC, THEORIES_PUBLIC } from "../../utils/flags";
+import { resourcesFor } from "../../data/resources";
+import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
 const lang = "en";
 
-const resources = [
-  {
-    href: "/en/resources/training-effectiveness-check/",
-    audience: "For organizational training",
-    title: "Learning Transfer Check",
-    text: "Answer 4 questions to find out whether your in-house course needs adjusting.",
-    tag: "Learning evaluation",
-  },
-];
+const resources = resourcesFor(lang);
 ---
 
 <BaseLayout
@@ -29,7 +22,8 @@ const resources = [
       <p>Tools and resources for L&D and talent-development practitioners. More to come.</p>
     </header>
 
-    <div class="resources-page__cols">
+    <div class:list={["resources-page__cols", SHOW_TOOLS_SECTION && "resources-page__cols--two"]}>
+    {SHOW_TOOLS_SECTION && (
     <section class="resources-page__section">
     <h2 class="resources-page__section-title">Tools</h2>
     {
@@ -44,6 +38,9 @@ const resources = [
                 <h3 class="uwp-card__title">{r.title}</h3>
                 <p class="uwp-card__text">{r.text}</p>
                 <p class="resources-page__audience">{r.audience}</p>
+                {r.access === "members" && (
+                  <span class="uwp-tag">Subscribers</span>
+                )}
               </div>
               <div class="uwp-card__footer">
                 <span class="uwp-link uwp-link--standalone">
@@ -60,6 +57,7 @@ const resources = [
       )
     }
     </section>
+    )}
 
     <section class="resources-page__section">
       <h2 class="resources-page__section-title">Theories & Models</h2>
@@ -77,6 +75,17 @@ const resources = [
       </a>
     </section>
     </div>
+    {NEWSLETTER_PUBLIC && (
+      <aside class="resources-page__signup">
+        <p>Want more? Subscribe to the newsletter, then sign in to access all resources.</p>
+        <div class="resources-page__signup-actions">
+          <a class="uwp-button uwp-button--accent" href="/en/newsletter/">Subscribe</a>
+          {SIGN_IN_PUBLIC && (
+            <a class="uwp-link" href="/en/resources/signin/">Subscribed? Sign in</a>
+          )}
+        </div>
+      </aside>
+    )}
   </div>
 </BaseLayout>
 
@@ -123,7 +132,7 @@ const resources = [
     align-items: start;
   }
   @media (min-width: 48rem) {
-    .resources-page__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
+    .resources-page__cols--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
   }
   .resources-page__section-title {
     font-size: var(--uwp-text-xl);
@@ -153,5 +162,23 @@ const resources = [
     border: 1px dashed var(--uwp-color-border, currentColor);
     border-radius: var(--uwp-radius-lg, 12px);
     color: var(--uwp-color-text-muted);
+  }
+  .resources-page__signup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--uwp-space-4);
+    margin-top: var(--uwp-space-12);
+    padding: var(--uwp-space-6);
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: var(--uwp-radius-lg, 12px);
+  }
+  .resources-page__signup p { margin: 0; }
+  .resources-page__signup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--uwp-space-4);
   }
 </style>

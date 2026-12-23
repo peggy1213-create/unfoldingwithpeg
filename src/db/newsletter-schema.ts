@@ -384,3 +384,24 @@ export const checkupReports = sqliteTable(
   },
   (table) => [index("checkup_reports_email_created").on(table.email, table.created_at)],
 );
+
+// ===========================================================================
+// Sign-in codes
+// ===========================================================================
+//
+// The 6-digit codes that sign a subscriber in to members-only resources (see
+// src/lib/auth/). One row per email address: asking again replaces the code.
+// Only a keyed hash of the code is stored, never the code itself.
+
+export const loginCodes = sqliteTable("login_codes", {
+  email: text("email").primaryKey(),
+  code_hash: text("code_hash").notNull(),
+  // ISO 8601 UTC, like every other timestamp here.
+  expires_at: text("expires_at").notNull(),
+  // Wrong or right guesses against the current code.
+  attempts: integer("attempts").notNull().default(0),
+  sent_at: text("sent_at").notNull(),
+  // Codes sent since `window_started_at`, to cap sends per day.
+  sends: integer("sends").notNull().default(1),
+  window_started_at: text("window_started_at").notNull(),
+});
