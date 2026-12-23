@@ -56,6 +56,32 @@ export const theories: Theory[] = [
     },
   },
   {
+    id: "ltem",
+    name: {
+      "zh-TW": "學習遷移評估模型 LTEM",
+      en: "LTEM (Learning-Transfer Evaluation Model)",
+    },
+    source: {
+      "zh-TW": "Will Thalheimer，2018 年提出；2024 年更新至第 13 版",
+      en: "Will Thalheimer, 2018; updated to Version 13 in 2024",
+    },
+    area: { "zh-TW": "成效評估", en: "Evaluation" },
+    idea: {
+      "zh-TW":
+        "把培訓證據分成八個層級，越往上越能證明學習真的遷移到工作上。出席、參與活動、學員滿意度被明確標為不足以證明學習；知識、決策能力、任務能力被拆開，最上面才是工作中的實際應用與其影響。",
+      en: "Eight tiers of evidence, stacked so the strongest proof of transfer sits at the top. Attendance, activity and learner satisfaction are labeled as inadequate on their own. Knowledge, decision-making and task competence are separated, and the top tiers cover real use on the job and its effects.",
+    },
+    inPractice: {
+      "zh-TW":
+        "在設計階段就決定要測第幾層。例如承諾在課後一週用情境決策題（第五層）或實作任務（第六層）檢視學員，課程就必須包含真實的練習與回饋，而不只是投影片。",
+      en: "Decide up front which tier you will measure. If you commit to a scenario decision test (Tier 5) or a task check (Tier 6) a week after the course, the course has to include realistic practice and feedback, not just slides.",
+    },
+    caveat: {
+      "zh-TW": "不需要每個課程都量完八層。它的價值在於看清手上的數據算哪一層的證據，而不是追求全部蒐集。",
+      en: "You rarely need to measure all eight tiers for one program. Its value is in seeing what tier of evidence your data really is, not in collecting everything.",
+    },
+  },
+  {
     id: "transfer-of-learning",
     name: { "zh-TW": "學習遷移模型", en: "Transfer of Learning Model" },
     source: {
@@ -122,6 +148,29 @@ export const theories: Theory[] = [
     caveat: {
       "zh-TW": "對本來就想做、只是容易忘的事最有效；對根本不想做的事幫助有限。",
       en: "It works best for things people already want to do but tend to forget. It does little for things they do not want to do at all.",
+    },
+  },
+  {
+    id: "woop",
+    name: { "zh-TW": "心理對照與 WOOP", en: "Mental Contrasting and WOOP" },
+    source: {
+      "zh-TW": "Gabriele Oettingen，1990 年代末起；WOOP 是其實務版本",
+      en: "Gabriele Oettingen, from the late 1990s; WOOP is the practical version",
+    },
+    area: { "zh-TW": "行為改變", en: "Behavior change" },
+    idea: {
+      "zh-TW":
+        "只沉浸在願望實現的畫面裡，反而會讓身體提早放鬆、降低行動的力氣。心理對照是先想像理想的結果，再誠實面對自己內在最可能擋路的障礙。WOOP 把它整理成四步：願望（Wish）、結果（Outcome）、障礙（Obstacle）、計畫（Plan）。",
+      en: "Dwelling only on the dream coming true can let the body relax early and drain the energy to act. Mental contrasting pairs the desired outcome with an honest look at what inside you is most likely to get in the way. WOOP turns it into four steps: Wish, Outcome, Obstacle, Plan.",
+    },
+    inPractice: {
+      "zh-TW":
+        "工作坊裡帶學員走完四步：把願望縮小到能行動，想一分鐘結果，具體說出自己的障礙，最後寫下一句「如果障礙出現，我就……」。最後一步就是執行意圖。",
+      en: "Walk participants through the four steps: shrink the wish until it is actionable, picture the outcome for a minute, name their own obstacle specifically, then write one \"if the obstacle shows up, then I will...\" sentence. That last step is an implementation intention.",
+    },
+    caveat: {
+      "zh-TW": "障礙要是自己內在的習慣、恐懼或藉口，而不是別人或環境；對目標本身沒有把握的人，先釐清目標值不值得追，再做對照。",
+      en: "The obstacle should be something inside you, such as a habit, fear or excuse, not other people or circumstances. If someone is unsure the goal is worth pursuing, settle that before contrasting.",
     },
   },
   {
