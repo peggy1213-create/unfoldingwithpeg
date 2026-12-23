@@ -18,7 +18,7 @@ for (const th of theories) {
 
 const t = {
   back: zh ? "← 資源" : "← Resources",
-  title: zh ? "理論" : "Theories",
+  title: zh ? "理論與模型" : "Theories & Models",
   idea: zh ? "核心概念" : "The idea",
   practice: zh ? "實務上怎麼用" : "In practice",
   caveat: zh ? "要留意" : "Watch out for",
@@ -26,7 +26,11 @@ const t = {
   filter: zh ? "依類別篩選" : "Filter by area",
   top: zh ? "回到頂端" : "Back to top",
   jump: zh ? "本頁內容" : "On this page",
+  more: zh ? "顯示更多" : "See more",
+  less: zh ? "收合" : "See less",
 };
+// Collapsed table of contents shows at most this many chips.
+const TOC_LIMIT = 6;
 ---
 
 <div class="wrap theories-page">
@@ -49,13 +53,24 @@ const t = {
   <nav class="theories-page__toc" aria-label={t.jump}>
     <ul>
       {
-        theories.map((th) => (
-          <li data-area={areaKey(th.area.en)}>
+        theories.map((th, i) => (
+          <li data-area={areaKey(th.area.en)} hidden={i >= TOC_LIMIT}>
             <a href={`#${th.id}`}>{th.name[lang]}</a>
           </li>
         ))
       }
     </ul>
+    <button
+      type="button"
+      class="toc-more"
+      id="toc-more"
+      aria-expanded="false"
+      data-more={t.more}
+      data-less={t.less}
+      hidden={theories.length <= TOC_LIMIT}
+    >
+      {t.more}
+    </button>
   </nav>
 
   <div class="theories-page__list">
@@ -87,17 +102,48 @@ const t = {
   </button>
 </div>
 
-<script>
-  const filterBtns = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
-  const filterable = document.querySelectorAll<HTMLElement>("[data-area]");
+<script define:vars={{ TOC_LIMIT }}>
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const articles = document.querySelectorAll(".theory");
+  const tocItems = document.querySelectorAll(".theories-page__toc li");
+  const moreBtn = document.getElementById("toc-more");
+  let current = "all";
+  let expanded = false;
+
+  const render = () => {
+    const match = (el) => current === "all" || el.dataset.area === current;
+    articles.forEach((el) => {
+      el.hidden = !match(el);
+    });
+    let shown = 0;
+    let total = 0;
+    tocItems.forEach((el) => {
+      if (!match(el)) {
+        el.hidden = true;
+        return;
+      }
+      total += 1;
+      const over = !expanded && shown >= TOC_LIMIT;
+      el.hidden = over;
+      if (!over) shown += 1;
+    });
+    if (moreBtn) {
+      moreBtn.hidden = total <= TOC_LIMIT;
+      moreBtn.textContent = expanded ? moreBtn.dataset.less : moreBtn.dataset.more;
+      moreBtn.setAttribute("aria-expanded", String(expanded));
+    }
+  };
+
   filterBtns.forEach((b) => {
     b.addEventListener("click", () => {
-      const f = b.dataset.filter;
+      current = b.dataset.filter;
       filterBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      filterable.forEach((el) => {
-        el.hidden = f !== "all" && el.dataset.area !== f;
-      });
+      render();
     });
+  });
+  moreBtn?.addEventListener("click", () => {
+    expanded = !expanded;
+    render();
   });
 </script>
 
@@ -155,8 +201,9 @@ const t = {
     gap: var(--uwp-space-2);
     list-style: none;
     padding: 0;
-    margin: 0 0 var(--uwp-space-10);
+    margin: 0;
   }
+  .theories-page__toc { margin-bottom: var(--uwp-space-10); }
   .theories-page__toc a {
     display: inline-block;
     padding: var(--uwp-space-1) var(--uwp-space-3);
@@ -165,6 +212,19 @@ const t = {
     font-size: var(--uwp-text-sm);
     text-decoration: none;
   }
+  .toc-more {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-accent-emphasis);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: var(--uwp-space-3) 0 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .toc-more[hidden] { display: none; }
   .theories-page__list {
     display: grid;
     grid-template-columns: 1fr;
