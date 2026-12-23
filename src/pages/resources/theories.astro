@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TheoriesList from "../../components/resources/TheoriesList.astro";
-import { RESOURCES_PUBLIC } from "../../utils/flags";
+import { THEORIES_PUBLIC } from "../../utils/flags";
 
-if (!RESOURCES_PUBLIC) return new Response("Not found", { status: 404 });
+if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 ---
 
 <BaseLayout
