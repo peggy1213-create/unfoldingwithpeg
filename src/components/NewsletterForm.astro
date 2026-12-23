@@ -237,10 +237,14 @@ const trapId = `nl-website-${variant}`;
           }
           // Turnstile tokens are single-use: reset the widget so a second
           // submission on the same page gets a fresh one.
+          // Name this form's own widget: a page can hold more than one.
+          const widget = form.querySelector<HTMLElement>(".cf-turnstile");
           const turnstile = (
-            window as unknown as { turnstile?: { reset: () => void } }
+            window as unknown as {
+              turnstile?: { reset: (el: HTMLElement) => void };
+            }
           ).turnstile;
-          turnstile?.reset();
+          if (widget) turnstile?.reset(widget);
         }
       });
     }

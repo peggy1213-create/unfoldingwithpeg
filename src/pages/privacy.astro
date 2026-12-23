@@ -1,4 +1,5 @@
 ---
+import { RESOURCES_PUBLIC } from "../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -80,6 +81,18 @@ const description =
     <p>
       一般瀏覽不需要 cookie，也不會建立任何紀錄。訂閱表單使用 Cloudflare Turnstile 阻擋自動化程式，它會在你的瀏覽器執行一段檢查；Turnstile 的設計目的即是不以追蹤個人的方式運作。
     </p>
+
+    {RESOURCES_PUBLIC && (
+      <Fragment>
+        <h2 id="sign-in">訂閱者登入</h2>
+        <p>
+          部分資源只開放給訂閱者。登入時，我會寄一組 6 位數驗證碼到你的 email，並暫時儲存驗證碼的雜湊值（不是驗證碼本身）、寄送時間和嘗試次數。驗證碼 10 分鐘後失效。
+        </p>
+        <p>
+          登入後，你的瀏覽器會存一個 cookie，裡面是你的訂閱者編號和到期時間，不含 email，也不用來追蹤。它在你最後一次造訪訂閱者資源後 90 天失效。按「登出」就會刪除；取消訂閱後也無法再用它開啟資源。
+        </p>
+      </Fragment>
+    )}
 
     <h2>有問題</h2>
     <p>

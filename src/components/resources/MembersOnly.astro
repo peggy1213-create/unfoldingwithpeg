@@ -1,0 +1,57 @@
+---
+/**
+ * Shows its content to signed-in subscribers only; everyone else gets the
+ * sign-in form. The check runs on the server, so the content is never sent to
+ * a signed-out visitor. The page using this must not be prerendered.
+ */
+import { getMember } from "../../lib/auth/session";
+import type { Lang } from "../../utils/i18n";
+import SignIn from "./SignIn.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const member = await getMember(Astro.cookies, Astro.url);
+
+// What this URL returns depends on who is asking.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+{
+  member ? (
+    <>
+      <slot />
+      <form class="wrap members-bar" method="POST" action="/api/auth/signout">
+        <input type="hidden" name="lang" value={lang} />
+        <span>
+          {lang === "en" ? "Signed in as" : "已登入："} {member.email}
+        </span>
+        <button class="uwp-link" type="submit">
+          {lang === "en" ? "Sign out" : "登出"}
+        </button>
+      </form>
+    </>
+  ) : (
+    <SignIn lang={lang} />
+  )
+}
+
+<style>
+  .members-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-3);
+    padding-block: var(--uwp-space-6);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+  }
+  .members-bar button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

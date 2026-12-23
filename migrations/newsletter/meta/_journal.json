@@ -50,6 +50,13 @@
       "when": 1797891758627,
       "tag": "0006_classy_romulus",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798004783632,
+      "tag": "0007_add_login_codes",
+      "breakpoints": true
     }
   ]
 }
