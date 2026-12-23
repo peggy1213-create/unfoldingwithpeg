@@ -1,21 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { theories } from "../../data/theories";
+import { resourcesFor } from "../../data/resources";
 import { RESOURCES_PUBLIC, THEORIES_PUBLIC } from "../../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
 const lang = "en";
 
-const resources = [
-  {
-    href: "/en/resources/training-effectiveness-check/",
-    audience: "For organizational training",
-    title: "Learning Transfer Check",
-    text: "Answer 4 questions to find out whether your in-house course needs adjusting.",
-    tag: "Learning evaluation",
-  },
-];
+const resources = resourcesFor(lang);
 ---
 
 <BaseLayout
@@ -44,6 +37,9 @@ const resources = [
                 <h3 class="uwp-card__title">{r.title}</h3>
                 <p class="uwp-card__text">{r.text}</p>
                 <p class="resources-page__audience">{r.audience}</p>
+                {r.access === "members" && (
+                  <span class="uwp-tag">Subscribers</span>
+                )}
               </div>
               <div class="uwp-card__footer">
                 <span class="uwp-link uwp-link--standalone">

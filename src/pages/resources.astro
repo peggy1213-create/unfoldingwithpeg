@@ -1,21 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { theories } from "../data/theories";
+import { resourcesFor } from "../data/resources";
 import { RESOURCES_PUBLIC, THEORIES_PUBLIC } from "../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
 const lang = "zh-TW";
 
-const resources = [
-  {
-    href: "/resources/training-effectiveness-check/",
-    audience: "適用於企業／組織培訓",
-    title: "培訓成效快速檢測",
-    text: "回答 4 個問題，讓你知道你內訓課程是否需要進一步調整。",
-    tag: "學習成效評估",
-  },
-];
+const resources = resourcesFor(lang);
 ---
 
 <BaseLayout
@@ -44,6 +37,9 @@ const resources = [
                 <h3 class="uwp-card__title">{r.title}</h3>
                 <p class="uwp-card__text">{r.text}</p>
                 <p class="resources-page__audience">{r.audience}</p>
+                {r.access === "members" && (
+                  <span class="uwp-tag">訂閱者專屬</span>
+                )}
               </div>
               <div class="uwp-card__footer">
                 <span class="uwp-link uwp-link--standalone">

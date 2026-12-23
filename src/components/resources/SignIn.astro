@@ -1,0 +1,223 @@
+---
+/**
+ * Two steps on one page, so someone in an in-app browser never has to leave
+ * it: email, then the 6-digit code. New readers subscribe below.
+ */
+import type { Lang } from "../../utils/i18n";
+import NewsletterForm from "../NewsletterForm.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+const t =
+  lang === "en"
+    ? {
+        heading: "For subscribers",
+        lede: "Enter your subscriber email and I'll send you a 6-digit code.",
+        email: "Email",
+        send: "Send code",
+        sent: "If that address is subscribed, a code is on its way. It can take a minute.",
+        code: "6-digit code",
+        verify: "Sign in",
+        again: "Use another email or resend",
+        badEmail: "That email address doesn't look right.",
+        bot: "The bot check didn't pass. Please try again.",
+        badCode: "That code is wrong or has expired.",
+        error: "Something went wrong. Please try again.",
+        noScript: "Signing in needs JavaScript.",
+        newHeading: "Not subscribed yet?",
+        newLede: "Subscribe, confirm from the email, then come back here for your code.",
+        subscribe: "Subscribe",
+      }
+    : {
+        heading: "訂閱者專屬",
+        lede: "輸入你訂閱用的 email，我會寄一組 6 位數驗證碼給你。",
+        email: "Email",
+        send: "寄送驗證碼",
+        sent: "如果這個 email 有訂閱，驗證碼已經寄出，可能要等一分鐘。",
+        code: "6 位數驗證碼",
+        verify: "登入",
+        again: "換一個 email 或重新寄送",
+        badEmail: "這個 email 格式看起來不太對。",
+        bot: "機器人驗證沒有通過，請再試一次。",
+        badCode: "驗證碼錯誤或已過期。",
+        error: "出了點問題，請再試一次。",
+        noScript: "登入需要開啟 JavaScript。",
+        newHeading: "還沒訂閱？",
+        newLede: "先訂閱並點確認信，再回到這裡索取驗證碼。",
+        subscribe: "訂閱",
+      };
+---
+
+<section
+  class="wrap signin"
+  data-signin
+  data-lang={lang}
+  data-bad-email={t.badEmail}
+  data-bot={t.bot}
+  data-bad-code={t.badCode}
+  data-error={t.error}
+>
+  <h1>{t.heading}</h1>
+  <p>{t.lede}</p>
+  <noscript><p>{t.noScript}</p></noscript>
+
+  <form class="signin__form" data-step="email">
+    <div class="uwp-field">
+      <label class="uwp-field__label" for="signin-email">{t.email}</label>
+      <input
+        id="signin-email"
+        class="uwp-field__control"
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        spellcheck="false"
+      />
+    </div>
+    {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible" />}
+    <button class="uwp-button uwp-button--accent" type="submit">{t.send}</button>
+  </form>
+
+  <form class="signin__form" data-step="code" hidden>
+    <p>{t.sent}</p>
+    <div class="uwp-field">
+      <label class="uwp-field__label" for="signin-code">{t.code}</label>
+      <input
+        id="signin-code"
+        class="uwp-field__control"
+        type="text"
+        name="code"
+        required
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        pattern="[0-9]{6}"
+      />
+    </div>
+    <button class="uwp-button uwp-button--accent" type="submit">{t.verify}</button>
+    <button class="uwp-link signin__back" type="button" data-back>{t.again}</button>
+  </form>
+
+  <p class="signin__error" role="alert" data-signin-error hidden></p>
+
+  <div class="signin__new">
+    <h2>{t.newHeading}</h2>
+    <p>{t.newLede}</p>
+    <NewsletterForm lang={lang} compact submitLabel={t.subscribe} />
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>("[data-signin]");
+    if (!root) return;
+    const emailForm = root.querySelector<HTMLFormElement>('[data-step="email"]')!;
+    const codeForm = root.querySelector<HTMLFormElement>('[data-step="code"]')!;
+    const error = root.querySelector<HTMLElement>("[data-signin-error]")!;
+    let email = "";
+
+    const fail = (text = "") => {
+      error.textContent = text;
+      error.hidden = !text;
+    };
+
+    const post = async (path: string, body: Record<string, unknown>) => {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      return { status: res.status, ...data };
+    };
+
+    // One request at a time per form.
+    const onSubmit = (form: HTMLFormElement, run: (data: FormData) => Promise<void>) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+        button.disabled = true;
+        fail();
+        try {
+          await run(new FormData(form));
+        } catch {
+          fail(root.dataset.error);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    };
+
+    onSubmit(emailForm, async (data) => {
+      email = String(data.get("email") ?? "");
+      const result = await post("/api/auth/request", {
+        email,
+        lang: root.dataset.lang,
+        turnstile: data.get("cf-turnstile-response"),
+      });
+      // Turnstile tokens are single-use.
+      const widget = emailForm.querySelector<HTMLElement>(".cf-turnstile");
+      if (widget) {
+        (window as unknown as { turnstile?: { reset: (el: HTMLElement) => void } })
+          .turnstile?.reset(widget);
+      }
+      if (!result.ok) {
+        fail(
+          result.error === "email"
+            ? root.dataset.badEmail
+            : result.error === "bot"
+              ? root.dataset.bot
+              : root.dataset.error,
+        );
+        return;
+      }
+      emailForm.hidden = true;
+      codeForm.hidden = false;
+      codeForm.querySelector("input")?.focus();
+    });
+
+    onSubmit(codeForm, async (data) => {
+      const result = await post("/api/auth/verify", { email, code: data.get("code") });
+      if (result.ok) {
+        location.reload();
+        return;
+      }
+      fail(result.status === 400 ? root.dataset.badCode : root.dataset.error);
+    });
+
+    root.querySelector("[data-back]")?.addEventListener("click", () => {
+      fail();
+      codeForm.reset();
+      codeForm.hidden = true;
+      emailForm.hidden = false;
+    });
+  })();
+</script>
+
+<style>
+  .signin {
+    max-width: 30rem;
+    padding-block: var(--uwp-space-12) var(--uwp-space-16);
+  }
+  .signin__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--uwp-space-3);
+  }
+  .signin__form[hidden] { display: none; }
+  .signin__back {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    cursor: pointer;
+  }
+  .signin__new { margin-top: var(--uwp-space-12); }
+</style>
