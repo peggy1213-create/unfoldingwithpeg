@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+const s = Astro.url.searchParams.get("s");
+const order = (Astro.url.searchParams.get("o") ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 25);
+const kind = s === "paid" || s === "pending" || s === "failed" ? s : "unknown";
+
+const copy = {
+  paid: ["付款完成", "謝謝你！付款已完成。"],
+  pending: ["等待付款確認", "你的訂單已建立。若選擇 ATM 或超商繳費，完成繳費後才會成立。"],
+  failed: ["付款未完成", "這筆付款沒有成功，沒有扣款。你可以回上一頁重新嘗試。"],
+  unknown: ["無法確認付款結果", "如果你已經付款，請與我聯繫並提供下方訂單編號，我會幫你查詢。"],
+}[kind];
+---
+
+<BaseLayout lang="zh-TW" title={`${copy[0]} — Peggy`} description="付款結果" noindex noLocalePair>
+  <div class="wrap">
+    <section class="section--tight" style="padding-top:var(--uwp-space-16)">
+      <h1 style="font-size:var(--uwp-text-4xl)">{copy[0]}</h1>
+      <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">{copy[1]}</p>
+      {order && <p style="margin-top:var(--uwp-space-4)">訂單編號：<code>{order}</code></p>}
+      <p style="margin-top:var(--uwp-space-6)"><a href="/">回首頁</a></p>
+    </section>
+  </div>
+</BaseLayout>
