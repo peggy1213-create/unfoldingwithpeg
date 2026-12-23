@@ -1,5 +1,5 @@
 ---
-import { RESOURCES_PUBLIC } from "../../utils/flags";
+import { SIGN_IN_PUBLIC } from "../../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -114,7 +114,7 @@ const description =
       in your browser and is designed to work without tracking individuals.
     </p>
 
-    {RESOURCES_PUBLIC && (
+    {SIGN_IN_PUBLIC && (
       <Fragment>
         <h2 id="sign-in">Subscriber sign-in</h2>
         <p>

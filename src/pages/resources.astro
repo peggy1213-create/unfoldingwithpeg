@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { theories } from "../data/theories";
 import { resourcesFor } from "../data/resources";
-import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC } from "../utils/flags";
+import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC, SIGN_IN_PUBLIC } from "../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
@@ -78,7 +78,12 @@ const resources = resourcesFor(lang);
     {NEWSLETTER_PUBLIC && (
       <aside class="resources-page__signup">
         <p>想看更多內容？訂閱電子報，即可登入享有所有資源內容。</p>
-        <a class="uwp-button uwp-button--accent" href="/newsletter/">訂閱電子報</a>
+        <div class="resources-page__signup-actions">
+          <a class="uwp-button uwp-button--accent" href="/newsletter/">訂閱電子報</a>
+          {SIGN_IN_PUBLIC && (
+            <a class="uwp-link" href="/resources/signin/">已經訂閱？登入</a>
+          )}
+        </div>
       </aside>
     )}
   </div>
@@ -170,4 +175,10 @@ const resources = resourcesFor(lang);
     border-radius: var(--uwp-radius-lg, 12px);
   }
   .resources-page__signup p { margin: 0; }
+  .resources-page__signup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--uwp-space-4);
+  }
 </style>
