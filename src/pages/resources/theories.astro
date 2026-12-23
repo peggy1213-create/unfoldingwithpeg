@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TheoriesList from "../../components/resources/TheoriesList.astro";
+import { RESOURCES_PUBLIC } from "../../utils/flags";
+
+if (!RESOURCES_PUBLIC) return new Response("Not found", { status: 404 });
+---
+
+<BaseLayout
+  lang="zh-TW"
+  title="學習與行為改變理論"
+  description="設計培訓與工作坊時常用的理論速查：柯氏評估、學習遷移、自我決定論、執行意圖等，附實務用法與限制。"
+>
+  <TheoriesList lang="zh-TW" />
+</BaseLayout>

@@ -1,0 +1,273 @@
+---
+import { theories, type Lang } from "../../data/theories";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === "zh-TW";
+const base = zh ? "" : "/en";
+
+// Distinct areas in first-seen order. The English name is the stable key.
+const areaKey = (en: string) => en.toLowerCase().replace(/[^a-z]+/g, "-");
+const areas: { key: string; label: string }[] = [];
+for (const th of theories) {
+  const key = areaKey(th.area.en);
+  if (!areas.some((a) => a.key === key)) areas.push({ key, label: th.area[lang] });
+}
+
+const t = {
+  back: zh ? "← 資源" : "← Resources",
+  title: zh ? "理論與模型" : "Theories & Models",
+  idea: zh ? "核心概念" : "The idea",
+  practice: zh ? "實務上怎麼用" : "In practice",
+  caveat: zh ? "要留意" : "Watch out for",
+  all: zh ? "全部" : "All",
+  filter: zh ? "依類別篩選" : "Filter by area",
+  top: zh ? "回到頂端" : "Back to top",
+  jump: zh ? "本頁內容" : "On this page",
+  more: zh ? "顯示更多" : "See more",
+  less: zh ? "收合" : "See less",
+};
+// Collapsed table of contents shows at most this many chips.
+const TOC_LIMIT = 6;
+---
+
+<div class="wrap theories-page">
+  <a class="theories-page__back uwp-link" href={`${base}/resources/`}>{t.back}</a>
+  <header class="theories-page__head">
+    <h1>{t.title}</h1>
+  </header>
+
+  <div class="theories-page__filters" role="group" aria-label={t.filter}>
+    <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{t.all}</button>
+    {
+      areas.map((a) => (
+        <button type="button" class="filter-btn" data-filter={a.key} aria-pressed="false">
+          {a.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <nav class="theories-page__toc" aria-label={t.jump}>
+    <ul>
+      {
+        theories.map((th, i) => (
+          <li data-area={areaKey(th.area.en)} hidden={i >= TOC_LIMIT}>
+            <a href={`#${th.id}`}>{th.name[lang]}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <button
+      type="button"
+      class="toc-more"
+      id="toc-more"
+      aria-expanded="false"
+      data-more={t.more}
+      data-less={t.less}
+      hidden={theories.length <= TOC_LIMIT}
+    >
+      {t.more}
+    </button>
+  </nav>
+
+  <div class="theories-page__list">
+    {
+      theories.map((th) => (
+        <article class="uwp-card uwp-card--outlined theory" id={th.id} data-area={areaKey(th.area.en)}>
+          <div class="uwp-card__body">
+            <span class="uwp-tag uwp-tag--blue theory__area">{th.area[lang]}</span>
+            <h2 class="uwp-card__title">{th.name[lang]}</h2>
+            {zh && <p class="theory__en" lang="en">{th.name.en}</p>}
+            <p class="theory__source">{th.source[lang]}</p>
+
+            <h3>{t.idea}</h3>
+            <p>{th.idea[lang]}</p>
+
+            <h3>{t.practice}</h3>
+            <p>{th.inPractice[lang]}</p>
+
+            <h3>{t.caveat}</h3>
+            <p>{th.caveat[lang]}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label={t.top} hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+  </button>
+</div>
+
+<script define:vars={{ TOC_LIMIT }}>
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const articles = document.querySelectorAll(".theory");
+  const tocItems = document.querySelectorAll(".theories-page__toc li");
+  const moreBtn = document.getElementById("toc-more");
+  let current = "all";
+  let expanded = false;
+
+  const render = () => {
+    const match = (el) => current === "all" || el.dataset.area === current;
+    articles.forEach((el) => {
+      el.hidden = !match(el);
+    });
+    let shown = 0;
+    let total = 0;
+    tocItems.forEach((el) => {
+      if (!match(el)) {
+        el.hidden = true;
+        return;
+      }
+      total += 1;
+      const over = !expanded && shown >= TOC_LIMIT;
+      el.hidden = over;
+      if (!over) shown += 1;
+    });
+    if (moreBtn) {
+      moreBtn.hidden = total <= TOC_LIMIT;
+      moreBtn.textContent = expanded ? moreBtn.dataset.less : moreBtn.dataset.more;
+      moreBtn.setAttribute("aria-expanded", String(expanded));
+    }
+  };
+
+  filterBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      current = b.dataset.filter;
+      filterBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+  });
+  moreBtn?.addEventListener("click", () => {
+    expanded = !expanded;
+    render();
+  });
+</script>
+
+<script>
+  const btn = document.getElementById("back-to-top");
+  if (btn) {
+    const toggle = () => {
+      btn.hidden = window.scrollY < 600;
+    };
+    toggle();
+    window.addEventListener("scroll", toggle, { passive: true });
+    btn.addEventListener("click", () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+</script>
+
+<style>
+  .theories-page { padding-block: var(--uwp-space-12) var(--uwp-space-16); }
+  .theories-page__back { display: inline-block; margin-bottom: var(--uwp-space-4); }
+  .theories-page__head h1 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-3xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0 0 var(--uwp-space-6);
+  }
+  .theories-page__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2);
+    margin-bottom: var(--uwp-space-4);
+  }
+  .filter-btn {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: inherit;
+    background: transparent;
+    padding: var(--uwp-space-1) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .filter-btn:hover { border-color: var(--uwp-color-accent-emphasis); }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--uwp-color-accent-emphasis);
+    border-color: var(--uwp-color-accent-emphasis);
+    color: var(--uwp-color-bg, #111);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .theories-page [data-area][hidden] { display: none; }
+  .theories-page__toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--uwp-space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .theories-page__toc { margin-bottom: var(--uwp-space-10); }
+  .theories-page__toc a {
+    display: inline-block;
+    padding: var(--uwp-space-1) var(--uwp-space-3);
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: 999px;
+    font-size: var(--uwp-text-sm);
+    text-decoration: none;
+  }
+  .toc-more {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-accent-emphasis);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: var(--uwp-space-3) 0 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .toc-more[hidden] { display: none; }
+  .theories-page__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--uwp-space-5);
+  }
+  .theory { scroll-margin-top: var(--uwp-space-16); }
+  .theory .uwp-card__body { gap: var(--uwp-space-2); }
+  .theory__area { align-self: flex-start; }
+  .theory__en {
+    font-size: var(--uwp-text-sm);
+    font-style: italic;
+    color: var(--uwp-color-text-muted);
+    margin: calc(var(--uwp-space-1) * -1) 0 0;
+  }
+  .theory__source {
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .theory h3 {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    margin: var(--uwp-space-2) 0 0;
+  }
+  .theory p { margin: 0; }
+  .theory .theory__source { margin: 0 0 var(--uwp-space-2); }
+  .back-to-top {
+    position: fixed;
+    right: var(--uwp-space-5);
+    bottom: var(--uwp-space-5);
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: 999px;
+    background: var(--uwp-color-surface, #262524);
+    color: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  }
+  .back-to-top[hidden] { display: none; }
+  .back-to-top:hover { border-color: var(--uwp-color-accent-emphasis); color: var(--uwp-color-accent-emphasis); }
+</style>
