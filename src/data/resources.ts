@@ -46,7 +46,7 @@ const sample: Resource = {
   access: "members",
   text: {
     "zh-TW": {
-      title: "訂閱者專屬範例",
+      title: "訂閱者專屬",
       text: "用來測試登入流程的範例頁面，不會出現在正式網站。",
       tag: "測試",
       audience: "僅供測試",
