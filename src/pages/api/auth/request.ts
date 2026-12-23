@@ -9,7 +9,7 @@ import { mailerFromEnv } from "../../../lib/newsletter/ses";
 import { renderSignInCodeEmail } from "../../../lib/newsletter/templates";
 import { verifyTurnstile } from "../../../lib/newsletter/turnstile";
 import type { Lang } from "../../../utils/i18n";
-import { RESOURCES_PUBLIC } from "../../../utils/flags";
+import { SIGN_IN_PUBLIC } from "../../../utils/flags";
 
 export const prerender = false;
 
@@ -21,7 +21,7 @@ export const prerender = false;
  * who is subscribed.
  */
 export const POST: APIRoute = async ({ request }) => {
-  if (!RESOURCES_PUBLIC) return json(404, { ok: false });
+  if (!SIGN_IN_PUBLIC) return json(404, { ok: false });
   const secret = sessionSecret();
   if (!secret) return json(503, { ok: false });
 

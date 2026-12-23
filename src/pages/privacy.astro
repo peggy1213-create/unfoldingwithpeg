@@ -1,5 +1,5 @@
 ---
-import { RESOURCES_PUBLIC } from "../utils/flags";
+import { SIGN_IN_PUBLIC } from "../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -82,7 +82,7 @@ const description =
       一般瀏覽不需要 cookie，也不會建立任何紀錄。訂閱表單使用 Cloudflare Turnstile 阻擋自動化程式，它會在你的瀏覽器執行一段檢查；Turnstile 的設計目的即是不以追蹤個人的方式運作。
     </p>
 
-    {RESOURCES_PUBLIC && (
+    {SIGN_IN_PUBLIC && (
       <Fragment>
         <h2 id="sign-in">訂閱者登入</h2>
         <p>

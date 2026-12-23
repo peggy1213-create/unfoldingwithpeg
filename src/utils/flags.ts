@@ -55,3 +55,10 @@ export const THEORIES_PUBLIC = true;
  * tool pages themselves can be opened.
  */
 export const SHOW_TOOLS_SECTION: boolean = false;
+
+/**
+ * Whether subscribers can sign in: the sign-in page, its link on the Resources
+ * index, the code API and the privacy note. Separate from RESOURCES_PUBLIC so
+ * sign-in can be on while the tools are still off.
+ */
+export const SIGN_IN_PUBLIC: boolean = true;

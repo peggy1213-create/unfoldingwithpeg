@@ -3,13 +3,13 @@ import { getNewsletterDb } from "../../../db";
 import { findActiveSubscriber, redeemCode } from "../../../lib/auth/codes";
 import { sessionSecret, startSession } from "../../../lib/auth/session";
 import { normalizeEmail } from "../../../lib/newsletter/email";
-import { RESOURCES_PUBLIC } from "../../../utils/flags";
+import { SIGN_IN_PUBLIC } from "../../../utils/flags";
 
 export const prerender = false;
 
 /** Trade an emailed code for a sign-in cookie. */
 export const POST: APIRoute = async ({ request, cookies, url }) => {
-  if (!RESOURCES_PUBLIC) return json(404, { ok: false });
+  if (!SIGN_IN_PUBLIC) return json(404, { ok: false });
   const secret = sessionSecret();
   if (!secret) return json(503, { ok: false });
 

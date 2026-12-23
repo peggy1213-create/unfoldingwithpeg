@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import MembersOnly from "../../../components/resources/MembersOnly.astro";
+import { SIGN_IN_PUBLIC } from "../../../utils/flags";
+
+export const prerender = false;
+
+if (!SIGN_IN_PUBLIC) return new Response("Not found", { status: 404 });
+---
+
+<BaseLayout lang="en" title="Subscriber sign-in" description="Subscribers sign in with a code sent by email." noindex>
+  <MembersOnly lang="en">
+    <div class="wrap signed-in">
+      <h1>Subscriber sign-in</h1>
+      <p>You are signed in and can visit the subscribers-only resource pages.</p>
+      <a class="uwp-link uwp-link--standalone" href="/en/resources/">Back to resources <span class="uwp-link__arrow">→</span></a>
+    </div>
+  </MembersOnly>
+</BaseLayout>
+
+<style>
+  .signed-in { padding-block: var(--uwp-space-12) var(--uwp-space-6); }
+</style>
