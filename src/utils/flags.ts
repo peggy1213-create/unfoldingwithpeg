@@ -33,11 +33,18 @@
 export const NEWSLETTER_PUBLIC = true;
 
 /**
- * Whether the resources section (/resources/, the training checkup and its
- * API) is available. Off on the production site for now.
+ * Whether the tools in the resources section (the training checkup and its
+ * API) are available. Off on the production site for now.
  *
  * On in `astro dev` and in the dev-site build, which sets PUBLIC_RESOURCES=1
  * (scripts/deploy-dev.mjs). To publish it, set this to `true`.
  */
 export const RESOURCES_PUBLIC =
   import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";
+
+/**
+ * Whether the theories page and the Resources index are available. On in
+ * production. The index lists Tools (still gated by RESOURCES_PUBLIC above, so
+ * it shows "Coming soon" there) and Theories & Models.
+ */
+export const THEORIES_PUBLIC = true;
