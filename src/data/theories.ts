@@ -29,9 +29,11 @@ export interface Theory {
   inPractice: Text;
   /** Where it is oversold or easy to misuse. */
   caveat: Text;
+  /** Kept in this file but left off the site. */
+  hidden?: boolean;
 }
 
-export const theories: Theory[] = [
+const allTheories: Theory[] = [
   {
     id: "kirkpatrick",
     name: { "zh-TW": "柯氏四層次評估模型", en: "Kirkpatrick Model" },
@@ -83,6 +85,7 @@ export const theories: Theory[] = [
   },
   {
     id: "transfer-of-learning",
+    hidden: true,
     name: { "zh-TW": "學習遷移模型", en: "Transfer of Learning Model" },
     source: {
       "zh-TW": "Baldwin 與 Ford，1988 年",
@@ -106,6 +109,7 @@ export const theories: Theory[] = [
   },
   {
     id: "self-determination",
+    hidden: true,
     name: { "zh-TW": "自我決定論", en: "Self-Determination Theory" },
     source: {
       "zh-TW": "Edward Deci 與 Richard Ryan，1985 年起",
@@ -129,6 +133,7 @@ export const theories: Theory[] = [
   },
   {
     id: "implementation-intentions",
+    hidden: true,
     name: { "zh-TW": "執行意圖", en: "Implementation Intentions" },
     source: {
       "zh-TW": "Peter Gollwitzer，1999 年",
@@ -152,6 +157,7 @@ export const theories: Theory[] = [
   },
   {
     id: "woop",
+    hidden: true,
     name: { "zh-TW": "心理對照與 WOOP", en: "Mental Contrasting and WOOP" },
     source: {
       "zh-TW": "Gabriele Oettingen，1990 年代末起；WOOP 是其實務版本",
@@ -260,3 +266,5 @@ export const theories: Theory[] = [
     },
   },
 ];
+
+export const theories = allTheories.filter((th) => !th.hidden);
