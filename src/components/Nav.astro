@@ -51,6 +51,10 @@ const resourcesSoon = zh ? "即將推出" : "Coming soon";
 // NEWSLETTER_PUBLIC. A button in the header on every page is the most
 // prominent offer on the site, so it is the last thing that should point at a
 // signup that cannot yet deliver.
+// Booking button. Links to the /book/ page, which embeds the Cal.com calendar
+// (see utils/booking.ts). Outlined, so Subscribe stays the one filled button.
+const bookHref = `${base}/book/`;
+const bookLabel = zh ? "預約" : "Book a call";
 const subscribeHref = `${base}/newsletter/`;
 const subscribeLabel = zh ? "訂閱" : "Subscribe";
 // Spelled out for assistive technology, where "Subscribe" alone has no object.
@@ -97,6 +101,13 @@ const subscribeAria = zh ? "訂閱電子報" : "Subscribe to the newsletter";
         </li>
       </ul>
     </nav>
+    <a
+      class="site-book"
+      href={bookHref}
+      aria-current={route === "/book/" ? "page" : undefined}
+    >
+      {bookLabel}
+    </a>
     {
       NEWSLETTER_PUBLIC && (
         <a
