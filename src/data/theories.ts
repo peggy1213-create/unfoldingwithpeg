@@ -6,6 +6,8 @@
  * sentences; this is a quick reference, not an essay.
  */
 
+import { RESOURCES_PUBLIC } from "../utils/flags";
+
 export type Lang = "zh-TW" | "en";
 
 interface Text {
@@ -15,6 +17,8 @@ interface Text {
 
 export interface Theory {
   id: string;
+  /** Hidden from production; shown in `astro dev` and the dev-site build. */
+  devOnly?: boolean;
   name: Text;
   /** Who proposed it, and when. */
   source: Text;
@@ -133,7 +137,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "implementation-intentions",
-    hidden: true,
+    devOnly: true,
     name: { "zh-TW": "執行意圖", en: "Implementation Intentions" },
     source: {
       "zh-TW": "Peter Gollwitzer，1999 年",
@@ -157,7 +161,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "woop",
-    hidden: true,
+    devOnly: true,
     name: { "zh-TW": "心理對照與 WOOP", en: "Mental Contrasting and WOOP" },
     source: {
       "zh-TW": "Gabriele Oettingen，1990 年代末起；WOOP 是其實務版本",
@@ -181,6 +185,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "com-b",
+    devOnly: true,
     name: { "zh-TW": "COM-B 與行為改變之輪", en: "COM-B and the Behaviour Change Wheel" },
     source: {
       "zh-TW": "Susan Michie、Maartje van Stralen 與 Robert West，2011 年",
@@ -204,6 +209,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "spacing",
+    devOnly: true,
     name: { "zh-TW": "遺忘曲線與間隔效應", en: "Forgetting Curve and the Spacing Effect" },
     source: {
       "zh-TW": "Hermann Ebbinghaus，1885 年；Cepeda 等人的回顧研究，2006 年",
@@ -227,6 +233,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "cognitive-load",
+    devOnly: true,
     name: { "zh-TW": "認知負荷理論", en: "Cognitive Load Theory" },
     source: { "zh-TW": "John Sweller，1988 年", en: "John Sweller, 1988" },
     area: { "zh-TW": "學習設計", en: "Learning design" },
@@ -247,6 +254,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "self-efficacy",
+    devOnly: true,
     name: { "zh-TW": "自我效能", en: "Self-Efficacy" },
     source: { "zh-TW": "Albert Bandura，1977 年", en: "Albert Bandura, 1977" },
     area: { "zh-TW": "動機", en: "Motivation" },
@@ -267,4 +275,7 @@ const allTheories: Theory[] = [
   },
 ];
 
-export const theories = allTheories.filter((th) => !th.hidden);
+/** What the pages render: dev-only entries are dropped on the production site. */
+export const theories: Theory[] = allTheories.filter(
+  (t) => !t.hidden && (!t.devOnly || RESOURCES_PUBLIC),
+);
