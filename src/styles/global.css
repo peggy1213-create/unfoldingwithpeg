@@ -624,6 +624,25 @@ a.uwp-tag:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
   background-color: var(--uwp-color-surface);
 }
 .lang-switch:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+/* In the header it matches the smaller Book / Subscribe pills. The footer's
+   switch keeps the full size. */
+.site-header .lang-switch {
+  padding-block: 0;
+  padding-inline: 0.625rem;
+  font-size: var(--uwp-text-xs);
+}
+/* One height for every pill in the header, so Book, Subscribe, the theme
+   toggle and the language switch sit on the same line. */
+.site-header .site-book,
+.site-header .site-subscribe,
+.site-header .lang-switch {
+  box-sizing: border-box;
+  height: 1.75rem;
+  padding-block: 0;
+}
+/* The language switch and the theme toggle are the quiet pair: same border
+   and hover, one an icon and one text. */
+.site-header .lang-switch { border-color: var(--uwp-color-border-strong); }
 
 /* Subscribe call to action. Shares the language switch's pill metrics so the
    two sit level, but filled in the accent colour: it is the one thing in the
@@ -633,9 +652,9 @@ a.uwp-tag:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  padding: 0.3125rem 0.875rem;
+  padding: 0.1875rem 0.625rem;
   font-family: var(--uwp-font-sans);
-  font-size: var(--uwp-text-sm);
+  font-size: var(--uwp-text-xs);
   font-weight: var(--uwp-weight-medium);
   color: var(--uwp-color-text-on-accent);
   background-color: var(--uwp-color-accent-solid);
@@ -655,6 +674,32 @@ a.uwp-tag:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
   background-color: transparent;
   border-color: var(--uwp-color-accent);
 }
+
+/* Booking button: same pill metrics as Subscribe but outlined, so the filled
+   accent stays reserved for the one newsletter ask. */
+.site-book {
+  order: 4;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.625rem;
+  font-family: var(--uwp-font-sans);
+  font-size: var(--uwp-text-xs);
+  font-weight: var(--uwp-weight-medium);
+  color: var(--uwp-color-accent-emphasis);
+  background-color: transparent;
+  border: 1px solid var(--uwp-color-accent);
+  border-radius: var(--uwp-radius-pill);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--uwp-transition), box-shadow var(--uwp-transition);
+}
+.site-book:hover { background-color: var(--uwp-color-surface); }
+.site-book:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+.site-book[aria-current="page"] { background-color: var(--uwp-color-surface); }
+/* When both buttons show, only the first takes the auto margin that pushes the
+   pair to the right. */
+.site-book + .site-subscribe { margin-left: 0; }
 
 .site-nav {
   order: 3;
@@ -1174,8 +1219,15 @@ a.card-link > .uwp-card { height: 100%; }
      header top-heavy. The tap area is extended instead: a transparent overlay
      takes the hit box past the 44px minimum while the pill still looks like
      the small control it is. */
-  .site-subscribe { position: relative; }
-  .site-subscribe::after {
+  /* Two buttons no longer fit beside the nav, and one of them wrapping alone
+     looked broken, so the nav takes its own row and the pair share the next. */
+  .site-nav { flex-basis: 100%; }
+  .site-subscribe, .site-book,
+  .site-header .lang-switch, .site-header .theme-toggle { position: relative; }
+  .site-book::after,
+  .site-subscribe::after,
+  .site-header .lang-switch::after,
+  .site-header .theme-toggle::after {
     content: "";
     position: absolute;
     inset: -6px -4px;
@@ -1188,6 +1240,7 @@ a.card-link > .uwp-card { height: 100%; }
   .site-header__inner { flex-wrap: nowrap; }
   .site-nav { order: 0; flex: 0 1 auto; }
   .site-subscribe { order: 0; margin-left: 0; }
+  .site-book { order: 0; margin-left: 0; }
   .lang-switch { order: 0; }
 
   .hero__cta { margin-top: var(--uwp-space-10); }

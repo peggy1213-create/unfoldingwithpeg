@@ -1,0 +1,52 @@
+---
+import { BOOKING_URL, BOOKING_EMBED_URL } from "../utils/booking";
+
+interface Props {
+  lang: "zh-TW" | "en";
+}
+
+const { lang } = Astro.props;
+const zh = lang === "zh-TW";
+
+const title = zh ? "預約時段" : "Book a time";
+const fallback = zh
+  ? "看不到行事曆？直接在 Cal.com 開啟。"
+  : "Calendar not loading? Open it on Cal.com.";
+---
+
+<div class="booking-embed">
+  <iframe
+    src={BOOKING_EMBED_URL}
+    title={title}
+    loading="lazy"
+    allow="payment"
+  ></iframe>
+</div>
+<p class="booking-fallback">
+  <a class="uwp-link" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">{fallback}</a>
+</p>
+
+<style>
+  .booking-embed {
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md, 0.5rem);
+    overflow: hidden;
+    background: var(--uwp-color-surface);
+  }
+  .booking-embed iframe {
+    display: block;
+    width: 100%;
+    /* Cal's month view needs roughly this much before it starts scrolling
+       inside the frame; taller on narrow screens where the time list stacks. */
+    height: 46rem;
+    border: 0;
+  }
+  .booking-fallback {
+    margin-top: var(--uwp-space-3);
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
+  }
+  @media (min-width: 768px) {
+    .booking-embed iframe { height: 40rem; }
+  }
+</style>

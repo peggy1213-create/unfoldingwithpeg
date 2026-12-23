@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BookingEmbed from "../components/BookingEmbed.astro";
+---
+
+<BaseLayout
+  lang="zh-TW"
+  title="預約諮詢 — Peggy"
+  description="選一個你方便的時段，和 Peggy 聊 30 分鐘：學習體驗設計、工作坊，或學習產品。"
+>
+  <div class="wrap">
+    <section class="section--tight" style="padding-top:var(--uwp-space-16)">
+      <h1 style="font-size:var(--uwp-text-4xl)">預約諮詢</h1>
+      <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">
+        選一個你方便的時段，我們聊 30 分鐘。
+      </p>
+    </section>
+    <section class="case-section">
+      <BookingEmbed lang="zh-TW" />
+    </section>
+  </div>
+</BaseLayout>
