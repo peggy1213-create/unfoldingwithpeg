@@ -48,3 +48,10 @@ export const RESOURCES_PUBLIC =
  * it shows "Coming soon" there) and Theories & Models.
  */
 export const THEORIES_PUBLIC = true;
+
+/**
+ * Whether the Resources index shows its Tools section at all. Off for now.
+ * This only hides the section; RESOURCES_PUBLIC still decides whether the
+ * tool pages themselves can be opened.
+ */
+export const SHOW_TOOLS_SECTION: boolean = false;

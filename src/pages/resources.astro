@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { theories } from "../data/theories";
 import { resourcesFor } from "../data/resources";
-import { RESOURCES_PUBLIC, THEORIES_PUBLIC } from "../utils/flags";
+import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC } from "../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
@@ -22,7 +22,8 @@ const resources = resourcesFor(lang);
       <p>給學習與人才發展工作者的工具和資源，陸續更新中。</p>
     </header>
 
-    <div class="resources-page__cols">
+    <div class:list={["resources-page__cols", SHOW_TOOLS_SECTION && "resources-page__cols--two"]}>
+    {SHOW_TOOLS_SECTION && (
     <section class="resources-page__section">
     <h2 class="resources-page__section-title">工具</h2>
     {
@@ -56,6 +57,7 @@ const resources = resourcesFor(lang);
       )
     }
     </section>
+    )}
 
     <section class="resources-page__section">
       <h2 class="resources-page__section-title">理論與模型</h2>
@@ -119,7 +121,7 @@ const resources = resourcesFor(lang);
     align-items: start;
   }
   @media (min-width: 48rem) {
-    .resources-page__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
+    .resources-page__cols--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
   }
   .resources-page__section-title {
     font-size: var(--uwp-text-xl);
