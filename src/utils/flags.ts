@@ -43,11 +43,15 @@ export const RESOURCES_PUBLIC =
   import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";
 
 /**
- * Whether the theories page and the Resources index are available. On in
- * production. The index lists Tools (still gated by RESOURCES_PUBLIC above, so
- * it shows "Coming soon" there) and Theories & Models.
+ * Whether the theories page and the Resources index are available. Off on the
+ * production site for now: the whole resources section stays hidden (the nav
+ * shows a disabled "Coming soon" item and the routes return 404).
+ *
+ * On in `astro dev` and in the dev-site build, which sets PUBLIC_RESOURCES=1.
+ * To publish the theories page and the index, set this to `true`.
  */
-export const THEORIES_PUBLIC = true;
+export const THEORIES_PUBLIC =
+  import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";
 
 /**
  * Whether the Resources index shows its Tools section at all. Off for now.
