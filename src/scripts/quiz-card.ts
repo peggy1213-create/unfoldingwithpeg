@@ -7,7 +7,7 @@
  * (src/styles/global.css); fonts are the site's own stacks, loaded before
  * drawing so the canvas does not fall back to a system face.
  */
-import { WORKSHOP, type Mode, type QuizAnswers } from "../lib/quiz/manifestation";
+import { WORKSHOP, displayAnswer, type Mode, type QuizAnswers } from "../lib/quiz/manifestation";
 
 const W = 1080;
 const H = 1350;
@@ -150,7 +150,7 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   y += 96;
   const rows: [string, string][] = [
     ["時段", a.q2],
-    ["地點", a.q3],
+    ["地點", displayAnswer(a.q3, a.q3_other)],
     ["念頭", `「${a.q4}」`],
   ];
   const rowH = 112;

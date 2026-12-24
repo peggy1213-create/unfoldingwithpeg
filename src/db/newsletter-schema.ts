@@ -336,6 +336,9 @@ export const quizResponses = sqliteTable(
     q5: text("q5").notNull(),
     // 0–10, optional.
     q6: integer("q6"),
+    // What they typed after choosing 「其他」 on Q1 / Q3, if anything.
+    q1_other: text("q1_other"),
+    q3_other: text("q3_other"),
     mode: text("mode").notNull(),
     created_at: text("created_at")
       .notNull()

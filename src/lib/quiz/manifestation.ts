@@ -109,6 +109,12 @@ export const MODE_IDS = Object.values(MODES).map((m) => m.id);
 
 export const NICKNAME_MAX = 30;
 
+/** The option that opens a free-text box, and how long that text may be. */
+export const OTHER = "其他";
+export const OTHER_MAX = 40;
+/** Questions whose options include 其他; their typed text is stored in `<key>_other`. */
+export const OTHER_KEYS = QUESTIONS.filter((q) => q.options.includes(OTHER)).map((q) => q.key) as ("q1" | "q3")[];
+
 export interface QuizAnswers {
   nickname: string | null;
   q1: string;
@@ -117,6 +123,9 @@ export interface QuizAnswers {
   q4: string;
   q5: string;
   q6: number | null;
+  /** Free text typed after choosing 其他, or null. */
+  q1_other: string | null;
+  q3_other: string | null;
 }
 
 /**
@@ -145,7 +154,21 @@ export function parseAnswers(input: Record<string, unknown>): QuizAnswers | null
     nickname = t.length > 0 ? t : null;
   }
 
-  return { ...(out as Omit<QuizAnswers, "q6" | "nickname">), q6, nickname };
+  const others = { q1_other: null as string | null, q3_other: null as string | null };
+  for (const key of OTHER_KEYS) {
+    const raw = input[`${key}_other`];
+    if (out[key] === OTHER && typeof raw === "string") {
+      const t = raw.replace(/\s+/g, " ").trim().slice(0, OTHER_MAX);
+      others[`${key}_other`] = t.length > 0 ? t : null;
+    }
+  }
+
+  return { ...(out as Omit<QuizAnswers, "q6" | "nickname" | "q1_other" | "q3_other">), q6, nickname, ...others };
+}
+
+/** An answer as people should read it: 「其他」 becomes what they typed, if anything. */
+export function displayAnswer(value: string, other: string | null | undefined): string {
+  return value === OTHER && other ? other : value;
 }
 
 export function modeFor(q4: string): Mode {

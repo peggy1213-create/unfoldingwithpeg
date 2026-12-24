@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { getNewsletterDb } from "../../../db";
 import { quizResponses } from "../../../db/newsletter-schema";
 import { QUIZ_ID, modeFor, parseAnswers } from "../../../lib/quiz/manifestation";
-import { isMissingTable } from "../../../lib/quiz/responses";
+import { isMissingColumn, isMissingTable } from "../../../lib/quiz/responses";
 
 // Server-rendered: this route writes to D1 and must run per request.
 export const prerender = false;
@@ -47,27 +47,53 @@ export const POST: APIRoute = async ({ request }) => {
   };
 
   try {
-    await getNewsletterDb().insert(quizResponses).values(row);
+    await insertRow(row);
   } catch (err) {
-    // The migration (migrations/newsletter/0005_add_quiz_responses.sql) may not
-    // have been applied to the remote database yet. Create the table with the
-    // same IF NOT EXISTS statements and retry once, so no early submission is
-    // lost to a forgotten `wrangler d1 migrations apply`.
-    if (!isMissingTable(err)) {
-      console.error("[quiz] insert failed", err);
-      return json(500, { ok: false });
-    }
-    try {
-      await ensureTable();
-      await getNewsletterDb().insert(quizResponses).values(row);
-    } catch (retryErr) {
-      console.error("[quiz] insert failed after creating table", retryErr);
-      return json(500, { ok: false });
-    }
+    console.error("[quiz] insert failed", err);
+    return json(500, { ok: false });
   }
 
   return json(200, { ok: true });
 };
+
+type Row = typeof quizResponses.$inferInsert;
+
+/**
+ * Insert one response, tolerating a remote database that is behind the
+ * migrations, so no submission is lost to a forgotten
+ * `wrangler d1 migrations apply`:
+ *
+ * - no table yet (0005 not applied): create it with 0005's own IF NOT EXISTS
+ *   statements, then retry.
+ * - no q1_other / q3_other columns yet (0009 not applied): save the row
+ *   without the typed 「其他」 text and log it. Deliberately NOT an ALTER here,
+ *   which would make 0009 fail with "duplicate column" when it is applied.
+ */
+async function insertRow(row: Row, attempt = 0): Promise<void> {
+  try {
+    await getNewsletterDb().insert(quizResponses).values(row);
+  } catch (err) {
+    if (attempt < 2 && isMissingTable(err)) {
+      await ensureTable();
+      return insertRow(row, attempt + 1);
+    }
+    if (attempt < 2 && isMissingColumn(err)) {
+      console.warn("[quiz] quiz_responses has no *_other columns (apply migration 0009); dropping typed text", {
+        q1_other: row.q1_other,
+        q3_other: row.q3_other,
+      });
+      const d1 = (env as unknown as { NEWSLETTER_DB: D1Database }).NEWSLETTER_DB;
+      await d1
+        .prepare(
+          "INSERT INTO quiz_responses (id, quiz, nickname, q1, q2, q3, q4, q5, q6, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(row.id, row.quiz, row.nickname ?? null, row.q1, row.q2, row.q3, row.q4, row.q5, row.q6 ?? null, row.mode, row.created_at)
+        .run();
+      return;
+    }
+    throw err;
+  }
+}
 
 async function ensureTable() {
   const d1 = (env as unknown as { NEWSLETTER_DB: D1Database }).NEWSLETTER_DB;
