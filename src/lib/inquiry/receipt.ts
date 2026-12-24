@@ -63,13 +63,7 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
     (confirmUrl ? `${news}\n${confirmUrl}\n\n` : "") +
     `${reach}\n\n${sign}\n\n${footerText}`;
 
-  // The brand lockup (U mark + "Studio Unfolding") as a PNG: Gmail and Outlook do
-  // not render SVG. The alt text carries the name when images are blocked.
-  const logoHtml =
-    `<p style="margin:0 0 20px"><img src="${e(ORIGIN)}/assets/brand/logo-email.png" width="174" height="32" alt="Studio Unfolding" style="display:block;border:0;font-family:'Noto Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;color:${LIGHT.text}"></p>`;
-
   const html =
-    logoHtml +
     `<p>${e(hello)}</p><p>${e(body)}</p>` +
     `<p style="color:#666;margin-bottom:4px">${e(yours)}</p>` +
     `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #ddd;white-space:pre-wrap">${e(inquiry.message)}</blockquote>` +
