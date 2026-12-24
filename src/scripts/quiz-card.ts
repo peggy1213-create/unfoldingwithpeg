@@ -84,6 +84,14 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
+/** Shorten to one line of `maxWidth`, ending in "…" if it had to cut. */
+function fitLine(ctx: CanvasRenderingContext2D, s: string, maxWidth: number): string {
+  if (ctx.measureText(s).width <= maxWidth) return s;
+  const chars = [...s];
+  while (chars.length > 1 && ctx.measureText(chars.join("") + "…").width > maxWidth) chars.pop();
+  return chars.join("") + "…";
+}
+
 function text(
   ctx: CanvasRenderingContext2D,
   s: string,
@@ -141,19 +149,20 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
     text(ctx, a.nickname, PAD, y, { font: `400 40px ${BODY}`, color: C.muted, maxWidth: inner });
   }
 
-  y += 150;
+  y += 130;
   y = text(ctx, mode.name, PAD, y, { font: `700 92px ${DISPLAY}`, color: C.ink, maxWidth: inner, lineHeight: 112 });
   y += 76;
   y = text(ctx, mode.line, PAD, y, { font: `400 42px ${BODY}`, color: C.muted, maxWidth: inner, lineHeight: 62 });
 
-  // Their own answers: when, where, what they think.
-  y += 96;
+  // Their own answers: what, when, where, what they think.
+  y += 72;
   const rows: [string, string][] = [
+    ["想開始", displayAnswer(a.q1, a.q1_other)],
     ["時段", a.q2],
     ["地點", displayAnswer(a.q3, a.q3_other)],
     ["念頭", `「${currentLabel(a.q4)}」`],
   ];
-  const rowH = 112;
+  const rowH = 104;
   const boxH = rows.length * rowH + 24;
   roundRect(ctx, PAD, y, inner, boxH, 28);
   ctx.fillStyle = C.surface;
@@ -171,13 +180,15 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
       ctx.stroke();
     }
     // Label pill
-    roundRect(ctx, PAD + 40, ry + 30, 116, 52, 26);
+    roundRect(ctx, PAD + 40, ry + 26, 116, 52, 26);
     ctx.fillStyle = C.blueSoft;
     ctx.fill();
     ctx.textAlign = "center";
-    text(ctx, label, PAD + 98, ry + 68, { font: `700 28px ${BODY}`, color: C.blueText });
+    text(ctx, label, PAD + 98, ry + 64, { font: `700 28px ${BODY}`, color: C.blueText });
     ctx.textAlign = "left";
-    text(ctx, value, PAD + 190, ry + 72, { font: `700 40px ${BODY}`, color: C.ink, maxWidth: inner - 230 });
+    // One line per row: typed 其他 text can be long, so shorten it with "…".
+    ctx.font = `700 40px ${BODY}`;
+    text(ctx, fitLine(ctx, value, inner - 230), PAD + 190, ry + 68, { font: `700 40px ${BODY}`, color: C.ink });
   });
   y += boxH;
 
