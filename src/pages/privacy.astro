@@ -1,5 +1,5 @@
 ---
-import { SIGN_IN_PUBLIC } from "../utils/flags";
+import { LEARNING_CHECK_PUBLIC, SIGN_IN_PUBLIC } from "../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -58,6 +58,19 @@ const description =
       這些資料只用來回覆你這次的詢問，不會用在其他用途。表單上有一個選填的勾選框，只有你勾選了，我才會把你的電子郵件用於訂閱電子報：我會寄一封確認信給你，點擊確認後才算訂閱，之後適用上方「電子報訂閱」的說明。沒勾選就不會加入名單。每一則詢問會同時以電子郵件寄到我的信箱（透過 Amazon SES 寄出），並存在 Cloudflare D1 作為備份。送出後你也會收到一封自動回覆信，確認我已收到（同樣透過 Amazon SES 寄出，內容包含你寫的訊息）。詢問處理完畢、不再需要後我會刪除；想提早刪除，寄信到
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
     </p>
+
+    {LEARNING_CHECK_PUBLIC && (
+      <Fragment>
+        <h2 id="waitlist">付費試行通知名單</h2>
+        <p>
+          當你在 <a href="/learning-check/">學習檢核</a> 最後留下 Email 時，我會儲存：你的電子郵件、你選的身分（個人學習者或講師 / L&amp;D）、你最希望解決的事（選填），以及送出的時間。不儲存 IP 或瀏覽器資訊。你在檢核裡寫的內容不會傳給我。
+        </p>
+        <p>
+          這些資料只用來通知你付費小組試行的消息，不會加入電子報。資料存在 Cloudflare D1，也會透過 Amazon SES 寄一封通知到我的信箱。想刪除，寄信到
+          <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
+        </p>
+      </Fragment>
+    )}
 
     <h2>我不做的事</h2>
     <ul>

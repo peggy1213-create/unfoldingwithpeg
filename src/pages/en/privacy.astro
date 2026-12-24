@@ -1,5 +1,5 @@
 ---
-import { SIGN_IN_PUBLIC } from "../../utils/flags";
+import { LEARNING_CHECK_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -81,6 +81,25 @@ const description =
       longer needed; to have it deleted sooner, email
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
     </p>
+
+    {LEARNING_CHECK_PUBLIC && (
+      <Fragment>
+        <h2 id="waitlist">Paid pilot waitlist</h2>
+        <p>
+          When you leave your email at the end of the <a href="/learning-check/">learning check</a>
+          (in Chinese), I store your email address, whether you are an individual
+          learner or a trainer / L&amp;D, what you most want help with (optional),
+          and when you sent it. I don't store your IP address or browser details.
+          What you write in the check itself is never sent to me.
+        </p>
+        <p>
+          This is used only to tell you about the paid small-group pilot. It does
+          not subscribe you to the newsletter. It is kept in Cloudflare D1, and a
+          notification is emailed to my inbox through Amazon SES. To have it
+          deleted, email <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
+        </p>
+      </Fragment>
+    )}
 
     <h2>What I don't do</h2>
     <ul>

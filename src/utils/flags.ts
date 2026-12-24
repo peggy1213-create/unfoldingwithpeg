@@ -66,3 +66,12 @@ export const SHOW_TOOLS_SECTION: boolean = RESOURCES_PUBLIC;
  * sign-in can be on while the tools are still off.
  */
 export const SIGN_IN_PUBLIC: boolean = true;
+
+/**
+ * Whether the free learning check (/learning-check/), its waitlist API and the
+ * waitlist section of the privacy page are available. Off on the production
+ * site until Peggy launches it; on in `astro dev` and the dev-site build.
+ * To launch, set this to `true`.
+ */
+export const LEARNING_CHECK_PUBLIC: boolean =
+  import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";

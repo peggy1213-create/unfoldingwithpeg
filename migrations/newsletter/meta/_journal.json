@@ -71,6 +71,13 @@
       "when": 1798094735915,
       "tag": "0009_add_quiz_other_text",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798118837675,
+      "tag": "0010_add_waitlist",
+      "breakpoints": true
     }
   ]
 }
