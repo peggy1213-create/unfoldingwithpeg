@@ -171,6 +171,7 @@ const stateMessages: Record<string, string> = en
     role="status"
     aria-live="polite"
     data-inquiry-message
+    tabindex="-1"
     hidden
   >
     <span class="uwp-callout__body" data-inquiry-message-text></span>
@@ -191,6 +192,14 @@ const stateMessages: Record<string, string> = en
 <script>
   // Progressive enhancement: the form is a working HTML POST without this.
   const details = document.querySelector<HTMLDetailsElement>("[data-inquiry-details]");
+  // Scroll the outcome message to the middle of the screen and move focus to it
+  // (screen readers announce it too). Waits a frame so the layout has settled.
+  const reveal = (el: HTMLElement) => {
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    });
+  };
   // Close without sending. Typed text is kept, so reopening picks up where they left off.
   document.querySelector("[data-inquiry-close]")?.addEventListener("click", () => {
     if (!details) return;
@@ -212,6 +221,7 @@ const stateMessages: Record<string, string> = en
       if (box && text && states[state]) {
         text.textContent = states[state];
         box.hidden = false;
+        reveal(box);
         box.classList.toggle("nl__message--error", state !== "ok");
         box.classList.toggle("nl__message--ok", state === "ok");
         if (state === "ok") form.hidden = true;
@@ -231,6 +241,10 @@ const stateMessages: Record<string, string> = en
         box.hidden = !msg;
         box.classList.toggle("nl__message--error", !ok);
         box.classList.toggle("nl__message--ok", ok);
+        // Hiding the form shrinks the page, which would leave the viewport on
+        // whatever slid up underneath (the newsletter signup). Bring the
+        // message into view instead.
+        if (msg) reveal(box);
       };
 
       if (submit) {
@@ -280,7 +294,7 @@ const stateMessages: Record<string, string> = en
   .inq__details[open] > .inq__open { display: none; }
   .inq__details[open] > .inq__form, .inq__details[open] > .inq__message { margin-top: var(--uwp-space-2); }
   .inq__details[open] { margin-top: var(--uwp-space-3); }
-  .inq__message { margin-top: var(--uwp-space-4); }
+  .inq__message { margin-top: var(--uwp-space-4); outline: none; scroll-margin-block: 6rem; }
   .inq__message[hidden], .inq__form[hidden] { display: none; }
   .inq__consent { margin: var(--uwp-space-4) 0 0; font-size: var(--uwp-text-xs); color: var(--uwp-color-text-subtle); }
   .inq__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
