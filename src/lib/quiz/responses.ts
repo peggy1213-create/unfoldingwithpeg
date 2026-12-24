@@ -2,6 +2,7 @@ import { desc, eq, getTableColumns } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { getNewsletterDb } from "../../db";
 import { quizResponses } from "../../db/newsletter-schema";
+import { currentLabel } from "./manifestation";
 
 /** Drizzle wraps D1's error, so look through the `cause` chain too. */
 function errorMentions(err: unknown, needle: string): boolean {
@@ -28,6 +29,17 @@ export type QuizRow = typeof quizResponses.$inferSelect;
  * "q1_other" instead of failing.
  */
 export async function listResponses(quiz: string): Promise<QuizRow[]> {
+  return (await readResponses(quiz)).map((r) => ({
+    ...r,
+    q1: currentLabel(r.q1),
+    q2: currentLabel(r.q2),
+    q3: currentLabel(r.q3),
+    q4: currentLabel(r.q4),
+    q5: currentLabel(r.q5),
+  }));
+}
+
+async function readResponses(quiz: string): Promise<QuizRow[]> {
   const d1 = (env as unknown as { NEWSLETTER_DB: D1Database }).NEWSLETTER_DB;
   const info = await d1.prepare("PRAGMA table_info(quiz_responses)").all<{ name: string }>();
   const columns = new Set(info.results.map((c) => c.name));
