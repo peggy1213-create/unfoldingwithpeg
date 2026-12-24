@@ -62,7 +62,16 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
     (confirmUrl ? `${news}\n${confirmUrl}\n\n` : "") +
     `${reach}\n\n${sign}\n\n${footerText}`;
 
+  // Logo lockup: a small PNG mark (SVG is not supported by Gmail/Outlook) next to
+  // the name as live text, so the name still shows where images are blocked.
+  const logoHtml =
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px"><tr>` +
+    `<td style="vertical-align:middle;padding-right:10px"><img src="${e(ORIGIN)}/assets/brand/mark-email.png" width="40" height="40" alt="" style="display:block;border:0"></td>` +
+    `<td style="vertical-align:middle;font-family:'Noto Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;color:${LIGHT.text}">Studio <b>Unfolding</b></td>` +
+    `</tr></table>`;
+
   const html =
+    logoHtml +
     `<p>${e(hello)}</p><p>${e(body)}</p>` +
     `<p style="color:#666;margin-bottom:4px">${e(yours)}</p>` +
     `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #ddd;white-space:pre-wrap">${e(inquiry.message)}</blockquote>` +
