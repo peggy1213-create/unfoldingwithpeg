@@ -52,6 +52,7 @@ const t = zh
       courseFallback: "未命名課程",
       typeLabel: "類型",
       courseFieldLabel: "課程",
+      selfRating: "這是你對課程設計的自評，可以找出缺口，但不能證明學員真的學會了。",
       gateTitle: "解鎖你的完整診斷報告",
       gateSub: "輸入 Email，立即解鎖個人化 PDF 報告，並取得需加強項目的專屬建議。",
       gatePerks: ["4 項指標的詳細評分", "需加強的 1–2 項專屬建議", "可下載、列印的 PDF 版本"],
@@ -101,6 +102,8 @@ const t = zh
       courseFallback: "Untitled Course",
       typeLabel: "Scope",
       courseFieldLabel: "Course",
+      selfRating:
+        "This is your own rating of the course design. It can point to gaps, but it can\u2019t prove that people learned.",
       gateTitle: "Unlock Your Full Report",
       gateSub:
         "Enter your email to unlock your personalized PDF report, plus recommendations for the areas that need work.",
@@ -164,7 +167,7 @@ const questions = zh
           { score: 0, label: "主要還是聽講、看簡報或影片", sub: "學員幾乎沒有動手練習做決定" },
         ],
         tips: {
-          0: "把 20% 講課時間換成 1 個真實案例討論或演練，學習保留度會大幅提升。",
+          0: "把一部分講課時間換成 1 個真實案例演練，讓學員練習自己判斷、做決定。",
           1: "把單純記憶題或已給答案方向的練習，改成「給你一段含干擾資訊的真實情境，自己先判讀再決定怎麼做」。",
           2: "很好！讓學員在安全環境犯錯並獲得回饋，是課堂最有效的設計。",
         },
@@ -176,8 +179,8 @@ const questions = zh
           "客訴課範例：幾天後發一則 3 分鐘情境短題；若想更進一步驗證工作遷移，也可請主管抽聽一通真實通話並用檢核表回饋。",
         options: [
           { score: 2, label: "有，安排延後情境題或實際工作檢核", sub: "能確認學員在 3 天以上（理想 1 週以上）仍記得並應用" },
-          { score: 1, label: "只有在下課當下做測驗或問卷", sub: "只能看出當下短期記憶，不確定幾天後還記不記得" },
-          { score: 0, label: "只看出席率、完訓率或滿意度", sub: "缺乏任何客觀的學習保留驗證" },
+          { score: 1, label: "只有在下課當下做測驗或演練", sub: "只能看出當下短期記憶，不確定幾天後還記不記得" },
+          { score: 0, label: "只看出席率、完課率或課後問卷（如滿意度）", sub: "缺乏任何客觀的學習保留驗證" },
         ],
         tips: {
           0: "這是多數課程最大的盲點！課後至少 3 天以上（理想 1–2 週）補一題 3 分鐘情境短測，就能差很多。",
@@ -230,7 +233,7 @@ const questions = zh
           { score: 0, label: "Mostly lecture, slides, or video", sub: "Little to no hands-on decision making" },
         ],
         tips: {
-          0: "Swap 20% of lecture time for one realistic case exercise. Retention rises dramatically.",
+          0: "Swap part of the lecture for one realistic case exercise, so learners practice judging and deciding for themselves.",
           1: "Upgrade recall quizzes into short scenarios with relevant and distracting details, so learners must evaluate the situation before deciding.",
           2: "Great design. Safe practice with realistic feedback drives genuine skill transfer.",
         },
@@ -239,11 +242,11 @@ const questions = zh
         tag: "Delayed Check",
         title: "Several days after the course (ideally 1\u20132 weeks), how will you check that learners still remember what they learned and apply it correctly?",
         example:
-          "Customer service example: Send one 3-minute scenario question days later, oror, even better, observe one real call on the job to verify work transfer.",
+          "Customer service example: Send one 3-minute scenario question days later or, even better, observe one real call on the job to verify work transfer.",
         options: [
           { score: 2, label: "Yes, a delayed check or on-the-job observation", sub: "Checks remembering after 3+ days (ideally 1+ week), or real work output" },
-          { score: 1, label: "Only an immediate quiz or survey at the end of class", sub: "Shows short-term memory only, not lasting retention days later" },
-          { score: 0, label: "Attendance, completion, or satisfaction ratings only", sub: "No objective proof that learning stuck" },
+          { score: 1, label: "Only a quiz or exercise at the end of class", sub: "Shows short-term memory only, not lasting retention days later" },
+          { score: 0, label: "Attendance, completion, or post-class surveys (such as satisfaction) only", sub: "No objective proof that learning stuck" },
         ],
         tips: {
           0: "This is the biggest blind spot in most courses. Add one 3-minute scenario check 3+ days later (ideally 1\u20132 weeks).",
@@ -274,8 +277,9 @@ const diagnosis = zh
       red: {
         badge: "紅燈｜高機率「無法學以致用」",
         title: "目前設計容易停留在出席與滿意度",
-        desc: "你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
-        descNoZero: "四個面向目前都只做到一部分，整體還不夠扎實。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
+        desc: "你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完課率或滿意度，很難證明培訓真的產生改變。",
+        titleNoZero: "目前設計還有明顯缺口",
+        descNoZero: "整體分數偏低，下方有幾個面向需要補強。學員學到的東西，可能很難帶回工作上。",
         ctaTitle: "下一步建議：做完整的成效評估規劃",
         ctaDesc:
           "重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
@@ -286,7 +290,7 @@ const diagnosis = zh
       yellow: {
         badge: "黃燈｜有基礎，但還差臨門一腳",
         title: "課程設計不錯，補上缺口效果會更好",
-        desc: "你已經避開了純講課與只看滿意度的陷阱！只要再補強下方標示黃燈的 1–2 個環節（尤其是延後檢核或課後追蹤），就能讓學習真正落地。",
+        desc: "你已經避開了純講課與只看滿意度的陷阱！再補強下方還沒達到「表現紮實」的項目，學習會更容易落地。",
         ctaTitle: "下一步建議：先補強弱項",
         ctaDesc:
           "先加強 1–2 個分數較低的項目。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
@@ -317,7 +321,8 @@ const diagnosis = zh
         badge: "Red Light | High risk of \u201ctaught, not used\u201d",
         title: "Too reliant on attendance and satisfaction scores",
         desc: "Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
-        descNoZero: "All four areas are only partly covered so far. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
+        titleNoZero: "The design still has clear gaps",
+        descNoZero: "Your overall score is low, and several areas below need work. What people learn may not carry over to the job.",
         ctaTitle: "Recommended Next Step: Plan a Full Evaluation",
         ctaDesc:
           "For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
@@ -326,9 +331,9 @@ const diagnosis = zh
           "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
       },
       yellow: {
-        badge: "Yellow Light | Solid base, 1\u20132 missing links",
+        badge: "Yellow Light | Solid base, not quite there yet",
         title: "Good foundation. Close the gap for real impact",
-        desc: "You\u2019ve already avoided pure lecture and smile-sheet traps. Tightening the 1\u20132 yellow areas below (especially delayed checks or follow-up routines) will meaningfully boost transfer.",
+        desc: "You\u2019ve already avoided pure lecture and smile-sheet traps. Work on the areas below that aren\u2019t marked \u201cStrong\u201d yet to help learning carry over to the job.",
         ctaTitle: "Recommended Next Step: Strengthen Weak Areas",
         ctaDesc:
           "Start by strengthening one or two lower-scoring areas. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
@@ -554,6 +559,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
       <p class="checkup__meta" data-result-meta></p>
 
       <div class="checkup__bars" data-result-bars></div>
+      <p class="checkup__meta">{t.selfRating}</p>
 
       <div class="uwp-callout uwp-callout--warm checkup__cta">
         <div class="uwp-callout__content">
@@ -649,6 +655,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
     title: string;
     desc: string;
     descOneGap?: string;
+    titleNoZero?: string;
     descNoZero?: string;
     ctaTitle: string;
     ctaDesc: string;
@@ -927,10 +934,14 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
         // With no zero in either area, red came from the total alone, so don't
         // claim that practice or the delayed check is missing.
         const red = data.diagnosis.red;
-        const desc = s2 === 0 || s3 === 0 ? red.desc : (red.descNoZero ?? red.desc);
-        return { level: "red" as const, ...forStakes(red), desc, total };
+        const hasZero = s2 === 0 || s3 === 0;
+        const title = hasZero ? red.title : (red.titleNoZero ?? red.title);
+        const desc = hasZero ? red.desc : (red.descNoZero ?? red.desc);
+        return { level: "red" as const, ...forStakes(red), title, desc, total };
       }
-      if (total <= 6) {
+      // Green needs a delayed check: a same-day test can't show that learners
+      // still remember, however well the other areas score.
+      if (total <= 6 || s3 < 2) {
         return { level: "yellow" as const, ...forStakes(data.diagnosis.yellow), total };
       }
       if (state.stakes === "high") {

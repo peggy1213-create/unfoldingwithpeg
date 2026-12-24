@@ -63,7 +63,7 @@
 | 42 | 選項 3 說明 | 學員幾乎沒有動手練習做決定 | Little to no hands-on decision making |
 | 43 | 建議（選 2 分時） | 很好！讓學員在安全環境犯錯並獲得回饋，是課堂最有效的設計。 | Great design. Safe practice with realistic feedback drives genuine skill transfer. |
 | 44 | 建議（選 1 分時） | 把單純記憶題或已給答案方向的練習，改成「給你一段含干擾資訊的真實情境，自己先判讀再決定怎麼做」。 | Upgrade recall quizzes into short scenarios with relevant and distracting details, so learners must evaluate the situation before deciding. |
-| 45 | 建議（選 0 分時） | 把 20% 講課時間換成 1 個真實案例討論或演練，學習保留度會大幅提升。 | Swap 20% of lecture time for one realistic case exercise. Retention rises dramatically. |
+| 45 | 建議（選 0 分時） | 把一部分講課時間換成 1 個真實案例演練，讓學員練習自己判斷、做決定。 | Swap part of the lecture for one realistic case exercise, so learners practice judging and deciding for themselves. |
 
 ## 3.3 第 3 題
 
@@ -71,12 +71,12 @@
 |---|---|---|---|
 | 46 | 分類 | 延後檢核 | Delayed Check |
 | 47 | 題目 | 課後幾天到 2 週（理想為 1 週以上），你們怎麼確認學員「還記得、而且做對了」？ | Several days after the course (ideally 1–2 weeks), how will you check that learners still remember what they learned and apply it correctly? |
-| 48 | 範例 | 客訴課範例：幾天後發一則 3 分鐘情境短題；若想更進一步驗證工作遷移，也可請主管抽聽一通真實通話並用檢核表回饋。 | Customer service example: Send one 3-minute scenario question days later, oror, even better, observe one real call on the job to verify work transfer. |
+| 48 | 範例 | 客訴課範例：幾天後發一則 3 分鐘情境短題；若想更進一步驗證工作遷移，也可請主管抽聽一通真實通話並用檢核表回饋。 | Customer service example: Send one 3-minute scenario question days later or, even better, observe one real call on the job to verify work transfer. |
 | 49 | 選項 1（2 分） | 有，安排延後情境題或實際工作檢核 | Yes, a delayed check or on-the-job observation |
 | 50 | 選項 1 說明 | 能確認學員在 3 天以上（理想 1 週以上）仍記得並應用 | Checks remembering after 3+ days (ideally 1+ week), or real work output |
-| 51 | 選項 2（1 分） | 只有在下課當下做測驗或問卷 | Only an immediate quiz or survey at the end of class |
+| 51 | 選項 2（1 分） | 只有在下課當下做測驗或演練 | Only a quiz or exercise at the end of class |
 | 52 | 選項 2 說明 | 只能看出當下短期記憶，不確定幾天後還記不記得 | Shows short-term memory only, not lasting retention days later |
-| 53 | 選項 3（0 分） | 只看出席率、完訓率或滿意度 | Attendance, completion, or satisfaction ratings only |
+| 53 | 選項 3（0 分） | 只看出席率、完課率或課後問卷（如滿意度） | Attendance, completion, or post-class surveys (such as satisfaction) only |
 | 54 | 選項 3 說明 | 缺乏任何客觀的學習保留驗證 | No objective proof that learning stuck |
 | 55 | 建議（選 2 分時） | 太讚了！延後檢核能讓你看到真正的學習留存，而不只是短期記憶。 | Excellent. Delayed checks give you real evidence of learning transfer. |
 | 56 | 建議（選 1 分時） | 把一部分測驗往後挪到課後 3 天以上（理想 1–2 週）再測，才是真的在驗證長期記憶與遷移。 | Move part of your quiz at least 3–4 days (ideally 1–2 weeks) after the course to test real remembering instead of immediate recall. |
@@ -116,8 +116,9 @@
 |---|---|---|---|
 | 76 | 燈號 | 紅燈｜高機率「無法學以致用」 | Red Light \| High risk of “taught, not used” |
 | 77 | 標題 | 目前設計容易停留在出席與滿意度 | Too reliant on attendance and satisfaction scores |
-| 78 | 說明 | 你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。 | Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won’t prove that training changed performance. |
-| 78b | 說明（兩項皆非 0 分） | 四個面向目前都只做到一部分，整體還不夠扎實。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。 | All four areas are only partly covered so far. Relying on completion or satisfaction ratings alone won’t prove that training changed performance. |
+| 78 | 說明 | 你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完課率或滿意度，很難證明培訓真的產生改變。 | Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won’t prove that training changed performance. |
+| 77b | 標題（兩項皆非 0 分） | 目前設計還有明顯缺口 | The design still has clear gaps |
+| 78b | 說明（兩項皆非 0 分） | 整體分數偏低，下方有幾個面向需要補強。學員學到的東西，可能很難帶回工作上。 | Your overall score is low, and several areas below need work. What people learn may not carry over to the job. |
 | 79 | 下一步標題 | 下一步建議：做完整的成效評估規劃 | Recommended Next Step: Plan a Full Evaluation |
 | 80 | 下一步內容 | 重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
 | 81 | 下一步標題（一般課程） | 下一步建議：先補上缺口 | Recommended Next Step: Fix the Gaps First |
@@ -127,9 +128,9 @@
 
 | # | 位置 | 中文 | English |
 |---|---|---|---|
-| 83 | 燈號 | 黃燈｜有基礎，但還差臨門一腳 | Yellow Light \| Solid base, 1–2 missing links |
+| 83 | 燈號 | 黃燈｜有基礎，但還差臨門一腳 | Yellow Light \| Solid base, not quite there yet |
 | 84 | 標題 | 課程設計不錯，補上缺口效果會更好 | Good foundation. Close the gap for real impact |
-| 85 | 說明 | 你已經避開了純講課與只看滿意度的陷阱！只要再補強下方標示黃燈的 1–2 個環節（尤其是延後檢核或課後追蹤），就能讓學習真正落地。 | You’ve already avoided pure lecture and smile-sheet traps. Tightening the 1–2 yellow areas below (especially delayed checks or follow-up routines) will meaningfully boost transfer. |
+| 85 | 說明 | 你已經避開了純講課與只看滿意度的陷阱！再補強下方還沒達到「表現紮實」的項目，學習會更容易落地。 | You’ve already avoided pure lecture and smile-sheet traps. Work on the areas below that aren’t marked “Strong” yet to help learning carry over to the job. |
 | 86 | 下一步標題 | 下一步建議：先補強弱項 | Recommended Next Step: Strengthen Weak Areas |
 | 87 | 下一步內容 | 先加強 1–2 個分數較低的項目。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Start by strengthening one or two lower-scoring areas. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
 | 88 | 下一步標題（一般課程） | 下一步建議：先補上缺口 | Recommended Next Step: Fix the Gaps First |
@@ -163,6 +164,7 @@
 | 101 | 分項狀態（2 分） | 表現紮實 | Strong |
 | 102 | 分項狀態（1 分） | 可再強化 | Can Strengthen |
 | 103 | 分項狀態（0 分） | 需優先補齊 | Priority Gap |
+| 103b | 分項下方說明 | 這是你對課程設計的自評，可以找出缺口，但不能證明學員真的學會了。 | This is your own rating of the course design. It can point to gaps, but it can’t prove that people learned. |
 | 104 | 課程未命名時 | 未命名課程 | Untitled Course |
 | 105 | 課程欄位 | 課程 | Course |
 | 106 | 類型欄位 | 類型 | Scope |
