@@ -48,7 +48,7 @@ export const QUESTIONS: Question[] = [
     options: [
       "好累，明天再說",
       "怕做不好",
-      "時間不夠，做了也沒差",
+      "時間不夠，做了也沒用",
       "不知道從哪開始",
       "先滑一下就好",
     ],
@@ -85,7 +85,7 @@ export const MODES: Record<string, Mode> = {
     line: "你在乎品質，所以門檻被自己墊高了。",
     hint: "你的關鍵：先允許一個粗糙的開始。",
   },
-  "時間不夠，做了也沒差": {
+  "時間不夠，做了也沒用": {
     id: "time",
     name: "「時間不夠」模式",
     line: "你很務實，想確定花下去的時間值得。",
@@ -171,6 +171,19 @@ export function displayAnswer(value: string, other: string | null | undefined): 
   return value === OTHER && other ? other : value;
 }
 
+/**
+ * Earlier wordings of options, mapped to the current label, so answers saved
+ * before a rewording still count in the right bucket (admin charts) and still
+ * get the right mode (cards reopened from localStorage).
+ */
+export const LEGACY_LABELS: Record<string, string> = {
+  "時間不夠，做了也沒差": "時間不夠，做了也沒用",
+};
+
+export function currentLabel(value: string): string {
+  return LEGACY_LABELS[value] ?? value;
+}
+
 export function modeFor(q4: string): Mode {
-  return MODES[q4] ?? MODES["好累，明天再說"];
+  return MODES[currentLabel(q4)] ?? MODES["好累，明天再說"];
 }
