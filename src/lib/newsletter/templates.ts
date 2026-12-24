@@ -191,10 +191,12 @@ ${footerHtml}
 }
 
 /** A link styled as a button, in a table so Outlook honours the background. */
-function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${SPACE[8]} 0;">
+function button(href: string, label: string, small = false): string {
+  const padding = small ? `${SPACE[2]} ${SPACE[5]}` : `${SPACE[4]} ${SPACE[8]}`;
+  const margin = small ? SPACE[6] : SPACE[8];
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${margin} 0;">
 <tr><td class="uwp-btn" style="background:${LIGHT.buttonBg};border-radius:${RADIUS.md};">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:${SPACE[4]} ${SPACE[8]};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:17px;letter-spacing:0.01em;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:${padding};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:${small ? "15px" : "17px"};letter-spacing:0.01em;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -265,7 +267,7 @@ export function renderCheckupReportEmail(
 
   const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.checkupReportHeading)}</h1>
 <p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.checkupReportBody)}</p>
-${button(url, t.checkupReportCta)}
+${button(url, t.checkupReportCta, true)}
 <p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${checkupOfferHtml(lang, `style="color:${LIGHT.link};text-decoration:underline;"`)}</p>`;
 
   // The logo always loads from the live site: the dev site is behind a password,
