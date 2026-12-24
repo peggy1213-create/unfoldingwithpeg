@@ -314,7 +314,7 @@ img {
   line-height: 1;
   white-space: nowrap;
   border: 1px solid var(--_bd);
-  border-radius: var(--uwp-radius-md);
+  border-radius: var(--uwp-radius-pill);
   background-color: var(--_bg);
   color: var(--_fg);
   cursor: pointer;
@@ -997,6 +997,12 @@ a.card-link > .uwp-card { height: 100%; }
   .nl__submit { flex: 1 1 100%; }
 }
 .nl__turnstile { flex: 1 1 100%; }
+/* Homepage card: when the button sits on its own row (under the Turnstile
+   widget), push it to the right edge. Phones keep the full-width button. */
+.nl-home .nl__submit { margin-left: auto; }
+@media (max-width: 26rem) {
+  .nl-home .nl__submit { margin-left: 0; }
+}
 /* Outcome message. A callout, so success and failure are told apart by wash
    and edge colour and not by text colour alone. */
 .nl__message { margin-top: var(--uwp-space-5); }

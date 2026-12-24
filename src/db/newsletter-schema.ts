@@ -405,3 +405,33 @@ export const loginCodes = sqliteTable("login_codes", {
   sends: integer("sends").notNull().default(1),
   window_started_at: text("window_started_at").notNull(),
 });
+
+// ===========================================================================
+// Inquiries
+// ===========================================================================
+//
+// Submissions from the "work with me" form on the homepage (see
+// src/components/InquiryForm.astro and src/pages/api/inquiry.ts). Every row is
+// also emailed to Peggy; this table is the record in case that email is lost.
+// Personal data, so it lives here beside the subscriber list, not in the
+// tracker's database.
+
+export const inquiries = sqliteTable(
+  "inquiries",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    organization: text("organization"),
+    // learning-design | facilitation | edtech | other
+    topic: text("topic").notNull(),
+    message: text("message").notNull(),
+    lang: text("lang").notNull(),
+    // Whether the notification email to Peggy was accepted by SES.
+    notified: integer("notified").notNull().default(0),
+    created_at: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (table) => [index("inquiries_created").on(table.created_at)],
+);

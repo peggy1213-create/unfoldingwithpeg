@@ -29,6 +29,11 @@ export interface OutboundEmail {
    * presence as evidence of a mailing list, whatever the content says.
    */
   unsubscribeUrl?: string;
+  /**
+   * Display name in the From header. Defaults to SENDER.name (the newsletter's
+   * "Peggy｜unfolding with Peg"); one-off mail such as inquiry replies overrides it.
+   */
+  fromName?: string;
 }
 
 export interface SendResult {
@@ -111,7 +116,7 @@ export class SesMailer implements Mailer {
     const endpoint = `https://email.${this.#config.region}.amazonaws.com/v2/email/outbound-emails`;
 
     const body = {
-      FromEmailAddress: `${SENDER.name} <${SENDER.from}>`,
+      FromEmailAddress: `${email.fromName ?? SENDER.name} <${SENDER.from}>`,
       ReplyToAddresses: [SENDER.replyTo],
       Destination: { ToAddresses: [email.to] },
       ...(this.#config.configurationSet
