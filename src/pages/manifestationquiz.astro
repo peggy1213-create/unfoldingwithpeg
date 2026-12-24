@@ -63,11 +63,14 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
               </label>
             ))}
           </div>
-          {i > 0 && (
-            <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>
-              ← 上一題
+          <div class="quiz__nav">
+            <button type="button" class="uwp-button uwp-button--secondary" data-back>
+              {i === 0 ? "← 返回" : "← 上一題"}
             </button>
-          )}
+            <button type="button" class="uwp-button" data-next data-requires={q.key} disabled>
+              下一題 →
+            </button>
+          </div>
         </fieldset>
       ))
     }
@@ -87,8 +90,8 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
       </div>
       <div class="quiz__scale-ends"><span>0 沒那麼想</span><span>10 非常想</span></div>
       <div class="quiz__nav">
-        <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>← 上一題</button>
-        <button type="button" class="uwp-button uwp-button--secondary" data-next>略過</button>
+        <button type="button" class="uwp-button uwp-button--secondary" data-back>← 上一題</button>
+        <button type="button" class="uwp-button" data-next data-q6-next>略過 →</button>
       </div>
     </fieldset>
 
@@ -117,7 +120,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
         你的答案只用在這次工作坊的分組與統計，不會公開個人作答，也不會分享給第三方。詳見<a class="uwp-link" href="/privacy/#quiz">隱私說明</a>。
       </p>
       <div class="quiz__nav">
-        <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>← 上一題</button>
+        <button type="button" class="uwp-button uwp-button--secondary" data-back>← 上一題</button>
         <button type="submit" class="uwp-button uwp-button--accent uwp-button--lg" data-submit>看我的模式</button>
       </div>
     </form>
@@ -266,14 +269,6 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
     justify-content: space-between;
     gap: var(--uwp-space-3, .75rem);
   }
-  .quiz__back {
-    align-self: flex-start;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    font: inherit;
-  }
   .quiz__privacy { font-size: var(--uwp-text-sm, .875rem); color: var(--uwp-color-text-muted); margin: 0; }
   .quiz__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .quiz__card { margin: 0; display: flex; flex-direction: column; gap: var(--uwp-space-3, .75rem); }
@@ -346,16 +341,30 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   reopen.addEventListener("click", () => saved && showResult(saved, null));
   root.querySelector("[data-start]")!.addEventListener("click", () => go(0));
 
-  // Tap an option → next screen. "click", not "change", so re-tapping the
-  // answer already chosen (after going back) still moves on.
-  root.addEventListener("click", (e) => {
-    const input = e.target as HTMLInputElement;
-    if (input.tagName !== "INPUT" || input.type !== "radio") return;
-    const idx = order.indexOf(input.name as (typeof order)[number]);
-    if (idx === step) window.setTimeout(() => go(step + 1), 220);
-  });
-  root.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => go(Math.max(0, step - 1))));
-  root.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(step + 1)));
+  // Each question screen has 上一題 / 下一題 buttons. 下一題 unlocks once the
+  // question is answered; on the optional Q6 it reads 略過 until a number is
+  // picked.
+  function syncNext() {
+    root.querySelectorAll<HTMLButtonElement>("[data-requires]").forEach((b) => {
+      b.disabled = !checked(b.dataset.requires!);
+    });
+    const q6Next = root.querySelector<HTMLButtonElement>("[data-q6-next]")!;
+    q6Next.textContent = checked("q6") ? "下一題 →" : "略過 →";
+  }
+  root.addEventListener("change", syncNext);
+  root.querySelectorAll("[data-back]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (step <= 0) {
+        step = -1;
+        show("intro");
+      } else go(step - 1);
+    }),
+  );
+  root.querySelectorAll<HTMLButtonElement>("[data-next]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!b.disabled) go(step + 1);
+    }),
+  );
 
   // Submit
   const form = screens.get("name") as HTMLFormElement;
@@ -391,6 +400,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 
   root.querySelector("[data-restart]")!.addEventListener("click", () => {
     root.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((i) => (i.checked = false));
+    syncNext();
     go(0);
   });
 
