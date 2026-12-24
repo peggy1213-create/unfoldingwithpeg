@@ -251,7 +251,7 @@
 | 164 | 報告信內容 | 這是你剛剛完成的培訓成效快速檢測結果，收藏這封信，之後隨時可以回來查看或下載 PDF。 | Here's the result from the Learning Transfer Check you just completed. Keep this email so you can come back and view or download the PDF anytime. |
 | 165 | 報告信按鈕 | 查看我的報告 → | View my report → |
 | 165b | 報告信最後一段 | 我提供 45 分鐘的免費諮詢，和你一起改善培訓課程。歡迎來信 hello@studiounfolding.cc，或直接預約時段：https://studiounfolding.cc/book/ | I'm offering free 45-minute sessions to improve your training course. Email me at hello@studiounfolding.cc or schedule a call: https://studiounfolding.cc/en/book/ |
-| 165c | 報告信頁尾 | Studio Unfolding logo、Peggy · studiounfolding.cc、hello@studiounfolding.cc | Studio Unfolding logo, Peggy · studiounfolding.cc, hello@studiounfolding.cc |
+| 165c | 報告信頁尾 | Peggy、Studio Unfolding logo、studiounfolding.cc | Peggy, Studio Unfolding logo, studiounfolding.cc |
 | 166 | 確認信主旨（只寄給有勾選電子報的人） | 請確認訂閱 unfolding with Peg | Confirm your subscription to unfolding with Peg |
 | 167 | 確認信標題 | 再一步就完成了 | One more step |
 | 168 | 確認信內容 | 點擊下面的按鈕，確認你要訂閱這份電子報。 | Click the button below to confirm your subscription. |

@@ -268,9 +268,9 @@ ${button(url, t.checkupReportCta)}
   // The logo always loads from the live site: the dev site is behind a password,
   // so a mail client could not fetch it from there. It sits on white because
   // its dark lettering would disappear on a dark-mode card.
-  const footerHtml = `<p style="margin:0 0 ${SPACE[3]};"><a href="${ORIGIN}/" style="display:inline-block;padding:${SPACE[1]} 0;background:#ffffff;border-radius:${RADIUS.md};text-decoration:none;"><img src="https://studiounfolding.cc/assets/brand/logo-email.png" width="130" height="24" alt="Studio Unfolding" style="display:block;border:0;font-size:14px;color:${LIGHT.subtle};"></a></p>
-<p style="margin:0 0 ${SPACE[1]};">Peggy · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
-<p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
+  const footerHtml = `<p class="uwp-text" style="margin:0 0 ${SPACE[2]};font-size:15px;color:${LIGHT.text};">Peggy</p>
+<p style="margin:0 0 ${SPACE[2]};"><a href="${ORIGIN}/" style="display:inline-block;padding:${SPACE[1]} 0;background:#ffffff;border-radius:${RADIUS.md};text-decoration:none;"><img src="https://studiounfolding.cc/assets/brand/logo-email.png" width="130" height="24" alt="Studio Unfolding" style="display:block;border:0;font-size:14px;color:${LIGHT.subtle};"></a></p>
+<p style="margin:0;"><a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>`;
 
   const text = [
     t.checkupReportHeading,
@@ -282,9 +282,8 @@ ${button(url, t.checkupReportCta)}
     checkupOfferText(lang),
     "",
     "—",
-    "Studio Unfolding",
-    `Peggy · ${ORIGIN}/`,
-    SENDER.from,
+    "Peggy",
+    `Studio Unfolding · ${ORIGIN}/`,
   ].join("\n");
 
   return {
