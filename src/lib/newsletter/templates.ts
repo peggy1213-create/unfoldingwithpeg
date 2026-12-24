@@ -69,6 +69,8 @@ interface ShellOptions {
   accent?: string;
   /** Small label above the title in the masthead, e.g. a category name. */
   eyebrow?: string;
+  /** Set false to leave out the name and accent rule at the top. */
+  showMasthead?: boolean;
 }
 
 /**
@@ -143,6 +145,7 @@ export function shell({
   footerHtml,
   accent = emailAccent(),
   eyebrow,
+  showMasthead = true,
 }: ShellOptions): string {
   const htmlLang = lang === "zh-TW" ? "zh-Hant-TW" : "en";
   return `<!DOCTYPE html>
@@ -164,9 +167,9 @@ export function shell({
 <td align="center" style="padding:${SPACE[8]} ${SPACE[4]};">
 
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${CONTENT_WIDTH}" class="uwp-card" style="width:100%;max-width:${CONTENT_WIDTH}px;background:${LIGHT.surface};border:1px solid ${LIGHT.borderSubtle};border-radius:${RADIUS.lg};">
-${masthead(accent, eyebrow)}
+${showMasthead ? masthead(accent, eyebrow) : ""}
 <tr>
-<td style="padding:${SPACE[6]} ${SPACE[8]} ${SPACE[8]};">
+<td style="padding:${showMasthead ? SPACE[6] : SPACE[8]} ${SPACE[8]} ${SPACE[8]};">
 ${bodyHtml}
 </td>
 </tr>
@@ -288,7 +291,13 @@ ${button(url, t.checkupReportCta)}
 
   return {
     subject: t.checkupReportSubject,
-    html: shell({ lang, preheader: t.checkupReportBody, bodyHtml, footerHtml }),
+    html: shell({
+      lang,
+      preheader: t.checkupReportBody,
+      bodyHtml,
+      footerHtml,
+      showMasthead: false,
+    }),
     text,
   };
 }
