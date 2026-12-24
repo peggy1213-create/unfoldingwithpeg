@@ -24,8 +24,8 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
   const name = inquiry.name;
 
   const subject = en
-    ? "Got your inquiry | unfolding with Peg"
-    : "收到你的詢問了｜unfolding with Peg";
+    ? "Got your inquiry | Studio Unfolding"
+    : "收到你的詢問了｜Studio Unfolding";
 
   const hello = en ? `Hi ${name},` : `${name} 你好，`;
   const body = en

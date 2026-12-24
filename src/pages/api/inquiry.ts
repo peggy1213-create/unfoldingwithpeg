@@ -106,6 +106,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const result = await mailerFromEnv(secrets).send({
       to: SENDER.replyTo,
+      fromName: INQUIRY_FROM_NAME,
       subject: `[Inquiry] ${inquiry.name}: ${inquiry.topic}`,
       html,
       text,
@@ -153,6 +154,7 @@ export const POST: APIRoute = async ({ request }) => {
     const mail = renderReceiptEmail({ lang, inquiry, confirmUrl: confirmLink });
     const result = await mailerFromEnv(secrets).send({
       to: inquiry.email,
+      fromName: INQUIRY_FROM_NAME,
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
@@ -181,6 +183,9 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 };
+
+/** Display name for inquiry mail. The newsletter keeps "Peggy｜unfolding with Peg". */
+const INQUIRY_FROM_NAME = "Studio Unfolding";
 
 const MESSAGES = {
   zh: {
