@@ -121,7 +121,11 @@ async function footer(ctx: CanvasRenderingContext2D) {
   const mark = await loadMark();
   const y = H - PAD;
   if (mark) ctx.drawImage(mark, PAD, y - 52, 60, 60);
-  text(ctx, "studiounfolding.cc", PAD + 80, y - 8, { font: `600 30px ${DISPLAY}`, color: C.muted });
+  // Wordmark as in the site header: "Studio" in ink, "Unfolding" in rose.
+  ctx.font = `600 34px ${DISPLAY}`;
+  text(ctx, "Studio ", PAD + 80, y - 8, { font: `600 34px ${DISPLAY}`, color: C.ink });
+  const studioW = ctx.measureText("Studio ").width;
+  text(ctx, "Unfolding", PAD + 80 + studioW, y - 8, { font: `600 34px ${DISPLAY}`, color: C.roseText });
   ctx.textAlign = "right";
   text(ctx, `${WORKSHOP.dateLabel} 工作坊`, W - PAD, y - 8, { font: `400 30px ${BODY}`, color: C.subtle });
   ctx.textAlign = "left";
@@ -131,9 +135,28 @@ function eyebrow(ctx: CanvasRenderingContext2D, s: string, y: number) {
   text(ctx, s, PAD, y, { font: `700 30px ${BODY}`, color: C.roseText });
 }
 
+/** Content must end above the footer (mark + wordmark sit ~60px over H - PAD). */
+const CONTENT_LIMIT = H - PAD - 96;
+
+/**
+ * Lays the front out at full spacing first; if a long answer pushes the hint
+ * into the footer, redraws with tighter gaps and a smaller mode name.
+ */
 export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasElement> {
   await fontsReady();
+  let last: HTMLCanvasElement | null = null;
+  for (const g of [1, 0.85, 0.7, 0.55, 0.45]) {
+    const { canvas, end } = layoutFront(a, mode, g);
+    last = canvas;
+    if (end <= CONTENT_LIMIT) break;
+  }
+  await footer(last!.getContext("2d")!);
+  return last!;
+}
+
+function layoutFront(a: QuizAnswers, mode: Mode, g: number): { canvas: HTMLCanvasElement; end: number } {
   const [canvas, ctx] = setup();
+  const G = (n: number) => Math.round(n * g);
   const inner = W - PAD * 2;
 
   // Rose dot, echoing the mark, as the card's one focal accent.
@@ -145,13 +168,13 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   eyebrow(ctx, "我的「想做卻沒做」模式", PAD + 30);
   let y = PAD + 30;
   if (a.nickname) {
-    y += 64;
+    y += G(64);
     text(ctx, a.nickname, PAD, y, { font: `400 40px ${BODY}`, color: C.muted, maxWidth: inner });
   }
 
-  y += 130;
-  y = text(ctx, mode.name, PAD, y, { font: `700 92px ${DISPLAY}`, color: C.ink, maxWidth: inner, lineHeight: 112 });
-  y += 76;
+  y += G(130);
+  y = text(ctx, mode.name, PAD, y, { font: `700 ${g < 1 ? 80 : 92}px ${DISPLAY}`, color: C.ink, maxWidth: inner, lineHeight: g < 1 ? 96 : 112 });
+  y += G(76);
   y = text(ctx, mode.line, PAD, y, { font: `400 42px ${BODY}`, color: C.muted, maxWidth: inner, lineHeight: 62 });
 
   const pill = (label: string, x: number, top: number) => {
@@ -162,23 +185,30 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
     text(ctx, label, x + 58, top + 38, { font: `700 28px ${BODY}`, color: C.blueText });
     ctx.textAlign = "left";
   };
-  // One line per value: typed 其他 text can be long, so shorten it with "…".
+  // One line per value in the box; typed 其他 place text is shortened with "…".
   const value = (s: string, x: number, baseline: number, maxWidth: number) => {
     ctx.font = `700 40px ${BODY}`;
     text(ctx, fitLine(ctx, s, maxWidth), x, baseline, { font: `700 40px ${BODY}`, color: C.ink });
   };
 
   // What they want to start (Q1), on its own line above the box.
-  y += 56;
+  y += G(56);
+  // Shown in full: wraps onto as many lines as it needs (typed text is capped
+  // at OTHER_MAX = 40 characters, so at most two lines at this size).
   pill("想開始", PAD, y);
-  value(displayAnswer(a.q1, a.q1_other), PAD + 150, y + 42, inner - 150);
-  y += 52;
+  const q1End = text(ctx, displayAnswer(a.q1, a.q1_other), PAD + 150, y + 42, {
+    font: `700 40px ${BODY}`,
+    color: C.ink,
+    maxWidth: inner - 150,
+    lineHeight: 56,
+  });
+  y = Math.max(y + 52, q1End + 14);
 
   // When / where / what they think: labelled as the moments it DIDN'T
   // happen, so nobody reads 時段/地點 as their plan.
-  y += 64;
+  y += G(64);
   text(ctx, "最常「想做卻沒做」的時刻", PAD, y, { font: `700 32px ${BODY}`, color: C.muted });
-  y += 24;
+  y += G(24);
   const rows: [string, string][] = [
     ["時段", a.q2],
     ["地點", displayAnswer(a.q3, a.q3_other)],
@@ -207,7 +237,7 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   y += boxH;
 
   // Hint, as a warm callout: rose edge + soft wash.
-  y += 56;
+  y += G(56);
   ctx.font = `700 40px ${BODY}`;
   const hintLines = wrap(ctx, mode.hint, inner - 80);
   const hintH = 56 + hintLines.length * 58;
@@ -218,6 +248,5 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   ctx.fillRect(PAD, y, 10, hintH);
   hintLines.forEach((l, i) => text(ctx, l, PAD + 48, y + 72 + i * 58, { font: `700 40px ${BODY}`, color: C.roseText }));
 
-  await footer(ctx);
-  return canvas;
+  return { canvas, end: y + hintH };
 }
