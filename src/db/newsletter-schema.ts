@@ -438,3 +438,22 @@ export const inquiries = sqliteTable(
   },
   (table) => [index("inquiries_created").on(table.created_at)],
 );
+
+// ===========================================================================
+// Pilot waitlist
+// ===========================================================================
+//
+// People who asked to hear about the paid pilot, from the form at the end of
+// /learning-check/ (src/pages/api/waitlist.ts). Separate from `subscribers`:
+// joining this is not a newsletter signup.
+
+export const waitlist = sqliteTable("waitlist", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  audience: text("audience", { enum: ["learner", "trainer"] }).notNull(),
+  // Optional answer to 「你最希望它幫你解決什麼？」
+  note: text("note"),
+  created_at: text("created_at")
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+});

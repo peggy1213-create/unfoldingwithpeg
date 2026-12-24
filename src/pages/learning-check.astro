@@ -1,0 +1,425 @@
+---
+/**
+ * /learning-check/: a free 5-minute check for one thing you have learned,
+ * ending in a waitlist for a paid small-group pilot.
+ *
+ * Flow: topic + situation -> evidence so far -> answer four questions without
+ * notes -> compare with the notes -> result, retry in a week, waitlist.
+ *
+ * Everything typed in the check stays in the page and is gone on reload. Only
+ * the waitlist form sends anything (/api/waitlist).
+ *
+ * zh-TW only for now, and noindex while it is a trial shared by link.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { LEARNING_CHECK_PUBLIC } from "../utils/flags";
+import { EVIDENCE, NOTE_MAX, RATINGS, STEPS, WHEN } from "../lib/learning-check/content";
+
+if (!LEARNING_CHECK_PUBLIC) return new Response("Not found", { status: 404 });
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<BaseLayout
+  lang="zh-TW"
+  title="你學的東西，用得出來嗎？"
+  description="挑一件你最近學過的事，花 5 分鐘看看你有什麼證據，再用一個真實情況試一次。"
+  noindex
+  noLocalePair
+>
+  <div class="lc" data-lc>
+    <div class="lc__progress">
+      <span class="lc__step" data-step>免費，約 5 分鐘</span>
+      <div class="lc__track"><div class="lc__fill" data-fill></div></div>
+    </div>
+
+    <form class="uwp-card lc__card" data-screen="0">
+      <div class="uwp-card__body">
+        <h1 class="lc__h1" tabindex="-1">你學的東西，<wbr />用得出來嗎？</h1>
+        <p class="lc__lead">
+          挑一件你最近學過的事，看看你手上有什麼證據，再用一個真實情況試一次。做完你會知道可以先練哪一步。
+        </p>
+        <div class="uwp-field">
+          <label class="uwp-field__label" for="lc-topic">你學了什麼？</label>
+          <input id="lc-topic" class="uwp-field__control" required maxlength="80" autocomplete="off" placeholder="例如：怎麼給同事回饋" data-topic />
+        </div>
+        <div class="uwp-field">
+          <label class="uwp-field__label" for="lc-situation">你想在什麼情況用到它？</label>
+          <textarea id="lc-situation" class="uwp-field__control" required maxlength="200" rows="2" placeholder="例如：下週一對一，要跟同事說報告哪裡需要改" data-situation></textarea>
+        </div>
+        <fieldset class="lc__set">
+          <legend class="uwp-field__label">你是哪一種？</legend>
+          <div class="lc__two">
+            <label class="lc__opt"><input type="radio" name="audience" value="learner" required /><span>我為自己學</span></label>
+            <label class="lc__opt"><input type="radio" name="audience" value="trainer" /><span>我也帶培訓或設計課程</span></label>
+          </div>
+        </fieldset>
+        <button class="uwp-button uwp-button--lg lc__block">開始</button>
+        <p class="lc__small">你在檢核裡寫的內容只留在這個頁面，不會傳給我。</p>
+      </div>
+    </form>
+
+    <form class="uwp-card lc__card" data-screen="1" hidden>
+      <div class="uwp-card__body">
+        <h2 class="lc__h2" tabindex="-1">關於「<span data-fill-topic></span>」，你現在有什麼證據？</h2>
+        <fieldset class="lc__set">
+          <legend class="lc__hint">可複選，選真的發生過的。都沒有就直接按下一步。</legend>
+          {EVIDENCE.map((e) => (
+            <label class="lc__opt">
+              <input type="checkbox" name="evidence" value={e.id} data-level={e.level} />
+              <span>{e.text}</span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset class="lc__set" data-when hidden>
+          <legend class="uwp-field__label">最近一次是學完多久之後？</legend>
+          <div class="lc__three">
+            {WHEN.map((w) => (
+              <label class="lc__opt"><input type="radio" name="when" value={w.id} /><span>{w.text}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="lc__nav">
+          <button type="button" class="uwp-button uwp-button--secondary" data-back>上一步</button>
+          <button class="uwp-button">下一步</button>
+        </div>
+      </div>
+    </form>
+
+    <form class="uwp-card lc__card" data-screen="2" hidden>
+      <div class="uwp-card__body">
+        <h2 class="lc__h2" tabindex="-1">先關掉筆記，試一次</h2>
+        <div class="uwp-callout">
+          <div class="uwp-callout__content">
+            <p class="uwp-callout__body">想像你現在就在這個情況裡：<strong data-fill-situation></strong></p>
+            <p class="uwp-callout__body">這次有個地方跟你學的時候不一樣。</p>
+          </div>
+        </div>
+        {STEPS.map((s, i) => (
+          <div class="uwp-field">
+            <label class="uwp-field__label" for={`lc-a${i}`}>{i + 1}. {s.question}</label>
+            <textarea id={`lc-a${i}`} class="uwp-field__control" rows="2" maxlength="500" data-answer></textarea>
+          </div>
+        ))}
+        <p class="lc__small">一兩句就好。寫不出來可以留空，那也是有用的答案。</p>
+        <div class="lc__nav">
+          <button type="button" class="uwp-button uwp-button--secondary" data-back>上一步</button>
+          <button class="uwp-button">寫好了</button>
+        </div>
+      </div>
+    </form>
+
+    <form class="uwp-card lc__card" data-screen="3" hidden>
+      <div class="uwp-card__body">
+        <h2 class="lc__h2" tabindex="-1">現在打開筆記，對照一下</h2>
+        <p class="lc__lead">跟你學過的內容比，剛剛寫的說得通嗎？</p>
+        {STEPS.map((s, i) => (
+          <fieldset class="lc__set lc__compare" data-compare>
+            <legend class="uwp-field__label">{i + 1}. {s.question}</legend>
+            <p class="lc__answer" data-own></p>
+            <div class="lc__three" data-ratings>
+              {RATINGS.map((r) => (
+                <label class="lc__opt"><input type="radio" name={`r${i}`} value={r.score} required /><span>{r.text}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div class="lc__nav">
+          <button type="button" class="uwp-button uwp-button--secondary" data-back>上一步</button>
+          <button class="uwp-button">看結果</button>
+        </div>
+      </div>
+    </form>
+
+    <section data-screen="4" hidden>
+      <div class="uwp-card lc__card">
+        <div class="uwp-card__body">
+          <p class="lc__small" data-fill-topic></p>
+          <h2 class="lc__h1" tabindex="-1" data-r-title></h2>
+          <p class="lc__lead" data-r-text></p>
+
+          <h3 class="lc__h3">你原本的證據：<span data-r-level></span></h3>
+          <p><strong>看得出：</strong><span data-r-shows></span><span data-r-when></span></p>
+          <p><strong>還看不出：</strong><span data-r-missing></span></p>
+
+          <h3 class="lc__h3">剛剛試的這一題</h3>
+          <ul class="lc__scores">
+            {STEPS.map((s) => <li data-r-score><span>{s.label}</span><span class="lc__status"></span></li>)}
+          </ul>
+          <p class="lc__small">這是你自己對照的結果。它能幫你找出缺口，但不是考試成績。</p>
+        </div>
+      </div>
+
+      <div class="uwp-card lc__card">
+        <div class="uwp-card__body">
+          <h3 class="lc__h3" data-r-tip-title></h3>
+          <p data-r-tip></p>
+          <h3 class="lc__h3">一週後，再試一次</h3>
+          <p>剛對照完筆記，當然比較記得。隔幾天還寫得出來，才比較能說是學會了。</p>
+          <div class="lc__actions">
+            <a class="uwp-button" target="_blank" rel="noopener" data-calendar>加到 Google 日曆</a>
+            <button type="button" class="uwp-button uwp-button--secondary" data-copy="retry">複製題目</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="uwp-card lc__card" data-trainer hidden>
+        <div class="uwp-card__body">
+          <h3 class="lc__h3">也讓你的學員試一次</h3>
+          <p>課後一週左右，把這則訊息傳給學員。描述情況時，不要先說出問題在哪裡，讓他們自己看出來。</p>
+          <pre class="lc__msg" data-trainer-text></pre>
+          <div class="lc__actions">
+            <button type="button" class="uwp-button uwp-button--secondary" data-copy="trainer">複製訊息</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="uwp-card lc__card lc__wait">
+        <div class="uwp-card__body">
+          <h3 class="lc__h2" data-w-title></h3>
+          <p><span data-w-text></span>內容、時間和費用都還沒定，留下 Email 不等於報名，有消息我會先通知你。</p>
+          <form data-waitlist>
+            <div class="uwp-field">
+              <label class="uwp-field__label" for="lc-email">Email</label>
+              <input id="lc-email" class="uwp-field__control" type="email" name="email" required autocomplete="email" spellcheck="false" />
+            </div>
+            <div class="uwp-field">
+              <label class="uwp-field__label" for="lc-note">你最希望它幫你解決什麼？<span class="uwp-field__optional">（選填）</span></label>
+              <textarea id="lc-note" class="uwp-field__control" name="note" rows="2" maxlength={NOTE_MAX}></textarea>
+            </div>
+            <div class="lc__trap" aria-hidden="true">
+              <label for="lc-website">Website</label>
+              <input id="lc-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-size="flexible" />}
+            <button class="uwp-button uwp-button--accent lc__block">有消息先通知我</button>
+            <p class="lc__small">
+              我只會用它通知你這個試行的消息，不會加入電子報。<a class="uwp-link" href="/privacy/#waitlist">隱私說明</a>
+            </p>
+          </form>
+          <p class="lc__msgline" role="status" tabindex="-1" data-w-status></p>
+        </div>
+      </div>
+
+      <button type="button" class="uwp-button uwp-button--secondary" data-restart>換一件事再試</button>
+    </section>
+
+    <p class="lc__small lc__credit">
+      這個檢核的想法參考 Will Thalheimer 的 <a class="uwp-link" href="https://www.worklearning.com/ltem/" target="_blank" rel="noopener">LTEM</a>（Learning-Transfer Evaluation Model）。題目與文字為另外撰寫，不是 LTEM 的官方工具。
+    </p>
+  </div>
+</BaseLayout>
+
+{turnstileSiteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js" />}
+
+<script>
+  import {
+    LEVELS, RATINGS, STEPS, WAITLIST_COPY, WHEN_NOTES,
+    evaluate, retryText, trainerText,
+    type Audience, type Score, type When,
+  } from "../lib/learning-check/content";
+
+  const root = document.querySelector<HTMLElement>("[data-lc]")!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string, from: ParentNode = root) => from.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement = HTMLElement>(s: string, from: ParentNode = root) => [...from.querySelectorAll<T>(s)];
+  const checked = (name: string) => $$<HTMLInputElement>(`input[name="${name}"]:checked`).map((i) => i.value);
+  const setAll = (s: string, text: string) => $$(s).forEach((el) => (el.textContent = text));
+
+  const screens = $$("[data-screen]");
+  const answers = $$<HTMLTextAreaElement>("[data-answer]");
+  const compares = $$("[data-compare]");
+  const topic = () => $<HTMLInputElement>("[data-topic]").value.trim();
+  const situation = () => $<HTMLTextAreaElement>("[data-situation]").value.trim();
+  const audience = () => (checked("audience")[0] ?? "learner") as Audience;
+
+  function show(n: number) {
+    screens.forEach((s, i) => (s.hidden = i !== n));
+    $("[data-fill]").style.width = `${(n / 4) * 100}%`;
+    $("[data-step]").textContent = n === 0 ? "免費，約 5 分鐘" : n === 4 ? "你的結果" : `第 ${n} 步，共 3 步`;
+    scrollTo({ top: 0 });
+    $("h1, h2", screens[n]).focus({ preventScroll: true });
+  }
+
+  // "How long after?" only matters for remembering, deciding and practising.
+  const whenBox = $("[data-when]");
+  function syncWhen() {
+    const needed = $$<HTMLInputElement>('input[name="evidence"]:checked').some((i) => {
+      const level = Number(i.dataset.level);
+      return level >= 1 && level <= 3;
+    });
+    whenBox.hidden = !needed;
+    $$<HTMLInputElement>('input[name="when"]').forEach((i) => {
+      i.required = needed;
+      if (!needed) i.checked = false;
+    });
+  }
+  $$('input[name="evidence"]').forEach((i) => i.addEventListener("change", syncWhen));
+
+  function prepareCompare() {
+    compares.forEach((box, i) => {
+      const text = answers[i].value.trim();
+      $("[data-own]", box).textContent = text || "（留空）";
+      // A blank answer has nothing to compare, so it counts as "couldn't write it".
+      $("[data-ratings]", box).hidden = !text;
+      const radios = $$<HTMLInputElement>("input", box);
+      if (!text) radios.forEach((r) => (r.checked = r.value === "0"));
+      else if (box.dataset.for !== text) radios.forEach((r) => (r.checked = false));
+      box.dataset.for = text;
+    });
+  }
+
+  function calendarUrl() {
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("");
+    };
+    const q = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `再試一次：${topic()}`,
+      dates: `${day(7)}/${day(8)}`,
+      details: retryText(topic(), situation()),
+    });
+    return `https://calendar.google.com/calendar/render?${q}`;
+  }
+
+  function renderResult() {
+    const scores = compares.map((_, i) => Number(checked(`r${i}`)[0] ?? 0) as Score);
+    const r = evaluate(checked("evidence"), scores);
+    const level = LEVELS[r.level];
+    const when = checked("when")[0] as When | undefined;
+
+    $("[data-r-title]").textContent = r.title;
+    $("[data-r-text]").textContent = r.text;
+    $("[data-r-level]").textContent = level.title;
+    $("[data-r-shows]").textContent = level.shows;
+    $("[data-r-when]").textContent = when && r.level < 4 ? WHEN_NOTES[when] : "";
+    $("[data-r-missing]").textContent = level.missing;
+    $$("[data-r-score]").forEach((li, i) => {
+      li.dataset.score = String(scores[i]);
+      $(".lc__status", li).textContent = RATINGS.find((x) => x.score === scores[i])!.text;
+    });
+    $("[data-r-tip-title]").textContent = r.focus === null ? "接下來，換難一點的" : `先練「${STEPS[r.focus].label}」`;
+    $("[data-r-tip]").textContent = r.tip;
+    $<HTMLAnchorElement>("[data-calendar]").href = calendarUrl();
+
+    $("[data-trainer]").hidden = audience() !== "trainer";
+    $("[data-trainer-text]").textContent = trainerText(topic());
+    $("[data-w-title]").textContent = WAITLIST_COPY[audience()].title;
+    $("[data-w-text]").textContent = WAITLIST_COPY[audience()].text;
+  }
+
+  $$<HTMLFormElement>("form[data-screen]").forEach((form, n) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (n === 0) {
+        // Spaces alone pass `required`, so trim and check again.
+        for (const s of ["[data-topic]", "[data-situation]"]) $<HTMLInputElement>(s).value = $<HTMLInputElement>(s).value.trim();
+        if (!form.reportValidity()) return;
+        setAll("[data-fill-topic]", topic());
+        setAll("[data-fill-situation]", situation());
+      }
+      if (n === 2) prepareCompare();
+      if (n === 3) renderResult();
+      show(n + 1);
+    });
+    form.querySelector("[data-back]")?.addEventListener("click", () => show(n - 1));
+  });
+
+  $("[data-restart]").addEventListener("click", () => {
+    $$<HTMLFormElement>("form[data-screen]").forEach((f) => f.reset());
+    syncWhen();
+    show(0);
+  });
+
+  $$<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copy === "trainer" ? trainerText(topic()) : retryText(topic(), situation());
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "已複製";
+      } catch {
+        btn.textContent = "無法複製，請再試一次";
+      }
+      setTimeout(() => (btn.textContent = label), 2500);
+    });
+  });
+
+  const waitlist = $<HTMLFormElement>("[data-waitlist]");
+  waitlist.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>("button", waitlist);
+    const status = $("[data-w-status]");
+    btn.disabled = true;
+    status.textContent = "";
+    let ok = false;
+    let message = "送出時出了問題，請稍後再試，或寄信到 hello@studiounfolding.cc。";
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(waitlist)), audience: audience() }),
+      });
+      const data = (await res.json()) as { ok: boolean; message: string };
+      ({ ok, message } = data);
+    } catch {
+      // Keep the default message.
+    }
+    status.textContent = message;
+    waitlist.hidden = ok;
+    btn.disabled = false;
+    status.focus();
+    // A Turnstile token works once, so a retry needs a fresh one.
+    if (!ok) (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset();
+  });
+</script>
+
+<style>
+  .lc { max-width: 42rem; margin-inline: auto; padding: var(--uwp-space-8) var(--uwp-space-4) var(--uwp-space-16); }
+  .lc [hidden] { display: none !important; }
+  .lc p { margin: 0; }
+  .lc h1:focus, .lc h2:focus, .lc__msgline:focus { outline: none; }
+  .lc__progress { margin-bottom: var(--uwp-space-5); }
+  .lc__step, .lc__small, .lc__hint { font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); }
+  .lc__track { height: 6px; margin-top: var(--uwp-space-2); background: var(--uwp-color-border-subtle); border-radius: var(--uwp-radius-pill); overflow: hidden; }
+  .lc__fill { height: 100%; width: 0; background: var(--uwp-color-primary-solid); transition: width 0.3s ease; }
+  .lc__card { margin-bottom: var(--uwp-space-5); }
+  .lc__card > .uwp-card__body { display: grid; gap: var(--uwp-space-4); }
+  .lc__card > .uwp-card__body > * { min-width: 0; }
+  .lc__h1, .lc__h2, .lc__h3 { font-family: var(--uwp-font-display); font-weight: var(--uwp-weight-heading); line-height: var(--uwp-leading-snug); margin: 0; overflow-wrap: anywhere; }
+  .lc__h1 { font-size: var(--uwp-text-3xl); }
+  .lc__h2 { font-size: var(--uwp-text-xl); }
+  .lc__h3 { font-size: var(--uwp-text-lg); }
+  p + .lc__h3 { margin-top: var(--uwp-space-3); }
+  .lc__lead { color: var(--uwp-color-text-muted); }
+  .lc__set { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--uwp-space-2); }
+  .lc__set legend { padding: 0; margin-bottom: var(--uwp-space-2); }
+  .lc__two, .lc__three { display: grid; gap: var(--uwp-space-2); }
+  .lc__opt { display: flex; align-items: center; gap: var(--uwp-space-3); min-height: 2.75rem; padding: var(--uwp-space-2) var(--uwp-space-3); border: 1.5px solid var(--uwp-color-border); border-radius: var(--uwp-radius-md); cursor: pointer; }
+  .lc__opt:hover { border-color: var(--uwp-color-primary); }
+  .lc__opt:has(:checked) { border-color: var(--uwp-color-primary); background: var(--uwp-color-primary-soft); }
+  .lc__opt:has(:focus-visible) { box-shadow: var(--uwp-shadow-focus); }
+  .lc__opt input { flex: none; margin: 0; accent-color: var(--uwp-color-primary-solid); }
+  .lc__compare { margin-top: var(--uwp-space-3); }
+  .lc__answer { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--uwp-color-text-muted); }
+  .lc__nav { display: flex; justify-content: space-between; gap: var(--uwp-space-3); margin-top: var(--uwp-space-2); }
+  .lc__block { width: 100%; }
+  .lc__actions { display: flex; flex-wrap: wrap; gap: var(--uwp-space-3); }
+  .lc__scores { list-style: none; margin: 0; padding: 0; }
+  .lc__scores li { display: flex; justify-content: space-between; gap: var(--uwp-space-3); padding: var(--uwp-space-2) 0; border-bottom: 1px solid var(--uwp-color-border-subtle); }
+  .lc__scores li[data-score="2"] .lc__status { color: var(--uwp-success-500); }
+  .lc__scores li[data-score="1"] .lc__status { color: var(--uwp-warning-500); }
+  .lc__scores li[data-score="0"] .lc__status { color: var(--uwp-danger-500); }
+  .lc__status { font-weight: var(--uwp-weight-semibold); }
+  .lc__msg { margin: 0; padding: var(--uwp-space-4); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--uwp-text-sm); background: var(--uwp-color-bg); border-radius: var(--uwp-radius-md); }
+  .lc__wait { border: 1px solid var(--uwp-color-accent); }
+  .lc__wait form { display: grid; gap: var(--uwp-space-4); }
+  .lc__msgline:not(:empty) { font-weight: var(--uwp-weight-semibold); }
+  .lc__trap { position: absolute; left: -9999px; }
+  .lc__credit { margin-top: var(--uwp-space-8) !important; }
+  @media (min-width: 40rem) {
+    .lc__two { grid-template-columns: 1fr 1fr; }
+    .lc__three { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
