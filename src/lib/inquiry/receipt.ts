@@ -8,6 +8,8 @@
 
 import { escapeHtml as e } from "./inquiry";
 import type { Inquiry } from "./inquiry";
+import { ORIGIN, SENDER } from "../newsletter/strings";
+import { LIGHT } from "../newsletter/brand-email";
 
 /** The promise made to visitors, in one place so the page, API and email agree. */
 export const REPLY_WINDOW = { zh: "5 個工作天內", en: "5 working days" } as const;
@@ -40,10 +42,25 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
     : "如果想補充什麼，直接回覆這封信即可。";
   const sign = en ? "Peggy" : "Peggy";
 
+  const why = en
+    ? "You are receiving this because you sent an inquiry through the form on studiounfolding.cc."
+    : "你收到這封信，是因為你在 studiounfolding.cc 的表單送出了詢問。";
+  const privacyLabel = en ? "Privacy" : "隱私說明";
+  const privacyUrl = `${ORIGIN}${en ? "/en/privacy/" : "/privacy/"}`;
+
+  const footerText = `—\nStudio Unfolding · ${ORIGIN.replace("https://", "")}\n${SENDER.from}\n${why}\n${privacyLabel}: ${privacyUrl}`;
+  const footerHtml =
+    `<hr style="border:none;border-top:1px solid #e5e5e5;margin:24px 0 16px">` +
+    `<p style="margin:0 0 4px;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">Studio Unfolding · ` +
+    `<a href="${e(ORIGIN)}/" style="color:${LIGHT.subtle};text-decoration:underline">${e(ORIGIN.replace("https://", ""))}</a></p>` +
+    `<p style="margin:0 0 4px;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">${e(SENDER.from)}</p>` +
+    `<p style="margin:0;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">${e(why)} ` +
+    `<a href="${e(privacyUrl)}" style="color:${LIGHT.subtle};text-decoration:underline">${e(privacyLabel)}</a></p>`;
+
   const text =
     `${hello}\n\n${body}\n\n${yours}\n${inquiry.message}\n\n` +
     (confirmUrl ? `${news}\n${confirmUrl}\n\n` : "") +
-    `${reach}\n\n${sign}`;
+    `${reach}\n\n${sign}\n\n${footerText}`;
 
   const html =
     `<p>${e(hello)}</p><p>${e(body)}</p>` +
@@ -52,7 +69,8 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
     (confirmUrl
       ? `<p>${e(news)}<br><a href="${e(confirmUrl)}">${e(confirmUrl)}</a></p>`
       : "") +
-    `<p>${e(reach)}</p><p>${e(sign)}</p>`;
+    `<p>${e(reach)}</p><p>${e(sign)}</p>` +
+    footerHtml;
 
   return { subject, text, html };
 }
