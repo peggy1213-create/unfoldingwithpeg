@@ -62,13 +62,10 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
     (confirmUrl ? `${news}\n${confirmUrl}\n\n` : "") +
     `${reach}\n\n${sign}\n\n${footerText}`;
 
-  // Logo lockup: a small PNG mark (SVG is not supported by Gmail/Outlook) next to
-  // the name as live text, so the name still shows where images are blocked.
+  // The brand lockup (U mark + "Studio Unfolding") as a PNG: Gmail and Outlook do
+  // not render SVG. The alt text carries the name when images are blocked.
   const logoHtml =
-    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px"><tr>` +
-    `<td style="vertical-align:middle;padding-right:10px"><img src="${e(ORIGIN)}/assets/brand/mark-email.png" width="40" height="40" alt="" style="display:block;border:0"></td>` +
-    `<td style="vertical-align:middle;font-family:'Noto Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;color:${LIGHT.text}">Studio <b>Unfolding</b></td>` +
-    `</tr></table>`;
+    `<p style="margin:0 0 20px"><img src="${e(ORIGIN)}/assets/brand/logo-email.png" width="174" height="32" alt="Studio Unfolding" style="display:block;border:0;font-family:'Noto Sans','Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;color:${LIGHT.text}"></p>`;
 
   const html =
     logoHtml +
