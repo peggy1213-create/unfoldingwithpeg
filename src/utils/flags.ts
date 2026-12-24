@@ -54,11 +54,11 @@ export const THEORIES_PUBLIC =
   import.meta.env.DEV || import.meta.env.PUBLIC_RESOURCES === "1";
 
 /**
- * Whether the Resources index shows its Tools section at all. Off for now.
- * This only hides the section; RESOURCES_PUBLIC still decides whether the
- * tool pages themselves can be opened.
+ * Whether the Resources index shows its Tools section. Follows
+ * RESOURCES_PUBLIC, so the section is listed wherever the tool pages can be
+ * opened: local and the dev site for now, not production.
  */
-export const SHOW_TOOLS_SECTION: boolean = false;
+export const SHOW_TOOLS_SECTION: boolean = RESOURCES_PUBLIC;
 
 /**
  * Whether subscribers can sign in: the sign-in page, its link on the Resources
