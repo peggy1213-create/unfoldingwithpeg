@@ -1,0 +1,287 @@
+---
+import type { Lang } from "../utils/i18n";
+import { NEWSLETTER_PUBLIC } from "../utils/flags";
+
+interface Props {
+  lang: Lang;
+  /** Public, rendered into the page. Same key as the newsletter form. */
+  turnstileSiteKey?: string;
+}
+
+const { lang, turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY } = Astro.props;
+const en = lang === "en";
+
+const t = en
+  ? {
+      heading: "Contact",
+      intro: "Or prefer to talk first?",
+      book: "Book a 30-minute call",
+      name: "Name",
+      email: "Email",
+      org: "Organisation",
+      optional: "optional",
+      topic: "What is this about?",
+      topics: [
+        ["learning-design", "Learning experience design"],
+        ["facilitation", "Training design & facilitation"],
+        ["edtech", "Edtech product strategy"],
+        ["other", "Something else"],
+      ],
+      message: "What are you trying to change or build?",
+      messagePh: "Who is it for, what should be different afterwards, and any timing or budget you already know.",
+      open: "Send an inquiry",
+      newsletter: "Also send me your newsletter. I'll email a confirmation link first.",
+      submit: "Send inquiry",
+      close: "Close form",
+      working: "Sending...",
+      error: "Something went wrong. Please try again, or email hello@studiounfolding.cc.",
+      consent: "I use your details only to reply to this inquiry.",
+      privacy: "Privacy",
+      privacyHref: "/en/privacy/",
+      bookHref: "/book/",
+    }
+  : {
+      heading: "聯絡",
+      intro: "或想先聊聊？",
+      book: "預約 30 分鐘諮詢",
+      name: "姓名",
+      email: "Email",
+      org: "單位 / 公司",
+      optional: "選填",
+      topic: "想談哪一類？",
+      topics: [
+        ["learning-design", "學習體驗設計"],
+        ["facilitation", "培訓規劃與主持"],
+        ["edtech", "Edtech 產品策略"],
+        ["other", "其他"],
+      ],
+      message: "你想改變或打造什麼？",
+      messagePh: "對象是誰、結束後希望有什麼不同，以及你已經知道的時程或預算。",
+      open: "聯絡我",
+      newsletter: "我也想收到你的電子報（會先寄一封確認信）",
+      submit: "送出",
+      close: "關閉表單",
+      working: "送出中⋯",
+      error: "送出時出了問題，請稍後再試，或直接寄信到 hello@studiounfolding.cc。",
+      consent: "你的資料只會用來回覆這次詢問。",
+      privacy: "隱私權政策",
+      privacyHref: "/privacy/",
+      bookHref: "/book/",
+    };
+
+const stateMessages: Record<string, string> = en
+  ? {
+      ok: "Got it, thank you. I'll reply within 5 working days.",
+      invalid: "Something is missing. Please check your name, email and message.",
+      botcheck: "We couldn't confirm you're human. Please try again.",
+      error: t.error,
+    }
+  : {
+      ok: "感謝你的詢問，我會在 5 個工作天內回覆你。",
+      invalid: "有欄位沒填好，請檢查姓名、Email 和訊息。",
+      botcheck: "無法確認你是真人，請再試一次。",
+      error: t.error,
+    };
+---
+
+<section class="inq" aria-label={t.heading} data-inquiry>
+  <p class="inq__intro">
+    {t.intro} <a class="uwp-link" href={t.bookHref}>{t.book} →</a>
+  </p>
+
+  <details class="inq__details" data-inquiry-details>
+  <summary class="uwp-button uwp-button--accent inq__open">{t.open}</summary>
+
+  <form
+    class="inq__form"
+    method="POST"
+    action="/api/inquiry"
+    data-inquiry-form
+    data-working={t.working}
+    data-error={t.error}
+    data-states={JSON.stringify(stateMessages)}
+  >
+    <div class="inq__row">
+      <div class="uwp-field">
+        <label class="uwp-field__label" for="inq-name">{t.name}</label>
+        <input id="inq-name" class="uwp-field__control" name="name" required maxlength="100" autocomplete="name" />
+      </div>
+      <div class="uwp-field">
+        <label class="uwp-field__label" for="inq-email">{t.email}</label>
+        <input id="inq-email" class="uwp-field__control" type="email" name="email" required autocomplete="email" spellcheck="false" />
+      </div>
+    </div>
+
+    <div class="inq__row">
+      <div class="uwp-field">
+        <label class="uwp-field__label" for="inq-org">
+          {t.org} <span class="uwp-field__optional">({t.optional})</span>
+        </label>
+        <input id="inq-org" class="uwp-field__control" name="organization" maxlength="150" autocomplete="organization" />
+      </div>
+      <div class="uwp-field">
+        <label class="uwp-field__label" for="inq-topic">{t.topic}</label>
+        <select id="inq-topic" class="uwp-field__control" name="topic" required>
+          {t.topics.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div class="uwp-field">
+      <label class="uwp-field__label" for="inq-message">{t.message}</label>
+      <textarea
+        id="inq-message"
+        class="uwp-field__control uwp-field__textarea"
+        name="message"
+        required
+        maxlength="3000"
+        rows="5"
+        placeholder={t.messagePh}
+      ></textarea>
+    </div>
+
+    {
+      NEWSLETTER_PUBLIC && (
+        <label class="inq__check">
+          <input type="checkbox" name="newsletter" value="1" />
+          <span>{t.newsletter}</span>
+        </label>
+      )
+    }
+
+    <div class="inq__trap" aria-hidden="true">
+      <label for="inq-website">Website</label>
+      <input id="inq-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-size="flexible" />}
+
+    <div class="inq__actions">
+      <button class="uwp-button uwp-button--accent" type="submit" data-inquiry-submit>
+        {t.submit}
+      </button>
+      <button class="uwp-button uwp-button--secondary inq__close" type="button" data-inquiry-close>
+        {t.close}
+      </button>
+    </div>
+  </form>
+
+  <p
+    class="uwp-callout inq__message nl__message--ok"
+    role="status"
+    aria-live="polite"
+    data-inquiry-message
+    hidden
+  >
+    <span class="uwp-callout__body" data-inquiry-message-text></span>
+  </p>
+
+  <p class="inq__consent">
+    {t.consent} <a class="uwp-link" href={t.privacyHref}>{t.privacy}</a>
+  </p>
+  </details>
+</section>
+
+{
+  turnstileSiteKey && (
+    <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
+  )
+}
+
+<script>
+  // Progressive enhancement: the form is a working HTML POST without this.
+  const details = document.querySelector<HTMLDetailsElement>("[data-inquiry-details]");
+  // Close without sending. Typed text is kept, so reopening picks up where they left off.
+  document.querySelector("[data-inquiry-close]")?.addEventListener("click", () => {
+    if (!details) return;
+    details.open = false;
+    details.querySelector("summary")?.focus();
+  });
+  if (details && (new URLSearchParams(location.search).has("inquiry") || location.hash === "#inquiry")) {
+    details.open = true;
+  }
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-inquiry-form]")) {
+    // No-JavaScript path: /api/inquiry redirects back with ?inquiry=ok|invalid|...
+    // The page is static, so the outcome is read here rather than on the server.
+    const state = new URLSearchParams(location.search).get("inquiry");
+    if (state) {
+      const states = JSON.parse(form.dataset.states ?? "{}") as Record<string, string>;
+      const root = form.closest("[data-inquiry]");
+      const box = root?.querySelector<HTMLElement>("[data-inquiry-message]");
+      const text = root?.querySelector<HTMLElement>("[data-inquiry-message-text]");
+      if (box && text && states[state]) {
+        text.textContent = states[state];
+        box.hidden = false;
+        box.classList.toggle("nl__message--error", state !== "ok");
+        box.classList.toggle("nl__message--ok", state === "ok");
+        if (state === "ok") form.hidden = true;
+      }
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const root = form.closest("[data-inquiry]");
+      const box = root?.querySelector<HTMLElement>("[data-inquiry-message]");
+      const text = root?.querySelector<HTMLElement>("[data-inquiry-message-text]");
+      const submit = form.querySelector<HTMLButtonElement>("[data-inquiry-submit]");
+      const original = submit?.textContent ?? "";
+
+      const show = (msg: string, ok: boolean) => {
+        if (!box) return;
+        if (text) text.textContent = msg;
+        box.hidden = !msg;
+        box.classList.toggle("nl__message--error", !ok);
+        box.classList.toggle("nl__message--ok", ok);
+      };
+
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = form.dataset.working ?? original;
+      }
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(form),
+        });
+        const data = (await res.json()) as { ok?: boolean; message?: string };
+        show(data.message ?? "", data.ok !== false);
+        if (data.ok) {
+          form.reset();
+          form.hidden = true;
+        }
+      } catch {
+        show(form.dataset.error ?? "", false);
+      } finally {
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = original;
+        }
+        const widget = form.querySelector<HTMLElement>(".cf-turnstile");
+        (window as unknown as { turnstile?: { reset: (el: HTMLElement) => void } }).turnstile?.reset?.(widget as HTMLElement);
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .inq { margin-top: var(--uwp-space-12); max-width: 44rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--uwp-space-3) var(--uwp-space-5); }
+  /* Closed: the button leads the row. Open: the form drops below the intro. */
+  .inq__details { order: -1; }
+  .inq__details[open] { order: 1; flex-basis: 100%; }
+  .inq__intro { margin: 0; color: var(--uwp-color-text-muted); }
+  .inq__form { display: grid; gap: var(--uwp-space-4); }
+  .inq__row { display: grid; gap: var(--uwp-space-4); grid-template-columns: 1fr 1fr; }
+  @media (max-width: 40rem) { .inq__row { grid-template-columns: 1fr; } }
+  .inq__check { display: flex; gap: var(--uwp-space-3); align-items: flex-start; font-size: var(--uwp-text-sm); cursor: pointer; }
+  .inq__check input { margin-top: 0.25rem; accent-color: var(--uwp-color-primary); }
+  .inq__actions { display: flex; flex-wrap: wrap; gap: var(--uwp-space-3); align-items: center; }
+  .inq__open { cursor: pointer; list-style: none; width: fit-content; }
+  .inq__open::-webkit-details-marker { display: none; }
+  .inq__details[open] > .inq__open { display: none; }
+  .inq__details[open] > .inq__form, .inq__details[open] > .inq__message { margin-top: var(--uwp-space-2); }
+  .inq__details[open] { margin-top: var(--uwp-space-3); }
+  .inq__message { margin-top: var(--uwp-space-4); }
+  .inq__message[hidden], .inq__form[hidden] { display: none; }
+  .inq__consent { margin: var(--uwp-space-4) 0 0; font-size: var(--uwp-text-xs); color: var(--uwp-color-text-subtle); }
+  .inq__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>

@@ -57,6 +57,13 @@
       "when": 1798004783632,
       "tag": "0007_add_login_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798069562042,
+      "tag": "0008_add_inquiries",
+      "breakpoints": true
     }
   ]
 }
