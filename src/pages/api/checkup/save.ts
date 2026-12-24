@@ -1,15 +1,18 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { getNewsletterDb } from "../../../db";
+import { clientIpFrom } from "../../../lib/newsletter/client-ip";
 import { isPlausibleEmail, normalizeEmail } from "../../../lib/newsletter/email";
+import { saveCheckupReport, startSignup } from "../../../lib/newsletter/queries";
+import { mailerFromEnv, type Mailer } from "../../../lib/newsletter/ses";
+import { ORIGIN, strings } from "../../../lib/newsletter/strings";
 import {
-  hasSubscriberRow,
-  saveCheckupReport,
-} from "../../../lib/newsletter/queries";
-import { renderCheckupReportEmail } from "../../../lib/newsletter/templates";
-import { mailerFromEnv } from "../../../lib/newsletter/ses";
+  renderCheckupReportEmail,
+  renderConfirmationEmail,
+} from "../../../lib/newsletter/templates";
+import { verifyTurnstile } from "../../../lib/newsletter/turnstile";
 import type { Lang } from "../../../utils/i18n";
-import { RESOURCES_PUBLIC } from "../../../utils/flags";
+import { NEWSLETTER_PUBLIC, RESOURCES_PUBLIC } from "../../../utils/flags";
 
 // Server-rendered: writes to D1 and sends mail, must run per request.
 export const prerender = false;
@@ -17,97 +20,121 @@ export const prerender = false;
 const MAX_COURSE_NAME_LENGTH = 200;
 
 /**
- * Save a Learning Transfer Check submission and email the person a link
- * back to it.
+ * Save a Learning Transfer Check submission, email the person a link back to
+ * it and, only if they ticked the box, start a newsletter signup.
  *
- * Called from TrainingCheckupTool.astro's client script right after the
- * embedded NewsletterForm reports a successful subscribe — never directly by
- * a page load, so there is no form here and no Turnstile widget of its own.
- * That is also this route's only guard against abuse: see hasSubscriberRow()
- * in lib/newsletter/queries.ts for why a prior subscribe row is required
- * before this will touch the database or send anything.
+ * Posted by the email form on the result screen (NewsletterForm with its own
+ * `action`; TrainingCheckupTool.astro adds the answers). Same defences as the
+ * newsletter signup: a honeypot and Turnstile, plus a daily limit per address
+ * in saveCheckupReport(). The two emails are independent: a failure in one is
+ * logged and does not stop the other or the in-page unlock.
  */
 export const POST: APIRoute = async ({ request }) => {
   if (!RESOURCES_PUBLIC) return json(404, { ok: false });
 
-  let body: Record<string, unknown>;
+  const fields: Record<string, string> = {};
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    for (const [k, v] of (await request.formData()).entries()) {
+      if (typeof v === "string") fields[k] = v;
+    }
   } catch {
     return json(400, { ok: false });
   }
 
-  const email = normalizeEmail(typeof body.email === "string" ? body.email : "");
+  const lang: Lang = fields.lang === "en" ? "en" : "zh-TW";
+  const t = strings(lang);
+
+  // Honeypot: answer "ok" so a bot gets no signal to retry differently.
+  if ((fields.website ?? "").trim().length > 0) return json(200, { ok: true });
+
+  const email = normalizeEmail(fields.email ?? "");
   if (!isPlausibleEmail(email)) {
-    return json(400, { ok: false });
+    return json(400, { ok: false, message: t.signupInvalid });
   }
 
-  const lang: Lang = body.lang === "en" ? "en" : "zh-TW";
-  const stakes: "routine" | "high" = body.stakes === "high" ? "high" : "routine";
-  const courseName =
-    typeof body.courseName === "string" && body.courseName.trim().length > 0
-      ? body.courseName.trim().slice(0, MAX_COURSE_NAME_LENGTH)
-      : null;
-
-  const scores = ["q1", "q2", "q3", "q4"].map((key) => {
-    const value = body[key];
-    return typeof value === "number" && Number.isInteger(value)
-      ? Math.max(0, Math.min(2, value))
-      : null;
-  });
-  if (scores.some((s) => s === null)) {
-    return json(400, { ok: false });
+  const scores = ["q1", "q2", "q3", "q4"].map((key) => fields[key] ?? "");
+  if (!scores.every((s) => /^[012]$/.test(s))) {
+    return json(400, { ok: false, message: t.signupError });
   }
-  const [q1, q2, q3, q4] = scores as number[];
+  const [q1, q2, q3, q4] = scores.map(Number);
 
+  const secrets = env as unknown as Record<string, unknown>;
+  const human = await verifyTurnstile(
+    fields["cf-turnstile-response"] ?? null,
+    secrets.TURNSTILE_SECRET_KEY,
+    clientIpFrom(request),
+  );
+  if (!human) return json(400, { ok: false, message: t.signupBotCheck });
+
+  const mailer = mailerFromEnv(secrets);
+  let emailed = false;
   try {
-    const db = getNewsletterDb();
-
-    // Requires a subscriber row for this address to already exist — see the
-    // function's own doc comment for why this is the abuse guard here.
-    if (!(await hasSubscriberRow(db, email))) {
-      return json(400, { ok: false });
-    }
-
-    const token = await saveCheckupReport(db, {
+    // Null when over the daily limit: nothing saved, nothing sent. The in-page
+    // unlock and PDF still work.
+    const token = await saveCheckupReport(getNewsletterDb(), {
       email,
       lang,
-      courseName,
-      stakes,
+      courseName: (fields.courseName ?? "").trim().slice(0, MAX_COURSE_NAME_LENGTH) || null,
+      stakes: fields.stakes === "high" ? "high" : "routine",
       q1,
       q2,
       q3,
       q4,
     });
-    // Over the daily limit: nothing saved, nothing sent. The in-page unlock
-    // and PDF still work, since neither depends on this request.
-    if (token === null) {
-      return json(429, { ok: false });
+    if (token !== null) {
+      const mail = renderCheckupReportEmail(lang, token);
+      const result = await mailer.send({ to: email, ...mail });
+      emailed = result.ok;
+      if (!result.ok) console.error(`[checkup] report email failed: ${result.error}`);
     }
-
-    const mail = renderCheckupReportEmail(lang, token);
-    const secrets = env as unknown as Record<string, unknown>;
-    const mailer = mailerFromEnv(secrets);
-    const result = await mailer.send({
-      to: email,
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-    });
-
-    if (!result.ok) {
-      console.error(`[checkup] report email failed: ${result.error}`);
-      // The report is already saved; the in-page unlock still works. Only the
-      // email itself failed, so this is a 502 rather than losing the report.
-      return json(502, { ok: false });
-    }
-
-    return json(200, { ok: true });
   } catch (err) {
     console.error("[checkup] save failed", err);
-    return json(500, { ok: false });
+    return json(500, { ok: false, message: t.signupError });
   }
+
+  const newsletter =
+    NEWSLETTER_PUBLIC &&
+    fields.newsletter === "1" &&
+    (await signUp(email, lang, request, mailer));
+
+  return json(200, { ok: true, emailed, newsletter });
 };
+
+/**
+ * Double opt-in, as on the newsletter form: nothing counts until they click
+ * the link. Returns true for every outcome that is not a failure, so the reply
+ * never reveals whether an address is already on the list.
+ */
+async function signUp(
+  email: string,
+  lang: Lang,
+  request: Request,
+  mailer: Mailer,
+): Promise<boolean> {
+  try {
+    const outcome = await startSignup(getNewsletterDb(), {
+      email,
+      lang,
+      lang_source: "page",
+      source: `${lang === "en" ? "/en" : ""}/resources/training-effectiveness-check/`,
+      ip_hash: null,
+      user_agent: (request.headers.get("user-agent") ?? "").slice(0, 300),
+    });
+    if (outcome.kind !== "needs_confirmation") return true;
+
+    const mail = renderConfirmationEmail(lang, outcome.confirmToken);
+    const result = await mailer.send({
+      to: email,
+      ...mail,
+      unsubscribeUrl: `${ORIGIN}/newsletter/`,
+    });
+    if (!result.ok) console.error(`[checkup] confirmation send failed: ${result.error}`);
+    return result.ok;
+  } catch (err) {
+    console.error("[checkup] newsletter signup failed", err);
+    return false;
+  }
+}
 
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {

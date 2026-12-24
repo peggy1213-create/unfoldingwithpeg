@@ -1,4 +1,5 @@
 import type { Lang } from "../../utils/i18n";
+import { checkupOfferHtml, checkupOfferText } from "../checkup-offer";
 import {
   CONTENT_WIDTH,
   DARK,
@@ -246,10 +247,9 @@ ${button(url, t.confirmCta)}
 /**
  * "Here's your report" email for the Learning Transfer Check.
  *
- * Carries no unsubscribe link for the same reason the confirmation email
- * doesn't: this fires on the same request as the newsletter signup, before
- * that signup is even confirmed, so the recipient isn't an active subscriber
- * yet. The link it carries is a bearer token (see checkup_reports.token) —
+ * Carries no unsubscribe link: this is a one-off reply to someone who asked
+ * for their report, whether or not they also ticked the newsletter box. The
+ * link it carries is a bearer token (see checkup_reports.token) —
  * holding it is what proves the report is yours, same trust model as the
  * confirmation link.
  */
@@ -262,7 +262,8 @@ export function renderCheckupReportEmail(
 
   const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.checkupReportHeading)}</h1>
 <p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.checkupReportBody)}</p>
-${button(url, t.checkupReportCta)}`;
+${button(url, t.checkupReportCta)}
+<p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${checkupOfferHtml(lang, `style="color:${LIGHT.link};text-decoration:underline;"`)}</p>`;
 
   const footerHtml = `<p style="margin:0 0 ${SPACE[1]};">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
 <p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
@@ -273,6 +274,8 @@ ${button(url, t.checkupReportCta)}`;
     t.checkupReportBody,
     "",
     url,
+    "",
+    checkupOfferText(lang),
     "",
     "—",
     `unfolding with Peg · ${ORIGIN}/`,

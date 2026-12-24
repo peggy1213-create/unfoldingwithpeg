@@ -43,6 +43,16 @@ interface Props {
    * honestly instead of using copy written for a plain newsletter signup.
    */
   consentText?: string;
+  /**
+   * Where the form posts (default: the newsletter signup). Another endpoint
+   * must answer the same `{ ok, message }` JSON.
+   */
+  action?: string;
+  /**
+   * Renders an unticked "also subscribe me" checkbox with this label, posted
+   * as `newsletter=1`. For a form whose main purpose is not the newsletter.
+   */
+  optInLabel?: string;
 }
 
 const {
@@ -51,6 +61,8 @@ const {
   turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
   submitLabel,
   consentText,
+  action = "/api/newsletter/subscribe",
+  optInLabel,
 } = Astro.props;
 const t = strings(lang);
 
@@ -85,7 +97,7 @@ const trapId = `nl-website-${variant}`;
   <form
     class="nl__form"
     method="POST"
-    action="/api/newsletter/subscribe"
+    action={action}
     data-newsletter-form
     data-working={t.formSubmitting}
     data-error={t.signupError}
@@ -115,6 +127,15 @@ const trapId = `nl-website-${variant}`;
       <label for={trapId}>Website</label>
       <input id={trapId} type="text" name="website" tabindex="-1" autocomplete="off" />
     </div>
+
+    {
+      optInLabel && (
+        <label class="nl__check">
+          <input type="checkbox" name="newsletter" value="1" />
+          <span>{optInLabel}</span>
+        </label>
+      )
+    }
 
     {
       turnstileSiteKey && (
@@ -223,7 +244,9 @@ const trapId = `nl-website-${variant}`;
             // Lets an embedding page (e.g. a gated download) react to a
             // successful signup without parsing the response itself.
             root?.dispatchEvent(
-              new CustomEvent("newsletter:subscribed", { detail: { email } }),
+              new CustomEvent("newsletter:subscribed", {
+                detail: { ...data, email },
+              }),
             );
           }
         } catch {
