@@ -170,6 +170,10 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 </BaseLayout>
 
 <style>
+  /* .uwp-button sets display:inline-flex, which beats the browser's own
+     [hidden] rule; without this the 「再看一次我的卡片」 button showed even for
+     people who had never taken the quiz. */
+  .quiz [hidden] { display: none !important; }
   .quiz {
     max-width: 34rem;
     padding-block: var(--uwp-space-8, 2rem) var(--uwp-space-16, 4rem);
