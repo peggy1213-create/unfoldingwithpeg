@@ -120,9 +120,9 @@
 | 77b | 標題（兩項皆非 0 分） | 目前設計還有明顯缺口 | The design still has clear gaps |
 | 78b | 說明（兩項皆非 0 分） | 整體分數偏低，下方有幾個面向需要補強。學員學到的東西，可能很難帶回工作上。 | Your overall score is low, and several areas below need work. What people learn may not carry over to the job. |
 | 79 | 下一步標題 | 下一步建議：做完整的成效評估規劃 | Recommended Next Step: Plan a Full Evaluation |
-| 80 | 下一步內容 | 重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 80 | 下一步內容 | 這是重要的培訓，建議開課前先規劃好要怎麼評估成效。 | For a program this important, plan how you’ll evaluate it before you run it. |
 | 81 | 下一步標題（一般課程） | 下一步建議：先補上缺口 | Recommended Next Step: Fix the Gaps First |
-| 82 | 下一步內容（一般課程） | 先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 82 | 下一步內容（一般課程） | 先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。 | Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. |
 
 ## 4.2 結果：黃燈
 
@@ -132,9 +132,9 @@
 | 84 | 標題 | 課程設計不錯，補上缺口效果會更好 | Good foundation. Close the gap for real impact |
 | 85 | 說明 | 你已經避開了純講課與只看滿意度的陷阱！再補強下方還沒達到「表現紮實」的項目，學習會更容易落地。 | You’ve already avoided pure lecture and smile-sheet traps. Work on the areas below that aren’t marked “Strong” yet to help learning carry over to the job. |
 | 86 | 下一步標題 | 下一步建議：先補強弱項 | Recommended Next Step: Strengthen Weak Areas |
-| 87 | 下一步內容 | 先加強 1–2 個分數較低的項目。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Start by strengthening one or two lower-scoring areas. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 87 | 下一步內容 | 先加強 1–2 個分數較低的項目。 | Start by strengthening one or two lower-scoring areas. |
 | 88 | 下一步標題（一般課程） | 下一步建議：先補上缺口 | Recommended Next Step: Fix the Gaps First |
-| 89 | 下一步內容（一般課程） | 先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 89 | 下一步內容（一般課程） | 先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。 | Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. |
 
 ## 4.3 結果：綠燈（重點專案）
 
@@ -144,7 +144,7 @@
 | 91 | 標題 | 基礎非常紮實！適合做最後的嚴謹度把關 | Strong design. Lock in stakeholder alignment |
 | 92 | 說明 | 因為是高預算或重點專案，建議保留延後學習檢核搭配 KPI，並規劃如何排除其他變因（例如改版或政策調整），同時留意是否有非預期的中性或負面影響。 | Because this is a high-budget or strategic initiative, confirm practice stays unassisted, keep learning checks alongside KPIs, and plan how to isolate training’s impact from other changes, and watch for neutral or unintended negative effects too. |
 | 93 | 下一步標題 | 下一步建議：取得主管與團隊共識 | Recommended Next Step: Align Managers and Your Team |
-| 94 | 下一步內容 | 和主管確認分工、利害關係人影響（含正負面）與驗證方式，讓成果報告更具說服力。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Agree with managers and sponsors on success criteria, stakeholder impacts (positive or negative) and how you’ll check them. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 94 | 下一步內容 | 和主管確認分工、利害關係人影響（含正負面）與驗證方式，讓成果報告更具說服力。 | Agree with managers and sponsors on success criteria, stakeholder impacts (positive or negative) and how you’ll check them. |
 
 ## 4.4 結果：綠燈（一般課程）
 
@@ -155,12 +155,13 @@
 | 97 | 說明 | 對於一般例行課程而言，你的設計已經兼顧工作改變、真實練習、延後檢核與課後支援。 | For a routine course, you’ve covered all four essentials: clear behavior change, realistic practice, delayed checking, and on-the-job support. |
 | 98 | 說明（只差一項時） | 對於一般例行課程而言，你的設計已經很紮實，只有一項還可以再加強（見下方標示「可再強化」的項目）。 | For a routine course, your design is solid, with just one area to strengthen (marked “Can Strengthen” below). |
 | 99 | 下一步標題 | 下一步建議：保留這次的摘要 | Recommended Next Step: Keep This Summary |
-| 100 | 下一步內容 | 把這次的 4 題摘要複製下來當作開課備忘。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc | Save or copy this summary for your launch notes. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc |
+| 100 | 下一步內容 | 把這次的 4 題摘要複製下來當作開課備忘。 | Save or copy this summary for your launch notes. |
 
 ## 5. 結果頁其他文字
 
 | # | 位置 | 中文 | English |
 |---|---|---|---|
+| 100b | 所有結果：下一步內容後面都會接這段 | 我提供 45 分鐘的免費諮詢，和你一起改善培訓課程。歡迎來信 hello@studiounfolding.cc，或直接預約時段：https://studiounfolding.cc/book/ | I'm offering free 45-minute sessions to improve your training course. Email me at hello@studiounfolding.cc or schedule a call: https://studiounfolding.cc/en/book/ |
 | 101 | 分項狀態（2 分） | 表現紮實 | Strong |
 | 102 | 分項狀態（1 分） | 可再強化 | Can Strengthen |
 | 103 | 分項狀態（0 分） | 需優先補齊 | Priority Gap |
@@ -191,10 +192,10 @@
 | 122 | 重點 3 | 可下載、列印的 PDF 版本 | A downloadable, printable PDF |
 | 123 | Email 欄位範例 | you@example.com | you@example.com |
 | 124 | 解鎖按鈕 | 解鎖我的報告 → | Unlock My Report → |
-| 125 | 同意文字 | 確認 Email 後，也會收到我的每週電子報（可隨時取消）。 | Confirm your email to also get my weekly newsletter (unsubscribe anytime). |
+| 124b | 電子報勾選框（預設不勾） | 我也想收到你的每週電子報（會先寄一封確認信，可隨時取消） | Also send me your weekly newsletter. I'll email a confirmation link first, and you can unsubscribe anytime. |
+| 125 | 說明文字 | 我會用這個 Email 寄報告連結給你。 | I'll use this email to send you the report link. |
 | 126 | 隱私連結 | 隱私說明 | Privacy |
 | 127 | 送出中 | 處理中… | Working… |
-| 128 | 送出成功 | 請查看你的收件匣，點擊確認信中的連結即可完成訂閱。 | Check your inbox and click the link in the confirmation email. |
 | 129 | Email 錯誤 | 這個電子郵件地址看起來不正確，請再檢查一次。 | That email address doesn't look right. Please check it. |
 | 130 | 驗證失敗 | 驗證沒有通過，請重新整理頁面再試一次。 | That check didn't pass. Please refresh the page and try again. |
 | 131 | 太頻繁 | 請求太頻繁，請稍後再試。 | Too many requests. Please try again shortly. |
@@ -205,7 +206,9 @@
 | # | 位置 | 中文 | English |
 |---|---|---|---|
 | 133 | 解鎖訊息 | 已解鎖診斷報告 PDF ＋ 2 份專屬建議 | PDF report + 2 tailored recommendations unlocked |
-| 134 | 解鎖說明 | 報告連結會寄到你的信箱。確認 Email 後，也會收到我的每週電子報。 | A link to your report is on its way to your inbox. Confirm your email to get my weekly newsletter too. |
+| 134 | 解鎖說明 | 報告連結會寄到你的信箱。 | A link to your report is on its way to your inbox. |
+| 134b | 解鎖說明（有勾選電子報） | 也請點擊確認信中的連結，完成電子報訂閱。 | Click the link in the confirmation email to finish subscribing to the newsletter. |
+| 134c | 解鎖說明（信沒寄出） | 這次沒能寄出報告連結，請先下載 PDF 保存。 | The report link couldn't be emailed this time, so please download the PDF to keep it. |
 | 135 | 下載按鈕 | 下載／列印 PDF | Download / Print PDF |
 | 136 | 列印提示 | 正在開啟列印視窗，請選擇「另存為 PDF」 | Opening the print dialog and choose “Save as PDF” |
 | 137 | PDF 標題 | 培訓成效快速檢測報告 | Learning Transfer Check Report |
@@ -247,7 +250,9 @@
 | 163 | 報告信標題 | 報告已經準備好了 | Your report is ready |
 | 164 | 報告信內容 | 這是你剛剛完成的培訓成效快速檢測結果，收藏這封信，之後隨時可以回來查看或下載 PDF。 | Here's the result from the Learning Transfer Check you just completed. Keep this email so you can come back and view or download the PDF anytime. |
 | 165 | 報告信按鈕 | 查看我的報告 → | View my report → |
-| 166 | 確認信主旨 | 請確認訂閱 unfolding with Peg | Confirm your subscription to unfolding with Peg |
+| 165b | 報告信最後一段 | 我提供 45 分鐘的免費諮詢，和你一起改善培訓課程。歡迎來信 hello@studiounfolding.cc，或直接預約時段：https://studiounfolding.cc/book/ | I'm offering free 45-minute sessions to improve your training course. Email me at hello@studiounfolding.cc or schedule a call: https://studiounfolding.cc/en/book/ |
+| 165c | 報告信頁尾 | Peggy、Studio Unfolding logo、studiounfolding.cc | Peggy, Studio Unfolding logo, studiounfolding.cc |
+| 166 | 確認信主旨（只寄給有勾選電子報的人） | 請確認訂閱 unfolding with Peg | Confirm your subscription to unfolding with Peg |
 | 167 | 確認信標題 | 再一步就完成了 | One more step |
 | 168 | 確認信內容 | 點擊下面的按鈕，確認你要訂閱這份電子報。 | Click the button below to confirm your subscription. |
 | 169 | 確認信按鈕 | 確認訂閱 | Confirm subscription |

@@ -1,5 +1,5 @@
 ---
-import { SIGN_IN_PUBLIC } from "../../utils/flags";
+import { RESOURCES_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -81,6 +81,19 @@ const description =
       longer needed; to have it deleted sooner, email
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
     </p>
+
+    {RESOURCES_PUBLIC && (
+      <Fragment>
+        <h2 id="training-check">Learning Transfer Check</h2>
+        <p>
+          If you answer the questions without leaving an email, nothing is stored. When you enter your email to unlock the report, I store your email address, the course name (optional), the course type, your four answers, the page language, and when you sent it. This is used to build your report and email you its link (sent through Amazon SES), and is kept in Cloudflare D1. Anyone who has the link can open that report.
+        </p>
+        <p>
+          The form has an optional checkbox: only if you tick it do I send you a newsletter confirmation email. You are subscribed only once you click it, and the newsletter section above applies from then on. To have a report deleted, email
+          <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
+        </p>
+      </Fragment>
+    )}
 
     <h2>What I don't do</h2>
     <ul>
