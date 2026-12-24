@@ -51,7 +51,8 @@ export function renderReceiptEmail({ lang, inquiry, confirmUrl }: ReceiptInput) 
   const footerText = `—\nStudio Unfolding · ${ORIGIN.replace("https://", "")}\n${SENDER.from}\n${why}\n${privacyLabel}: ${privacyUrl}`;
   const footerHtml =
     `<hr style="border:none;border-top:1px solid #e5e5e5;margin:24px 0 16px">` +
-    `<p style="margin:0 0 4px;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">Studio Unfolding · ` +
+    `<p style="margin:0 0 8px"><a href="${e(ORIGIN)}/" style="text-decoration:none"><img src="${e(ORIGIN)}/assets/brand/logo-email.png" width="130" height="24" alt="Studio Unfolding" style="display:block;border:0;font-size:14px;color:${LIGHT.subtle}"></a></p>` +
+    `<p style="margin:0 0 4px;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">` +
     `<a href="${e(ORIGIN)}/" style="color:${LIGHT.subtle};text-decoration:underline">${e(ORIGIN.replace("https://", ""))}</a></p>` +
     `<p style="margin:0 0 4px;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">${e(SENDER.from)}</p>` +
     `<p style="margin:0;font-size:13px;line-height:1.6;color:${LIGHT.subtle}">${e(why)} ` +
