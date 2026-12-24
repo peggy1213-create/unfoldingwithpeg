@@ -20,7 +20,7 @@
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { QUESTIONS, Q6_TITLE, WORKSHOP, NICKNAME_MAX } from "../lib/quiz/manifestation";
+import { QUESTIONS, Q6_TITLE, WORKSHOP, NICKNAME_MAX, OTHER, OTHER_MAX } from "../lib/quiz/manifestation";
 
 const title = "找出你的「想做卻沒做」模式 — unfolding with Peg";
 const description = "2 分鐘、全部是選擇題。找出你的模式，拿到一張專屬卡片，12/29 工作坊帶著它來。";
@@ -63,6 +63,21 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
               </label>
             ))}
           </div>
+          {q.options.includes(OTHER) && (
+            <div class="uwp-field quiz__other" data-other-for={q.key} hidden>
+              <label class="uwp-field__label" for={`quiz-${q.key}-other`}>
+                請寫下你的答案 <span class="uwp-field__optional">（選填）</span>
+              </label>
+              <input
+                id={`quiz-${q.key}-other`}
+                class="uwp-field__control"
+                name={`${q.key}_other`}
+                maxlength={OTHER_MAX}
+                autocomplete="off"
+                enterkeyhint="next"
+              />
+            </div>
+          )}
           <div class="quiz__nav">
             <button type="button" class="uwp-button uwp-button--secondary" data-back>
               {i === 0 ? "← 返回" : "← 上一題"}
@@ -242,6 +257,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   }
   .quiz__option input:focus-visible + span,
   .quiz__scale-item input:focus-visible + span { box-shadow: var(--uwp-shadow-focus); }
+  .quiz__other[hidden] { display: none; }
   .quiz__scale {
     display: grid;
     grid-template-columns: repeat(11, 1fr);
@@ -297,7 +313,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 </style>
 
 <script>
-  import { QUESTIONS, modeFor, type QuizAnswers } from "../lib/quiz/manifestation";
+  import { QUESTIONS, OTHER, OTHER_KEYS, modeFor, type QuizAnswers } from "../lib/quiz/manifestation";
   import { drawFront } from "../scripts/quiz-card";
 
   const STORAGE_KEY = "uwp-manifestation-quiz";
@@ -352,6 +368,33 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
     q6Next.textContent = checked("q6") ? "下一題 →" : "略過 →";
   }
   root.addEventListener("change", syncNext);
+
+  // Tapping an answer moves on by itself, except 其他: that opens a text box
+  // and waits for 下一題. "click", not "change", so re-tapping the answer
+  // already chosen (after going back) still moves on.
+  root.addEventListener("click", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.tagName !== "INPUT" || input.type !== "radio") return;
+    const box = root.querySelector<HTMLElement>(`[data-other-for="${input.name}"]`);
+    if (box) {
+      box.hidden = input.value !== OTHER;
+      if (!box.hidden) {
+        box.querySelector("input")!.focus();
+        return;
+      }
+    }
+    const idx = order.indexOf(input.name as (typeof order)[number]);
+    if (idx === step) window.setTimeout(() => go(step + 1), 220);
+  });
+  // Enter in a 其他 box acts as 下一題.
+  root.querySelectorAll<HTMLInputElement>("[data-other-for] input").forEach((el) =>
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        go(step + 1);
+      }
+    }),
+  );
   root.querySelectorAll("[data-back]").forEach((b) =>
     b.addEventListener("click", () => {
       if (step <= 0) {
@@ -400,6 +443,10 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 
   root.querySelector("[data-restart]")!.addEventListener("click", () => {
     root.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((i) => (i.checked = false));
+    root.querySelectorAll<HTMLElement>("[data-other-for]").forEach((box) => {
+      box.hidden = true;
+      box.querySelector("input")!.value = "";
+    });
     syncNext();
     go(0);
   });
@@ -417,7 +464,17 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
     }
     const q6 = checked("q6");
     const nickname = (form.elements.namedItem("nickname") as HTMLInputElement).value.trim();
-    return { ...(out as Omit<QuizAnswers, "q6" | "nickname">), q6: q6 === null ? null : Number(q6), nickname: nickname || null };
+    const others = { q1_other: null as string | null, q3_other: null as string | null };
+    for (const key of OTHER_KEYS) {
+      const typed = root.querySelector<HTMLInputElement>(`[name="${key}_other"]`)!.value.trim();
+      if (out[key] === OTHER && typed) others[`${key}_other`] = typed;
+    }
+    return {
+      ...(out as Omit<QuizAnswers, "q6" | "nickname" | "q1_other" | "q3_other">),
+      q6: q6 === null ? null : Number(q6),
+      nickname: nickname || null,
+      ...others,
+    };
   }
 
   function readSaved(): QuizAnswers | null {

@@ -131,8 +131,8 @@ const fmt = (iso: string) =>
                     <td>{r.q2}</td>
                     <td>{r.q4}</td>
                     <td>{modeNames[r.mode] ?? r.mode}</td>
-                    <td>{r.q1}</td>
-                    <td>{r.q3}</td>
+                    <td>{r.q1_other ? `其他：${r.q1_other}` : r.q1}</td>
+                    <td>{r.q3_other ? `其他：${r.q3_other}` : r.q3}</td>
                     <td>{r.q5}</td>
                     <td>{r.q6 ?? "—"}</td>
                   </tr>

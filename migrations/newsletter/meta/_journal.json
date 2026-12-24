@@ -64,6 +64,13 @@
       "when": 1798069562042,
       "tag": "0008_add_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798094735915,
+      "tag": "0009_add_quiz_other_text",
+      "breakpoints": true
     }
   ]
 }
