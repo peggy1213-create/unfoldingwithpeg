@@ -154,10 +154,32 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   y += 76;
   y = text(ctx, mode.line, PAD, y, { font: `400 42px ${BODY}`, color: C.muted, maxWidth: inner, lineHeight: 62 });
 
-  // Their own answers: what, when, where, what they think.
-  y += 72;
+  const pill = (label: string, x: number, top: number) => {
+    roundRect(ctx, x, top, 116, 52, 26);
+    ctx.fillStyle = C.blueSoft;
+    ctx.fill();
+    ctx.textAlign = "center";
+    text(ctx, label, x + 58, top + 38, { font: `700 28px ${BODY}`, color: C.blueText });
+    ctx.textAlign = "left";
+  };
+  // One line per value: typed 其他 text can be long, so shorten it with "…".
+  const value = (s: string, x: number, baseline: number, maxWidth: number) => {
+    ctx.font = `700 40px ${BODY}`;
+    text(ctx, fitLine(ctx, s, maxWidth), x, baseline, { font: `700 40px ${BODY}`, color: C.ink });
+  };
+
+  // What they want to start (Q1), on its own line above the box.
+  y += 56;
+  pill("想開始", PAD, y);
+  value(displayAnswer(a.q1, a.q1_other), PAD + 150, y + 42, inner - 150);
+  y += 52;
+
+  // When / where / what they think: labelled as the moments it DIDN'T
+  // happen, so nobody reads 時段/地點 as their plan.
+  y += 64;
+  text(ctx, "最常「想做卻沒做」的時刻", PAD, y, { font: `700 32px ${BODY}`, color: C.muted });
+  y += 24;
   const rows: [string, string][] = [
-    ["想開始", displayAnswer(a.q1, a.q1_other)],
     ["時段", a.q2],
     ["地點", displayAnswer(a.q3, a.q3_other)],
     ["念頭", `「${currentLabel(a.q4)}」`],
@@ -170,7 +192,7 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
   ctx.strokeStyle = C.line;
   ctx.lineWidth = 2;
   ctx.stroke();
-  rows.forEach(([label, value], i) => {
+  rows.forEach(([label, v], i) => {
     const ry = y + 12 + i * rowH;
     if (i > 0) {
       ctx.strokeStyle = C.line;
@@ -179,21 +201,13 @@ export async function drawFront(a: QuizAnswers, mode: Mode): Promise<HTMLCanvasE
       ctx.lineTo(PAD + inner - 40, ry);
       ctx.stroke();
     }
-    // Label pill
-    roundRect(ctx, PAD + 40, ry + 26, 116, 52, 26);
-    ctx.fillStyle = C.blueSoft;
-    ctx.fill();
-    ctx.textAlign = "center";
-    text(ctx, label, PAD + 98, ry + 64, { font: `700 28px ${BODY}`, color: C.blueText });
-    ctx.textAlign = "left";
-    // One line per row: typed 其他 text can be long, so shorten it with "…".
-    ctx.font = `700 40px ${BODY}`;
-    text(ctx, fitLine(ctx, value, inner - 230), PAD + 190, ry + 68, { font: `700 40px ${BODY}`, color: C.ink });
+    pill(label, PAD + 40, ry + 26);
+    value(v, PAD + 190, ry + 68, inner - 230);
   });
   y += boxH;
 
   // Hint, as a warm callout: rose edge + soft wash.
-  y += 72;
+  y += 56;
   ctx.font = `700 40px ${BODY}`;
   const hintLines = wrap(ctx, mode.hint, inner - 80);
   const hintH = 56 + hintLines.length * 58;
