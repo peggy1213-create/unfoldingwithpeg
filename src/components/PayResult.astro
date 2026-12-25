@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Lang } from "../utils/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = Astro.url.searchParams.get("s");
+const order = (Astro.url.searchParams.get("o") ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 25);
+const kind = s === "paid" || s === "pending" || s === "failed" ? s : "unknown";
+
+const t =
+  lang === "en"
+    ? {
+        paid: ["Payment complete", "Thank you! Your payment went through. Next, pick a time that suits you."],
+        pending: ["Waiting for payment", "Your order has been created. If you chose ATM or convenience-store payment, it is confirmed once you have paid."],
+        failed: ["Payment not completed", "This payment didn't go through and you weren't charged. You can go back and try again."],
+        unknown: ["We couldn't confirm this payment", "If you've already paid, please contact me with the order number below and I'll look into it."],
+        description: "Payment result",
+        order: "Order number: ",
+        book: "Book a time",
+        bookHref: "/en/book/",
+        home: "Back to home",
+        homeHref: "/en/",
+      }
+    : {
+        paid: ["付款完成", "謝謝你！付款已完成。接下來，請選一個你方便的時段。"],
+        pending: ["等待付款確認", "你的訂單已建立。若選擇 ATM 或超商繳費，完成繳費後才會成立。"],
+        failed: ["付款未完成", "這筆付款沒有成功，沒有扣款。你可以回上一頁重新嘗試。"],
+        unknown: ["無法確認付款結果", "如果你已經付款，請與我聯繫並提供下方訂單編號，我會幫你查詢。"],
+        description: "付款結果",
+        order: "訂單編號：",
+        book: "預約時段",
+        bookHref: "/book/",
+        home: "回首頁",
+        homeHref: "/",
+      };
+const [heading, body] = t[kind];
+---
+
+{/* noLocalePair: the language switch would drop the query, losing the result. */}
+<BaseLayout lang={lang} title={`${heading} — Peggy`} description={t.description} noindex noLocalePair>
+  <div class="wrap">
+    <section class="section--tight" style="padding-top:var(--uwp-space-16)">
+      <h1 style="font-size:var(--uwp-text-4xl)">{heading}</h1>
+      <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">{body}</p>
+      {order && <p style="margin-top:var(--uwp-space-4)">{t.order}<code>{order}</code></p>}
+      {kind === "paid" && (
+        <p style="margin-top:var(--uwp-space-6)">
+          <a class="uwp-button uwp-button--accent" href={t.bookHref}>{t.book}</a>
+        </p>
+      )}
+      <p style="margin-top:var(--uwp-space-6)"><a class="uwp-link" href={t.homeHref}>{t.home}</a></p>
+    </section>
+  </div>
+</BaseLayout>

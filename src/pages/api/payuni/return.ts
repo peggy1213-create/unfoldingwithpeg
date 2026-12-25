@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { payuniConfig } from "../../../lib/payuni/config";
-import { readCallbackFields, resultKind, verifyCallback } from "../../../lib/payuni/order";
+import { langFromTradeNo, readCallbackFields, resultKind, verifyCallback } from "../../../lib/payuni/order";
 
 export const prerender = false;
 
@@ -16,5 +16,6 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const cb = cfg ? verifyCallback(await readCallbackFields(request), cfg) : null;
   const kind = resultKind(cb);
   const order = cb?.merTradeNo ?? "";
-  return redirect(`/pay/result?s=${kind}&o=${encodeURIComponent(order)}`, 303);
+  const base = langFromTradeNo(order) === "en" ? "/en" : "";
+  return redirect(`${base}/pay/result?s=${kind}&o=${encodeURIComponent(order)}`, 303);
 };

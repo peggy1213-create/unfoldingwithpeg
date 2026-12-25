@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { createCipheriv, createHash } from "node:crypto";
 import querystring from "node:querystring";
 import { decryptInfo, encryptInfo, hashInfo, hashMatches } from "../src/lib/payuni/crypto";
-import { isPaid, newTradeNo, resultKind, verifyCallback } from "../src/lib/payuni/order";
+import { renderPaidNotice } from "../src/lib/payuni/notice";
+import { isPaid, langFromTradeNo, newTradeNo, resultKind, verifyCallback } from "../src/lib/payuni/order";
 import { needsPayuniRelabel } from "../src/lib/payuni/relabel";
 
 const KEY = "12345678901234567890123456789012";
@@ -50,10 +51,12 @@ assert.throws(() => decryptInfo(hexOf(badData.toString("base64"), tagPart), KEY,
 assert.throws(() => decryptInfo(enc, KEY.replace("1", "9"), IV));
 
 // 4. Order numbers: PAYUNi limit 25 chars [A-Za-z0-9_-], item code recoverable.
-const no = newTradeNo("C30");
-assert.match(no, /^C30_[0-9a-z]+$/);
+const no = newTradeNo("C30", "zh-TW");
+assert.match(no, /^C30_zh_[0-9a-z]+$/);
+assert.equal(langFromTradeNo(no), "zh-TW");
+assert.equal(langFromTradeNo(newTradeNo("C30", "en")), "en");
 assert.ok(no.length <= 25);
-assert.notEqual(no, newTradeNo("C30"));
+assert.notEqual(no, newTradeNo("C30", "zh-TW"));
 
 // 5. A signed callback is accepted only when genuine, paid, and the right amount.
 const cfg = { merId: "AAA", key: KEY, iv: IV };
@@ -66,7 +69,9 @@ function callback(over: Record<string, string>, merId = "AAA") {
 }
 const paid = verifyCallback(callback({}), cfg);
 assert.ok(paid && isPaid(paid) && resultKind(paid) === "paid");
-assert.equal(resultKind(verifyCallback(callback({ TradeAmt: "1" }), cfg)), "failed"); // wrong amount
+const wrongAmount = verifyCallback(callback({ TradeAmt: "1" }), cfg)!;
+assert.ok(!isPaid(wrongAmount));
+assert.equal(resultKind(wrongAmount), "unknown"); // money taken, so never "failed"
 assert.equal(resultKind(verifyCallback(callback({ TradeStatus: "2", Status: "FAIL" }), cfg)), "failed");
 assert.equal(resultKind(verifyCallback(callback({ TradeStatus: "0" }), cfg)), "pending");
 assert.equal(verifyCallback(callback({}, "OTHER"), cfg), null); // another merchant
@@ -79,5 +84,12 @@ assert.ok(needsPayuniRelabel("POST", "/api/payuni/notify"));
 assert.ok(needsPayuniRelabel("post", "/api/payuni/return/"));
 assert.ok(!needsPayuniRelabel("GET", "/api/payuni/notify"));
 assert.ok(!needsPayuniRelabel("POST", "/api/payuni/checkout"));
+
+// 7. Peggy's email: marked as a test in sandbox, flagged when the amount is off.
+const notice = renderPaidNotice(paid, { sandbox: false });
+assert.match(notice.subject, /^\[Payment\] .*NT\$1,500$/);
+assert.ok(notice.text.includes(no) && notice.html.includes(no));
+assert.match(renderPaidNotice(paid, { sandbox: true }).subject, /^\[TEST\] /);
+assert.match(renderPaidNotice(wrongAmount, { sandbox: false }).subject, /please check/);
 
 console.log("payuni self-test: all checks passed");

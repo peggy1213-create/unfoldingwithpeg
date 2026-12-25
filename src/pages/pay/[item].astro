@@ -1,54 +1,11 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { env } from "cloudflare:workers";
+import PayPage from "../../components/PayPage.astro";
 import { itemBySlug } from "../../lib/payuni/items";
-import { payuniConfig } from "../../lib/payuni/config";
 
 export const prerender = false;
 
-const item = itemBySlug(Astro.params.item ?? "");
-if (!item) Astro.response.status = 404;
-const cfg = payuniConfig(env as unknown as Record<string, unknown>);
-const lang = "zh-TW";
+const slug = Astro.params.item ?? "";
+if (!itemBySlug(slug)) Astro.response.status = 404;
 ---
 
-<BaseLayout
-  lang={lang}
-  title={item ? `${item.title[lang]} — 付款` : "找不到項目"}
-  description="安全付款頁面"
-  noindex
-  noLocalePair
->
-  <div class="wrap">
-    <section class="section--tight" style="padding-top:var(--uwp-space-16)">
-      {item ? (
-        <>
-          <h1 style="font-size:var(--uwp-text-4xl)">{item.title[lang]}</h1>
-          <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">
-            {item.description[lang]}
-          </p>
-          <p style="margin-top:var(--uwp-space-6);font-size:var(--uwp-text-2xl)">
-            NT$ {item.amount.toLocaleString("en-US")}
-          </p>
-          {cfg ? (
-            <form method="post" action="/api/payuni/checkout" style="margin-top:var(--uwp-space-6);max-width:24rem">
-              <input type="hidden" name="item" value={item.slug} />
-              <label style="display:block">
-                <span style="color:var(--uwp-color-text-muted)">Email（選填，付款收據用）</span>
-                <input type="email" name="email" maxlength="80" autocomplete="email" style="display:block;width:100%;margin-top:var(--uwp-space-2)" />
-              </label>
-              <button type="submit" class="uwp-button uwp-button--accent" style="margin-top:var(--uwp-space-4)">前往付款</button>
-              <p style="margin-top:var(--uwp-space-3);color:var(--uwp-color-text-muted);font-size:var(--uwp-text-sm)">
-                你會前往統一金流 PAYUNi 的安全付款頁完成付款，卡號不會經過本站。
-              </p>
-            </form>
-          ) : (
-            <p style="margin-top:var(--uwp-space-6)">付款功能尚未開放，請稍後再試。</p>
-          )}
-        </>
-      ) : (
-        <h1 style="font-size:var(--uwp-text-4xl)">找不到這個項目</h1>
-      )}
-    </section>
-  </div>
-</BaseLayout>
+<PayPage lang="zh-TW" slug={slug} />

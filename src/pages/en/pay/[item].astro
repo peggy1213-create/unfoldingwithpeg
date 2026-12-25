@@ -1,0 +1,11 @@
+---
+import PayPage from "../../../components/PayPage.astro";
+import { itemBySlug } from "../../../lib/payuni/items";
+
+export const prerender = false;
+
+const slug = Astro.params.item ?? "";
+if (!itemBySlug(slug)) Astro.response.status = 404;
+---
+
+<PayPage lang="en" slug={slug} />

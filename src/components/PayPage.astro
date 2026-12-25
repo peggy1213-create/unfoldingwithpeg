@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { env } from "cloudflare:workers";
+import { itemBySlug } from "../lib/payuni/items";
+import { payuniConfig } from "../lib/payuni/config";
+import type { Lang } from "../utils/i18n";
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const item = itemBySlug(slug);
+const cfg = payuniConfig(env as unknown as Record<string, unknown>);
+
+const t =
+  lang === "en"
+    ? {
+        title: "Payment",
+        description: "Secure payment page",
+        email: "Email (optional, for your payment receipt)",
+        submit: "Continue to payment",
+        note: "You'll pay on PAYUNi's secure payment page. Your card number never passes through this site.",
+        closed: "Payments aren't open yet. Please try again later.",
+        missing: "Item not found",
+      }
+    : {
+        title: "付款",
+        description: "安全付款頁面",
+        email: "Email（選填，付款收據用）",
+        submit: "前往付款",
+        note: "你會前往統一金流 PAYUNi 的安全付款頁完成付款，卡號不會經過本站。",
+        closed: "付款功能尚未開放，請稍後再試。",
+        missing: "找不到這個項目",
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={item ? `${item.title[lang]} — ${t.title}` : t.missing}
+  description={t.description}
+  noindex
+>
+  <div class="wrap">
+    <section class="section--tight" style="padding-top:var(--uwp-space-16)">
+      {item ? (
+        <>
+          <h1 style="font-size:var(--uwp-text-4xl)">{item.title[lang]}</h1>
+          <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">
+            {item.description[lang]}
+          </p>
+          <p style="margin-top:var(--uwp-space-6);font-size:var(--uwp-text-2xl)">
+            NT$ {item.amount.toLocaleString("en-US")}
+          </p>
+          {cfg ? (
+            <form method="post" action="/api/payuni/checkout" style="margin-top:var(--uwp-space-6);max-width:24rem">
+              <input type="hidden" name="item" value={item.slug} />
+              <input type="hidden" name="lang" value={lang} />
+              <div class="uwp-field">
+                <label class="uwp-field__label" for="pay-email">{t.email}</label>
+                <input id="pay-email" class="uwp-field__control" type="email" name="email" maxlength="80" autocomplete="email" />
+              </div>
+              <button type="submit" class="uwp-button uwp-button--accent" style="margin-top:var(--uwp-space-4)">{t.submit}</button>
+              <p style="margin-top:var(--uwp-space-3);color:var(--uwp-color-text-muted);font-size:var(--uwp-text-sm)">
+                {t.note}
+              </p>
+            </form>
+          ) : (
+            <p style="margin-top:var(--uwp-space-6)">{t.closed}</p>
+          )}
+        </>
+      ) : (
+        <h1 style="font-size:var(--uwp-text-4xl)">{t.missing}</h1>
+      )}
+    </section>
+  </div>
+</BaseLayout>

@@ -625,15 +625,16 @@ grep for later. There are **no `[TRANSLATE:]` markers in the repo today.**
 
 One-off card/ATM/convenience-store payments through [PAYUNi](https://www.payuni.com.tw)
 (統一金流) using its hosted payment page (UPP v2.0). Nothing is stored in D1 yet;
-the PAYUNi dashboard holds the order record and a paid order is logged by
-`/api/payuni/notify`.
+the PAYUNi dashboard holds the order record. `/api/payuni/notify` logs each paid order
+and emails Peggy through SES (subject starts with `[TEST]` in sandbox).
 
 - **Add or price an item:** `src/lib/payuni/items.ts` (amounts are server-side only).
   The placeholder `consult-30` / NT$1,500 is a stand-in — set the real service.
-  Share `https://studiounfolding.cc/pay/<slug>`.
+  Share `https://studiounfolding.cc/pay/<slug>` or, in English, `/en/pay/<slug>`.
 - **Flow:** `/pay/<slug>` → `POST /api/payuni/checkout` (signs the order, auto-posts
   to PAYUNi) → buyer pays on PAYUNi → PAYUNi calls `/api/payuni/notify` (truth) and
-  sends the browser to `/api/payuni/return` → `/pay/result`.
+  sends the browser to `/api/payuni/return` → `/pay/result` (or `/en/pay/result`), which
+  links a paid buyer to the booking page.
 - **Secrets** (never in `wrangler.jsonc`, this repo is public). Values come from the
   PAYUNi dashboard → store → 串接資訊:
 

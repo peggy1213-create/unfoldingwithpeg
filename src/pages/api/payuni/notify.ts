@@ -1,7 +1,16 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { payuniConfig } from "../../../lib/payuni/config";
-import { isPaid, readCallbackFields, verifyCallback } from "../../../lib/payuni/order";
+import { mailerFromEnv } from "../../../lib/newsletter/ses";
+import { SENDER } from "../../../lib/newsletter/strings";
+import { renderPaidNotice } from "../../../lib/payuni/notice";
+import {
+  isMoneyReceived,
+  isPaid,
+  readCallbackFields,
+  verifyCallback,
+  type VerifiedCallback,
+} from "../../../lib/payuni/order";
 
 export const prerender = false;
 
@@ -14,9 +23,10 @@ export const prerender = false;
  * amount is checked against our own price list. src/worker.ts relabels the
  * Content-Type of this path so Astro's origin check lets the post through.
  *
- * Right now a paid order is logged (Workers observability is on) and the PAYUNi
- * dashboard holds the record. Anything that must happen on payment — an email,
- * a booking link — belongs at the `isPaid` branch.
+ * A paid order is logged (Workers observability is on) and emailed to Peggy; the
+ * PAYUNi dashboard holds the record. No orders are stored here, so if PAYUNi
+ * sends the same notification twice, Peggy gets the email twice (same order
+ * number).
  */
 export const POST: APIRoute = async ({ request }) => {
   const cfg = payuniConfig(env as unknown as Record<string, unknown>);
@@ -41,5 +51,20 @@ export const POST: APIRoute = async ({ request }) => {
   } else {
     console.log(`[payuni] notify (not paid) ${JSON.stringify(summary)}`);
   }
+  if (isMoneyReceived(cb)) await notifyPeggy(cb, cfg.sandbox);
   return new Response("OK", { status: 200 });
 };
+
+/** Failure is logged, never thrown: the payment itself has already succeeded. */
+async function notifyPeggy(cb: VerifiedCallback, sandbox: boolean) {
+  try {
+    const result = await mailerFromEnv(env as unknown as Record<string, unknown>).send({
+      to: SENDER.replyTo,
+      fromName: "Studio Unfolding",
+      ...renderPaidNotice(cb, { sandbox }),
+    });
+    if (!result.ok) console.error(`[payuni] email failed for ${cb.merTradeNo}: ${result.error}`);
+  } catch (err) {
+    console.error(`[payuni] email threw for ${cb.merTradeNo}`, err);
+  }
+}
