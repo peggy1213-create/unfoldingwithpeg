@@ -1,5 +1,5 @@
 ---
-import { SIGN_IN_PUBLIC } from "../utils/flags";
+import { RESOURCES_PUBLIC, SIGN_IN_PUBLIC } from "../utils/flags";
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -43,7 +43,7 @@ const description =
 
     <h2 id="quiz">工作坊課前測驗</h2>
     <p>
-      當你在 <a href="/manifestationquiz">/manifestationquiz</a> 送出測驗時，我會儲存：你選的六題答案、由答案得出的模式、送出的時間，以及你自己填的暱稱（選填）。不收電子郵件、不記錄 IP 或瀏覽器資訊。
+      當你在 <a href="/manifestationquiz">/manifestationquiz</a> 送出測驗時，我會儲存：你選的六題答案（包括選「其他」時自己寫的文字）、由答案得出的模式、送出的時間，以及你自己填的暱稱（選填）。不收電子郵件、不記錄 IP 或瀏覽器資訊。
     </p>
     <p>
       這些答案只用在該場工作坊的分組與全場統計（例如「多少人在睡前最容易暫停」），不會公開任何個人的作答。資料同樣存在 Cloudflare D1，工作坊結束後一個月內刪除。你的模式卡片是在你自己的瀏覽器裡產生的，只存在你的裝置上。想提早刪除你的答案，寄信到
@@ -58,6 +58,19 @@ const description =
       這些資料只用來回覆你這次的詢問，不會用在其他用途。表單上有一個選填的勾選框，只有你勾選了，我才會把你的電子郵件用於訂閱電子報：我會寄一封確認信給你，點擊確認後才算訂閱，之後適用上方「電子報訂閱」的說明。沒勾選就不會加入名單。每一則詢問會同時以電子郵件寄到我的信箱（透過 Amazon SES 寄出），並存在 Cloudflare D1 作為備份。送出後你也會收到一封自動回覆信，確認我已收到（同樣透過 Amazon SES 寄出，內容包含你寫的訊息）。詢問處理完畢、不再需要後我會刪除；想提早刪除，寄信到
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
     </p>
+
+    {RESOURCES_PUBLIC && (
+      <Fragment>
+        <h2 id="training-check">培訓成效快速檢測</h2>
+        <p>
+          只作答、不留 Email，就不會儲存任何資料。當你輸入 Email 解鎖報告時，我會儲存：你的電子郵件、課程名稱（選填）、課程類型、四題的答案、頁面語言，以及送出的時間。這些資料用來產生報告，並把報告連結寄給你（透過 Amazon SES 寄出），存在 Cloudflare D1。拿到連結的人都能打開那份報告。
+        </p>
+        <p>
+          表單上有一個選填的勾選框，只有你勾選了，我才會寄電子報的確認信給你；點擊確認後才算訂閱，並適用上方「電子報訂閱」的說明。想刪除報告，寄信到
+          <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
+        </p>
+      </Fragment>
+    )}
 
     <h2>我不做的事</h2>
     <ul>

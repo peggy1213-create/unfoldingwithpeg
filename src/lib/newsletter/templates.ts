@@ -1,4 +1,5 @@
 import type { Lang } from "../../utils/i18n";
+import { checkupOfferHtml, checkupOfferText } from "../checkup-offer";
 import {
   CONTENT_WIDTH,
   DARK,
@@ -68,6 +69,8 @@ interface ShellOptions {
   accent?: string;
   /** Small label above the title in the masthead, e.g. a category name. */
   eyebrow?: string;
+  /** Set false to leave out the name and accent rule at the top. */
+  showMasthead?: boolean;
 }
 
 /**
@@ -142,6 +145,7 @@ export function shell({
   footerHtml,
   accent = emailAccent(),
   eyebrow,
+  showMasthead = true,
 }: ShellOptions): string {
   const htmlLang = lang === "zh-TW" ? "zh-Hant-TW" : "en";
   return `<!DOCTYPE html>
@@ -163,9 +167,9 @@ export function shell({
 <td align="center" style="padding:${SPACE[8]} ${SPACE[4]};">
 
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${CONTENT_WIDTH}" class="uwp-card" style="width:100%;max-width:${CONTENT_WIDTH}px;background:${LIGHT.surface};border:1px solid ${LIGHT.borderSubtle};border-radius:${RADIUS.lg};">
-${masthead(accent, eyebrow)}
+${showMasthead ? masthead(accent, eyebrow) : ""}
 <tr>
-<td style="padding:${SPACE[6]} ${SPACE[8]} ${SPACE[8]};">
+<td style="padding:${showMasthead ? SPACE[6] : SPACE[8]} ${SPACE[8]} ${SPACE[8]};">
 ${bodyHtml}
 </td>
 </tr>
@@ -187,10 +191,12 @@ ${footerHtml}
 }
 
 /** A link styled as a button, in a table so Outlook honours the background. */
-function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${SPACE[8]} 0;">
+function button(href: string, label: string, small = false): string {
+  const padding = small ? `${SPACE[2]} ${SPACE[5]}` : `${SPACE[4]} ${SPACE[8]}`;
+  const margin = small ? SPACE[6] : SPACE[8];
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${margin} 0;">
 <tr><td class="uwp-btn" style="background:${LIGHT.buttonBg};border-radius:${RADIUS.md};">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:${SPACE[4]} ${SPACE[8]};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:17px;letter-spacing:0.01em;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:${padding};color:${LIGHT.buttonText};text-decoration:none;font-family:${FONTS.sans};font-weight:700;font-size:${small ? "15px" : "17px"};letter-spacing:0.01em;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -246,10 +252,9 @@ ${button(url, t.confirmCta)}
 /**
  * "Here's your report" email for the Learning Transfer Check.
  *
- * Carries no unsubscribe link for the same reason the confirmation email
- * doesn't: this fires on the same request as the newsletter signup, before
- * that signup is even confirmed, so the recipient isn't an active subscriber
- * yet. The link it carries is a bearer token (see checkup_reports.token) —
+ * Carries no unsubscribe link: this is a one-off reply to someone who asked
+ * for their report, whether or not they also ticked the newsletter box. The
+ * link it carries is a bearer token (see checkup_reports.token) —
  * holding it is what proves the report is yours, same trust model as the
  * confirmation link.
  */
@@ -262,10 +267,15 @@ export function renderCheckupReportEmail(
 
   const bodyHtml = `<h1 class="uwp-text" style="margin:0 0 ${SPACE[4]};font-family:${FONTS.display};font-size:26px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">${escapeHtml(t.checkupReportHeading)}</h1>
 <p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${escapeHtml(t.checkupReportBody)}</p>
-${button(url, t.checkupReportCta)}`;
+${button(url, t.checkupReportCta, true)}
+<p class="uwp-text" style="margin:0;font-size:17px;line-height:1.75;color:${LIGHT.text};">${checkupOfferHtml(lang, `style="color:${LIGHT.link};text-decoration:underline;"`)}</p>`;
 
-  const footerHtml = `<p style="margin:0 0 ${SPACE[1]};">unfolding with Peg · <a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>
-<p style="margin:0;">${escapeHtml(SENDER.from)}</p>`;
+  // The logo always loads from the live site: the dev site is behind a password,
+  // so a mail client could not fetch it from there. It sits on white because
+  // its dark lettering would disappear on a dark-mode card.
+  const footerHtml = `<p class="uwp-text" style="margin:0 0 ${SPACE[2]};font-size:15px;color:${LIGHT.text};">Peggy</p>
+<p style="margin:0;"><a href="${ORIGIN}/" style="display:inline-block;vertical-align:top;padding:${SPACE[1]} 0;background:#ffffff;border-radius:${RADIUS.md};text-decoration:none;"><img src="https://studiounfolding.cc/assets/brand/logo-email.png" width="130" height="24" alt="Studio Unfolding" style="display:block;border:0;font-size:14px;color:${LIGHT.subtle};"></a></p>
+<p style="margin:0;"><a href="${ORIGIN}/" style="color:${LIGHT.subtle};text-decoration:underline;">studiounfolding.cc</a></p>`;
 
   const text = [
     t.checkupReportHeading,
@@ -274,13 +284,22 @@ ${button(url, t.checkupReportCta)}`;
     "",
     url,
     "",
+    checkupOfferText(lang),
+    "",
     "—",
-    `unfolding with Peg · ${ORIGIN}/`,
+    "Peggy",
+    `Studio Unfolding · ${ORIGIN}/`,
   ].join("\n");
 
   return {
     subject: t.checkupReportSubject,
-    html: shell({ lang, preheader: t.checkupReportBody, bodyHtml, footerHtml }),
+    html: shell({
+      lang,
+      preheader: t.checkupReportBody,
+      bodyHtml,
+      footerHtml,
+      showMasthead: false,
+    }),
     text,
   };
 }

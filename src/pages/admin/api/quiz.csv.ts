@@ -12,8 +12,8 @@ const modeNames = Object.fromEntries(Object.values(MODES).map((m) => [m.id, m.na
 
 export const GET: APIRoute = async () => {
   const rows = await listResponses(QUIZ_ID);
-  const header = ["submitted_at", "nickname", "Q1 想開始的事", "Q2 時段", "Q3 地點", "Q4 念頭", "Q5 改做什麼", "Q6 想改變程度", "模式"];
-  const lines = [header, ...rows.map((r) => [r.created_at, r.nickname ?? "", r.q1, r.q2, r.q3, r.q4, r.q5, r.q6 ?? "", modeNames[r.mode] ?? r.mode])]
+  const header = ["submitted_at", "nickname", "Q1 想開始的事", "Q1 其他", "Q2 時段", "Q3 地點", "Q3 其他", "Q4 念頭", "Q5 改做什麼", "Q6 想改變程度", "模式"];
+  const lines = [header, ...rows.map((r) => [r.created_at, r.nickname ?? "", r.q1, r.q1_other ?? "", r.q2, r.q3, r.q3_other ?? "", r.q4, r.q5, r.q6 ?? "", modeNames[r.mode] ?? r.mode])]
     .map((cols) => cols.map(csvCell).join(","));
   // BOM so Excel opens the Chinese text as UTF-8.
   return new Response("\uFEFF" + lines.join("\r\n") + "\r\n", {

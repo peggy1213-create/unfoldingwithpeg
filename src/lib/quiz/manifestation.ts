@@ -29,12 +29,12 @@ export interface Question {
 export const QUESTIONS: Question[] = [
   {
     key: "q1",
-    title: "2027 年你最想開始的一件小事，屬於哪一類？",
+    title: "有一件你一直想開始、卻還沒真正開始的小事，希望 2027 年做到。它屬於哪一類？",
     options: ["運動健康", "學習技能", "創作寫作", "作息睡眠", "人際關係", "其他"],
   },
   {
     key: "q2",
-    title: "你最常「想做卻沒做」的時段是？",
+    title: "回想你想做這件事、最後卻沒做的時候，最常是哪個時段？",
     options: ["早上出門前", "午休", "下班或放學後", "睡前", "週末"],
   },
   {
@@ -48,7 +48,7 @@ export const QUESTIONS: Question[] = [
     options: [
       "好累，明天再說",
       "怕做不好",
-      "時間不夠，做了也沒差",
+      "時間不夠，做了也沒用",
       "不知道從哪開始",
       "先滑一下就好",
     ],
@@ -85,7 +85,7 @@ export const MODES: Record<string, Mode> = {
     line: "你在乎品質，所以門檻被自己墊高了。",
     hint: "你的關鍵：先允許一個粗糙的開始。",
   },
-  "時間不夠，做了也沒差": {
+  "時間不夠，做了也沒用": {
     id: "time",
     name: "「時間不夠」模式",
     line: "你很務實，想確定花下去的時間值得。",
@@ -109,6 +109,12 @@ export const MODE_IDS = Object.values(MODES).map((m) => m.id);
 
 export const NICKNAME_MAX = 30;
 
+/** The option that opens a free-text box, and how long that text may be. */
+export const OTHER = "其他";
+export const OTHER_MAX = 40;
+/** Questions whose options include 其他; their typed text is stored in `<key>_other`. */
+export const OTHER_KEYS = QUESTIONS.filter((q) => q.options.includes(OTHER)).map((q) => q.key) as ("q1" | "q3")[];
+
 export interface QuizAnswers {
   nickname: string | null;
   q1: string;
@@ -117,6 +123,9 @@ export interface QuizAnswers {
   q4: string;
   q5: string;
   q6: number | null;
+  /** Free text typed after choosing 其他, or null. */
+  q1_other: string | null;
+  q3_other: string | null;
 }
 
 /**
@@ -145,9 +154,36 @@ export function parseAnswers(input: Record<string, unknown>): QuizAnswers | null
     nickname = t.length > 0 ? t : null;
   }
 
-  return { ...(out as Omit<QuizAnswers, "q6" | "nickname">), q6, nickname };
+  const others = { q1_other: null as string | null, q3_other: null as string | null };
+  for (const key of OTHER_KEYS) {
+    const raw = input[`${key}_other`];
+    if (out[key] === OTHER && typeof raw === "string") {
+      const t = raw.replace(/\s+/g, " ").trim().slice(0, OTHER_MAX);
+      others[`${key}_other`] = t.length > 0 ? t : null;
+    }
+  }
+
+  return { ...(out as Omit<QuizAnswers, "q6" | "nickname" | "q1_other" | "q3_other">), q6, nickname, ...others };
+}
+
+/** An answer as people should read it: 「其他」 becomes what they typed, if anything. */
+export function displayAnswer(value: string, other: string | null | undefined): string {
+  return value === OTHER && other ? other : value;
+}
+
+/**
+ * Earlier wordings of options, mapped to the current label, so answers saved
+ * before a rewording still count in the right bucket (admin charts) and still
+ * get the right mode (cards reopened from localStorage).
+ */
+export const LEGACY_LABELS: Record<string, string> = {
+  "時間不夠，做了也沒差": "時間不夠，做了也沒用",
+};
+
+export function currentLabel(value: string): string {
+  return LEGACY_LABELS[value] ?? value;
 }
 
 export function modeFor(q4: string): Mode {
-  return MODES[q4] ?? MODES["好累，明天再說"];
+  return MODES[currentLabel(q4)] ?? MODES["好累，明天再說"];
 }
