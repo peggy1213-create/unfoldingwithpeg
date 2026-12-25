@@ -1025,6 +1025,15 @@ a.card-link > .uwp-card { height: 100%; }
   color: var(--uwp-color-text-subtle);
   max-width: var(--uwp-measure);
 }
+.nl__check {
+  flex: 1 1 100%;
+  display: flex;
+  gap: var(--uwp-space-3);
+  align-items: flex-start;
+  font-size: var(--uwp-text-sm);
+  cursor: pointer;
+}
+.nl__check input { margin-top: 0.25rem; accent-color: var(--uwp-color-primary); }
 /* Honeypot: off-screen rather than display:none, which some bots detect. */
 .nl__trap {
   position: absolute;

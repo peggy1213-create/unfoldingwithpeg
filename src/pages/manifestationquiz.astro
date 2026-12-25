@@ -20,7 +20,7 @@
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { QUESTIONS, Q6_TITLE, WORKSHOP, NICKNAME_MAX } from "../lib/quiz/manifestation";
+import { QUESTIONS, Q6_TITLE, WORKSHOP, NICKNAME_MAX, OTHER, OTHER_MAX } from "../lib/quiz/manifestation";
 
 const title = "找出你的「想做卻沒做」模式 — unfolding with Peg";
 const description = "2 分鐘、全部是選擇題。找出你的模式，拿到一張專屬卡片，12/29 工作坊帶著它來。";
@@ -31,10 +31,10 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   <section class="wrap quiz" data-quiz>
     <!-- Intro -->
     <div class="quiz__screen" data-screen="intro">
-      <p class="uwp-card__eyebrow">12/29 工作坊 · 課前小測驗</p>
+      <p class="uwp-card__eyebrow">12/29 工作坊</p>
       <h1 class="quiz__title">找出你的「想做卻沒做」模式</h1>
       <p class="quiz__lede">
-        2 分鐘，全部是選擇題，沒有對錯。做完會拿到一張你的模式卡片，工作坊當天我們會用它寫出你的 {WORKSHOP.weeks} 週小實驗。
+        只需 2 分鐘，做完會拿到一張你的模式卡片，工作坊當天我們會用它寫出你的 {WORKSHOP.weeks} 週小實驗。
       </p>
       <div class="quiz__actions">
         <button type="button" class="uwp-button uwp-button--lg" data-start>開始</button>
@@ -63,11 +63,29 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
               </label>
             ))}
           </div>
-          {i > 0 && (
-            <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>
-              ← 上一題
-            </button>
+          {q.options.includes(OTHER) && (
+            <div class="uwp-field quiz__other" data-other-for={q.key} hidden>
+              <label class="uwp-field__label" for={`quiz-${q.key}-other`}>
+                請寫下你的答案 <span class="uwp-field__optional">（選填）</span>
+              </label>
+              <input
+                id={`quiz-${q.key}-other`}
+                class="uwp-field__control"
+                name={`${q.key}_other`}
+                maxlength={OTHER_MAX}
+                autocomplete="off"
+                enterkeyhint="next"
+              />
+            </div>
           )}
+          <div class="quiz__nav">
+            <button type="button" class="uwp-button uwp-button--secondary" data-back>
+              {i === 0 ? "← 返回" : "← 上一題"}
+            </button>
+            <button type="button" class="uwp-button" data-next data-requires={q.key} disabled>
+              下一題 →
+            </button>
+          </div>
         </fieldset>
       ))
     }
@@ -87,8 +105,8 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
       </div>
       <div class="quiz__scale-ends"><span>0 沒那麼想</span><span>10 非常想</span></div>
       <div class="quiz__nav">
-        <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>← 上一題</button>
-        <button type="button" class="uwp-button uwp-button--secondary" data-next>略過</button>
+        <button type="button" class="uwp-button uwp-button--secondary" data-back>← 上一題</button>
+        <button type="button" class="uwp-button" data-next data-q6-next>略過 →</button>
       </div>
     </fieldset>
 
@@ -107,17 +125,16 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
           autocomplete="nickname"
           placeholder="例如：小佩"
         />
-        <p class="uwp-field__hint">會印在你的卡片上，也方便工作坊分組。用暱稱就好，不需要真名。</p>
       </div>
       <!-- Honeypot: hidden from people, filled only by bots. -->
       <div class="quiz__hp" aria-hidden="true">
         <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
       <p class="quiz__privacy">
-        你的答案只用在這次工作坊的分組與統計，不會公開個人作答，也不會分享給第三方。詳見<a class="uwp-link" href="/privacy/#quiz">隱私說明</a>。
+        你的答案只用在這次工作坊，不會公開個人作答，也不會分享給第三方。詳見<a class="uwp-link" href="/privacy/#quiz">隱私說明</a>。
       </p>
       <div class="quiz__nav">
-        <button type="button" class="uwp-link uwp-link--subtle quiz__back" data-back>← 上一題</button>
+        <button type="button" class="uwp-button uwp-button--secondary" data-back>← 上一題</button>
         <button type="submit" class="uwp-button uwp-button--accent uwp-button--lg" data-submit>看我的模式</button>
       </div>
     </form>
@@ -153,6 +170,10 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 </BaseLayout>
 
 <style>
+  /* .uwp-button sets display:inline-flex, which beats the browser's own
+     [hidden] rule; without this the 「再看一次我的卡片」 button showed even for
+     people who had never taken the quiz. */
+  .quiz [hidden] { display: none !important; }
   .quiz {
     max-width: 34rem;
     padding-block: var(--uwp-space-8, 2rem) var(--uwp-space-16, 4rem);
@@ -239,6 +260,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   }
   .quiz__option input:focus-visible + span,
   .quiz__scale-item input:focus-visible + span { box-shadow: var(--uwp-shadow-focus); }
+  .quiz__other[hidden] { display: none; }
   .quiz__scale {
     display: grid;
     grid-template-columns: repeat(11, 1fr);
@@ -265,14 +287,6 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
     align-items: center;
     justify-content: space-between;
     gap: var(--uwp-space-3, .75rem);
-  }
-  .quiz__back {
-    align-self: flex-start;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    font: inherit;
   }
   .quiz__privacy { font-size: var(--uwp-text-sm, .875rem); color: var(--uwp-color-text-muted); margin: 0; }
   .quiz__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -302,7 +316,7 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 </style>
 
 <script>
-  import { QUESTIONS, modeFor, type QuizAnswers } from "../lib/quiz/manifestation";
+  import { QUESTIONS, OTHER, OTHER_KEYS, modeFor, type QuizAnswers } from "../lib/quiz/manifestation";
   import { drawFront } from "../scripts/quiz-card";
 
   const STORAGE_KEY = "uwp-manifestation-quiz";
@@ -346,16 +360,57 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
   reopen.addEventListener("click", () => saved && showResult(saved, null));
   root.querySelector("[data-start]")!.addEventListener("click", () => go(0));
 
-  // Tap an option → next screen. "click", not "change", so re-tapping the
-  // answer already chosen (after going back) still moves on.
+  // Each question screen has 上一題 / 下一題 buttons. 下一題 unlocks once the
+  // question is answered; on the optional Q6 it reads 略過 until a number is
+  // picked.
+  function syncNext() {
+    root.querySelectorAll<HTMLButtonElement>("[data-requires]").forEach((b) => {
+      b.disabled = !checked(b.dataset.requires!);
+    });
+    const q6Next = root.querySelector<HTMLButtonElement>("[data-q6-next]")!;
+    q6Next.textContent = checked("q6") ? "下一題 →" : "略過 →";
+  }
+  root.addEventListener("change", syncNext);
+
+  // Tapping an answer moves on by itself, except 其他: that opens a text box
+  // and waits for 下一題. "click", not "change", so re-tapping the answer
+  // already chosen (after going back) still moves on.
   root.addEventListener("click", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.tagName !== "INPUT" || input.type !== "radio") return;
+    const box = root.querySelector<HTMLElement>(`[data-other-for="${input.name}"]`);
+    if (box) {
+      box.hidden = input.value !== OTHER;
+      if (!box.hidden) {
+        box.querySelector("input")!.focus();
+        return;
+      }
+    }
     const idx = order.indexOf(input.name as (typeof order)[number]);
     if (idx === step) window.setTimeout(() => go(step + 1), 220);
   });
-  root.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => go(Math.max(0, step - 1))));
-  root.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(step + 1)));
+  // Enter in a 其他 box acts as 下一題.
+  root.querySelectorAll<HTMLInputElement>("[data-other-for] input").forEach((el) =>
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        go(step + 1);
+      }
+    }),
+  );
+  root.querySelectorAll("[data-back]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (step <= 0) {
+        step = -1;
+        show("intro");
+      } else go(step - 1);
+    }),
+  );
+  root.querySelectorAll<HTMLButtonElement>("[data-next]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!b.disabled) go(step + 1);
+    }),
+  );
 
   // Submit
   const form = screens.get("name") as HTMLFormElement;
@@ -391,6 +446,11 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
 
   root.querySelector("[data-restart]")!.addEventListener("click", () => {
     root.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((i) => (i.checked = false));
+    root.querySelectorAll<HTMLElement>("[data-other-for]").forEach((box) => {
+      box.hidden = true;
+      box.querySelector("input")!.value = "";
+    });
+    syncNext();
     go(0);
   });
 
@@ -407,7 +467,17 @@ const total = QUESTIONS.length + 2; // Q1–Q5, Q6, nickname
     }
     const q6 = checked("q6");
     const nickname = (form.elements.namedItem("nickname") as HTMLInputElement).value.trim();
-    return { ...(out as Omit<QuizAnswers, "q6" | "nickname">), q6: q6 === null ? null : Number(q6), nickname: nickname || null };
+    const others = { q1_other: null as string | null, q3_other: null as string | null };
+    for (const key of OTHER_KEYS) {
+      const typed = root.querySelector<HTMLInputElement>(`[name="${key}_other"]`)!.value.trim();
+      if (out[key] === OTHER && typed) others[`${key}_other`] = typed;
+    }
+    return {
+      ...(out as Omit<QuizAnswers, "q6" | "nickname" | "q1_other" | "q3_other">),
+      q6: q6 === null ? null : Number(q6),
+      nickname: nickname || null,
+      ...others,
+    };
   }
 
   function readSaved(): QuizAnswers | null {

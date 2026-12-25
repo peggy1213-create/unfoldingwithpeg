@@ -96,7 +96,7 @@ body{width:1200px;height:630px;background:${PAPER};overflow:hidden;position:rela
   <div>
     <div class="rule"></div>
     <div class="name">Peggy Pei-Chun Hsieh</div>
-    <div class="role">Learning experience design, and products for<br>the people who make learning happen ・ 學習體驗設計</div>
+    <div class="role">學習體驗設計・設計會改變行為的學習旅程<br>Designing learning journeys that change behavior</div>
   </div>
   <div class="domain">studiounfolding.cc</div>
 </div></body></html>`;
