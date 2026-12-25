@@ -99,7 +99,7 @@ export const EMAIL_STRINGS = {
     // --- Signup form ---
     formHeading: "Subscribe to the newsletter",
     formBlurb:
-      "Learning experience design and facilitation at the core, with perspectives for L&D and talent development professionals. One email a week. Unsubscribe any time.",
+      "Starting from learning experience design and facilitation, one usable idea each week for L&D and talent development professionals. Unsubscribe any time.",
     formEmailLabel: "Email",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "Subscribe",
