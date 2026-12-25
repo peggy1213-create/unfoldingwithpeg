@@ -2,6 +2,7 @@ import { handle } from "@astrojs/cloudflare/handler";
 import { runAdminEmailTick } from "./lib/admin/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
+import { needsPayuniRelabel } from "./lib/payuni/relabel";
 
 /**
  * Custom Cloudflare Worker entrypoint.
@@ -42,6 +43,18 @@ async function fetchWithSnsFixup(
   ctx: ExecutionContext,
 ) {
   const { pathname } = new URL(request.url);
+
+  // PAYUNi's result callbacks are form posts from payuni.com.tw (the buyer's
+  // browser, or PAYUNi's server). Astro's origin check refuses form-typed POSTs
+  // whose Origin is not this site, so relabel them; the routes read the raw
+  // text. Their real defence is the HashInfo signature + AES-GCM tag checked in
+  // src/lib/payuni/order.ts, which an Origin header could never provide.
+  if (needsPayuniRelabel(request.method, pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set("x-original-content-type", request.headers.get("content-type") ?? "");
+    headers.set("content-type", "application/octet-stream");
+    request = new Request(request, { headers });
+  }
 
   if (
     needsJsonRelabel(

@@ -620,3 +620,35 @@ grep for later. There are **no `[TRANSLATE:]` markers in the repo today.**
   above. The signup flow, archive and sender all work without AWS (sending
   degrades to a no-op that logs), so everything except delivery can be
   exercised first.
+
+## PAYUNi payment links (`/pay/<item>`)
+
+One-off card/ATM/convenience-store payments through [PAYUNi](https://www.payuni.com.tw)
+(統一金流) using its hosted payment page (UPP v2.0). Nothing is stored in D1 yet;
+the PAYUNi dashboard holds the order record. `/api/payuni/notify` logs each paid order
+and emails Peggy through SES (subject starts with `[TEST]` in sandbox).
+
+- **Add or price an item:** `src/lib/payuni/items.ts` (amounts are server-side only).
+  The placeholder `consult-30` / NT$1,500 is a stand-in — set the real service.
+  Share `https://studiounfolding.cc/pay/<slug>` or, in English, `/en/pay/<slug>`.
+- **Flow:** `/pay/<slug>` → `POST /api/payuni/checkout` (signs the order, auto-posts
+  to PAYUNi) → buyer pays on PAYUNi → PAYUNi calls `/api/payuni/notify` (truth) and
+  sends the browser to `/api/payuni/return` → `/pay/result` (or `/en/pay/result`), which
+  links a paid buyer to the booking page.
+- **Secrets** (never in `wrangler.jsonc`, this repo is public). Values come from the
+  PAYUNi dashboard → store → 串接資訊:
+
+      npx wrangler secret put PAYUNI_MER_ID
+      npx wrangler secret put PAYUNI_HASH_KEY    # 32 characters
+      npx wrangler secret put PAYUNI_HASH_IV     # 16 characters
+
+  `PAYUNI_ENV` is unset = **sandbox**. Set it to `production` (a plain var) only when
+  going live. Locally, put the three secrets in `.dev.vars`.
+- **Sandbox needs its own PAYUNi account** (`sandbox.payuni.com.tw`), with its own
+  MerID and keys. Test card: `4147631000000001`, any expiry/CVC.
+- **Self-test (offline):**
+  `npx esbuild scripts/payuni-selftest.ts --bundle --platform=node --format=esm --log-level=error | node --input-type=module`
+- The dev site (`dev.studiounfolding.cc`) is behind a password gate, so PAYUNi's
+  callbacks cannot reach it; test the callbacks against the live domain in sandbox mode.
+- The two callback paths are relabelled in `src/worker.ts` so Astro's form-origin check
+  does not refuse PAYUNi's posts; they are protected by the HashInfo signature instead.
