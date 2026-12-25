@@ -760,8 +760,8 @@ export const MAX_CHECKUP_REPORTS_PER_DAY = 3;
 /**
  * Persist one Learning Transfer Check submission and return its access
  * token, or null when this address has reached the daily limit. Each saved row
- * sends one email, and the save endpoint has no bot check of its own, so the
- * limit is what stops it being used to flood an inbox.
+ * sends one email, so on top of the endpoint's bot check this limit stops it
+ * being used to flood one inbox.
  *
  * The count and the insert are one statement, so a burst of simultaneous
  * requests cannot all pass the check before any of them has written.
@@ -798,22 +798,4 @@ export async function getCheckupReportByToken(db: Db, token: string) {
     .from(checkupReports)
     .where(eq(checkupReports.token, token))
     .then((r) => r[0] ?? null);
-}
-
-/**
- * Whether this email has an existing subscriber row (pending or otherwise).
- *
- * The checkup-report save endpoint requires this before it will persist a
- * report or send the "here's your report" email: the newsletter signup
- * (Turnstile-gated) always runs first and creates this row, so requiring it
- * here stops the report endpoint — which has no bot check of its own — from
- * being used on its own to spam an arbitrary address.
- */
-export async function hasSubscriberRow(db: Db, email: string): Promise<boolean> {
-  const row = await db
-    .select({ id: subscribers.id })
-    .from(subscribers)
-    .where(eq(subscribers.email, email))
-    .then((r) => r[0]);
-  return row !== undefined;
 }

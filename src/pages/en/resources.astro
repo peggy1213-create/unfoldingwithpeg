@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { theories } from "../../data/theories";
 import { resourcesFor } from "../../data/resources";
-import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC } from "../../utils/flags";
+import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
@@ -77,8 +77,13 @@ const resources = resourcesFor(lang);
     </div>
     {NEWSLETTER_PUBLIC && (
       <aside class="resources-page__signup">
-        <p>Want more? Subscribe to the newsletter and new content comes to your inbox.</p>
-        <a class="uwp-button uwp-button--accent" href="/en/newsletter/">Subscribe</a>
+        <p>Want more? Subscribe to the newsletter, then sign in to access all resources.</p>
+        <div class="resources-page__signup-actions">
+          <a class="uwp-button uwp-button--accent" href="/en/newsletter/">Subscribe</a>
+          {SIGN_IN_PUBLIC && (
+            <a class="uwp-link" href="/en/resources/signin/">Subscribed? Sign in</a>
+          )}
+        </div>
       </aside>
     )}
   </div>
@@ -170,4 +175,10 @@ const resources = resourcesFor(lang);
     border-radius: var(--uwp-radius-lg, 12px);
   }
   .resources-page__signup p { margin: 0; }
+  .resources-page__signup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--uwp-space-4);
+  }
 </style>

@@ -1,5 +1,6 @@
 ---
 import NewsletterForm from "../NewsletterForm.astro";
+import { checkupOfferHtml } from "../../lib/checkup-offer";
 
 interface Props {
   lang: "zh-TW" | "en";
@@ -52,13 +53,15 @@ const t = zh
       courseFallback: "未命名課程",
       typeLabel: "類型",
       courseFieldLabel: "課程",
+      selfRating: "這是你對課程設計的自評，可以找出缺口，但不能證明學員真的學會了。",
       gateTitle: "解鎖你的完整診斷報告",
       gateSub: "輸入 Email，立即解鎖個人化 PDF 報告，並取得需加強項目的專屬建議。",
       gatePerks: ["4 項指標的詳細評分", "需加強的 1–2 項專屬建議", "可下載、列印的 PDF 版本"],
       unlockCta: "解鎖我的報告 →",
-      gateConsent: "確認 Email 後，也會收到我的每週電子報（可隨時取消）。",
+      gateOptIn: "我也想收到你的每週電子報（會先寄一封確認信，可隨時取消）",
+      gateConsent: "我會用這個 Email 寄報告連結給你。",
       printEyebrow: "培訓成效快速檢測報告",
-      unlockedSub: "報告連結會寄到你的信箱。確認 Email 後，也會收到我的每週電子報。",
+      unlockedSub: "報告連結會寄到你的信箱。",
       downloadBtn: "下載／列印 PDF",
       templatesHeading: "專屬建議",
       copyTemplatesBtn: "複製建議",
@@ -101,6 +104,8 @@ const t = zh
       courseFallback: "Untitled Course",
       typeLabel: "Scope",
       courseFieldLabel: "Course",
+      selfRating:
+        "This is your own rating of the course design. It can point to gaps, but it can\u2019t prove that people learned.",
       gateTitle: "Unlock Your Full Report",
       gateSub:
         "Enter your email to unlock your personalized PDF report, plus recommendations for the areas that need work.",
@@ -110,10 +115,11 @@ const t = zh
         "A downloadable, printable PDF",
       ],
       unlockCta: "Unlock My Report →",
-      gateConsent:
-        "Confirm your email to also get my weekly newsletter (unsubscribe anytime).",
+      gateOptIn:
+        "Also send me your weekly newsletter. I'll email a confirmation link first, and you can unsubscribe anytime.",
+      gateConsent: "I'll use this email to send you the report link.",
       printEyebrow: "Learning Transfer Check Report",
-      unlockedSub: "A link to your report is on its way to your inbox. Confirm your email to get my weekly newsletter too.",
+      unlockedSub: "A link to your report is on its way to your inbox.",
       downloadBtn: "Download / Print PDF",
       templatesHeading: "Your Recommendations",
       copyTemplatesBtn: "Copy Recommendations",
@@ -164,7 +170,7 @@ const questions = zh
           { score: 0, label: "主要還是聽講、看簡報或影片", sub: "學員幾乎沒有動手練習做決定" },
         ],
         tips: {
-          0: "把 20% 講課時間換成 1 個真實案例討論或演練，學習保留度會大幅提升。",
+          0: "把一部分講課時間換成 1 個真實案例演練，讓學員練習自己判斷、做決定。",
           1: "把單純記憶題或已給答案方向的練習，改成「給你一段含干擾資訊的真實情境，自己先判讀再決定怎麼做」。",
           2: "很好！讓學員在安全環境犯錯並獲得回饋，是課堂最有效的設計。",
         },
@@ -176,8 +182,8 @@ const questions = zh
           "客訴課範例：幾天後發一則 3 分鐘情境短題；若想更進一步驗證工作遷移，也可請主管抽聽一通真實通話並用檢核表回饋。",
         options: [
           { score: 2, label: "有，安排延後情境題或實際工作檢核", sub: "能確認學員在 3 天以上（理想 1 週以上）仍記得並應用" },
-          { score: 1, label: "只有在下課當下做測驗或問卷", sub: "只能看出當下短期記憶，不確定幾天後還記不記得" },
-          { score: 0, label: "只看出席率、完訓率或滿意度", sub: "缺乏任何客觀的學習保留驗證" },
+          { score: 1, label: "只有在下課當下做測驗或演練", sub: "只能看出當下短期記憶，不確定幾天後還記不記得" },
+          { score: 0, label: "只看出席率、完課率或課後問卷（如滿意度）", sub: "缺乏任何客觀的學習保留驗證" },
         ],
         tips: {
           0: "這是多數課程最大的盲點！課後至少 3 天以上（理想 1–2 週）補一題 3 分鐘情境短測，就能差很多。",
@@ -230,7 +236,7 @@ const questions = zh
           { score: 0, label: "Mostly lecture, slides, or video", sub: "Little to no hands-on decision making" },
         ],
         tips: {
-          0: "Swap 20% of lecture time for one realistic case exercise. Retention rises dramatically.",
+          0: "Swap part of the lecture for one realistic case exercise, so learners practice judging and deciding for themselves.",
           1: "Upgrade recall quizzes into short scenarios with relevant and distracting details, so learners must evaluate the situation before deciding.",
           2: "Great design. Safe practice with realistic feedback drives genuine skill transfer.",
         },
@@ -239,11 +245,11 @@ const questions = zh
         tag: "Delayed Check",
         title: "Several days after the course (ideally 1\u20132 weeks), how will you check that learners still remember what they learned and apply it correctly?",
         example:
-          "Customer service example: Send one 3-minute scenario question days later, oror, even better, observe one real call on the job to verify work transfer.",
+          "Customer service example: Send one 3-minute scenario question days later or, even better, observe one real call on the job to verify work transfer.",
         options: [
           { score: 2, label: "Yes, a delayed check or on-the-job observation", sub: "Checks remembering after 3+ days (ideally 1+ week), or real work output" },
-          { score: 1, label: "Only an immediate quiz or survey at the end of class", sub: "Shows short-term memory only, not lasting retention days later" },
-          { score: 0, label: "Attendance, completion, or satisfaction ratings only", sub: "No objective proof that learning stuck" },
+          { score: 1, label: "Only a quiz or exercise at the end of class", sub: "Shows short-term memory only, not lasting retention days later" },
+          { score: 0, label: "Attendance, completion, or post-class surveys (such as satisfaction) only", sub: "No objective proof that learning stuck" },
         ],
         tips: {
           0: "This is the biggest blind spot in most courses. Add one 3-minute scenario check 3+ days later (ideally 1\u20132 weeks).",
@@ -274,25 +280,26 @@ const diagnosis = zh
       red: {
         badge: "紅燈｜高機率「無法學以致用」",
         title: "目前設計容易停留在出席與滿意度",
-        desc: "你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
-        descNoZero: "四個面向目前都只做到一部分，整體還不夠扎實。現在若只交出完訓率或滿意度，很難證明培訓真的產生改變。",
+        desc: "你的課程在「真實練習」或「延後檢核」至少有一項明顯空缺。現在若只交出完課率或滿意度，很難證明培訓真的產生改變。",
+        titleNoZero: "目前設計還有明顯缺口",
+        descNoZero: "整體分數偏低，下方有幾個面向需要補強。學員學到的東西，可能很難帶回工作上。",
         ctaTitle: "下一步建議：做完整的成效評估規劃",
         ctaDesc:
-          "重要的培訓，如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+          "這是重要的培訓，建議開課前先規劃好要怎麼評估成效。",
         routineCtaTitle: "下一步建議：先補上缺口",
         routineCtaDesc:
-          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。",
       },
       yellow: {
         badge: "黃燈｜有基礎，但還差臨門一腳",
         title: "課程設計不錯，補上缺口效果會更好",
-        desc: "你已經避開了純講課與只看滿意度的陷阱！只要再補強下方標示黃燈的 1–2 個環節（尤其是延後檢核或課後追蹤），就能讓學習真正落地。",
+        desc: "你已經避開了純講課與只看滿意度的陷阱！再補強下方還沒達到「表現紮實」的項目，學習會更容易落地。",
         ctaTitle: "下一步建議：先補強弱項",
         ctaDesc:
-          "先加強 1–2 個分數較低的項目。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+          "先加強 1–2 個分數較低的項目。",
         routineCtaTitle: "下一步建議：先補上缺口",
         routineCtaDesc:
-          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+          "先改善分數較低的項目，再於課後 3 天以上出一題 3 分鐘情境短題，確認學員還記得、也知道怎麼做。",
       },
       greenHigh: {
         badge: "綠燈｜高預算專案建議再強化嚴謹度",
@@ -300,7 +307,7 @@ const diagnosis = zh
         desc: "因為是高預算或重點專案，建議保留延後學習檢核搭配 KPI，並規劃如何排除其他變因（例如改版或政策調整），同時留意是否有非預期的中性或負面影響。",
         ctaTitle: "下一步建議：取得主管與團隊共識",
         ctaDesc:
-          "和主管確認分工、利害關係人影響（含正負面）與驗證方式，讓成果報告更具說服力。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+          "和主管確認分工、利害關係人影響（含正負面）與驗證方式，讓成果報告更具說服力。",
       },
       greenRoutine: {
         badge: "綠燈｜已達標，可直接開課！",
@@ -308,7 +315,7 @@ const diagnosis = zh
         desc: "對於一般例行課程而言，你的設計已經兼顧工作改變、真實練習、延後檢核與課後支援。",
         descOneGap: "對於一般例行課程而言，你的設計已經很紮實，只有一項還可以再加強（見下方標示「可再強化」的項目）。",
         ctaTitle: "下一步建議：保留這次的摘要",
-        ctaDesc: "把這次的 4 題摘要複製下來當作開課備忘。如果需要完整的成效評估規劃表，歡迎來信 hello@studiounfolding.cc",
+        ctaDesc: "把這次的 4 題摘要複製下來當作開課備忘。",
       },
       statusMeta: { 0: "需優先補齊", 1: "可再強化", 2: "表現紮實" },
     }
@@ -317,24 +324,25 @@ const diagnosis = zh
         badge: "Red Light | High risk of \u201ctaught, not used\u201d",
         title: "Too reliant on attendance and satisfaction scores",
         desc: "Your course has a major gap in realistic practice or delayed verification. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
-        descNoZero: "All four areas are only partly covered so far. Relying on completion or satisfaction ratings alone won\u2019t prove that training changed performance.",
+        titleNoZero: "The design still has clear gaps",
+        descNoZero: "Your overall score is low, and several areas below need work. What people learn may not carry over to the job.",
         ctaTitle: "Recommended Next Step: Plan a Full Evaluation",
         ctaDesc:
-          "For a program this important, if you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "For a program this important, plan how you\u2019ll evaluate it before you run it.",
         routineCtaTitle: "Recommended Next Step: Fix the Gaps First",
         routineCtaDesc:
-          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do.",
       },
       yellow: {
-        badge: "Yellow Light | Solid base, 1\u20132 missing links",
+        badge: "Yellow Light | Solid base, not quite there yet",
         title: "Good foundation. Close the gap for real impact",
-        desc: "You\u2019ve already avoided pure lecture and smile-sheet traps. Tightening the 1\u20132 yellow areas below (especially delayed checks or follow-up routines) will meaningfully boost transfer.",
+        desc: "You\u2019ve already avoided pure lecture and smile-sheet traps. Work on the areas below that aren\u2019t marked \u201cStrong\u201d yet to help learning carry over to the job.",
         ctaTitle: "Recommended Next Step: Strengthen Weak Areas",
         ctaDesc:
-          "Start by strengthening one or two lower-scoring areas. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "Start by strengthening one or two lower-scoring areas.",
         routineCtaTitle: "Recommended Next Step: Fix the Gaps First",
         routineCtaDesc:
-          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "Start with the lower-scoring areas. Then, 3+ days after the course, give one 3-minute scenario question to check that learners remember and know what to do.",
       },
       greenHigh: {
         badge: "Green Light | Extra rigor advised for high-stakes rollouts",
@@ -342,7 +350,7 @@ const diagnosis = zh
         desc: "Because this is a high-budget or strategic initiative, confirm practice stays unassisted, keep learning checks alongside KPIs, and plan how to isolate training\u2019s impact from other changes, and watch for neutral or unintended negative effects too.",
         ctaTitle: "Recommended Next Step: Align Managers and Your Team",
         ctaDesc:
-          "Agree with managers and sponsors on success criteria, stakeholder impacts (positive or negative) and how you\u2019ll check them. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "Agree with managers and sponsors on success criteria, stakeholder impacts (positive or negative) and how you\u2019ll check them.",
       },
       greenRoutine: {
         badge: "Green Light | Ready to launch",
@@ -351,7 +359,7 @@ const diagnosis = zh
         descOneGap: "For a routine course, your design is solid, with just one area to strengthen (marked \u201cCan Strengthen\u201d below).",
         ctaTitle: "Recommended Next Step: Keep This Summary",
         ctaDesc:
-          "Save or copy this summary for your launch notes. If you need a comprehensive evaluation sheet, email me at hello@studiounfolding.cc",
+          "Save or copy this summary for your launch notes.",
       },
       statusMeta: { 0: "Priority Gap", 1: "Can Strengthen", 2: "Strong" },
     };
@@ -554,11 +562,13 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
       <p class="checkup__meta" data-result-meta></p>
 
       <div class="checkup__bars" data-result-bars></div>
+      <p class="checkup__meta">{t.selfRating}</p>
 
       <div class="uwp-callout uwp-callout--warm checkup__cta">
         <div class="uwp-callout__content">
           <span class="uwp-callout__title" data-cta-title></span>
           <p class="uwp-callout__body" data-cta-desc></p>
+          <p class="uwp-callout__body checkup__offer" data-offer set:html={checkupOfferHtml(lang, 'class="uwp-link"')} />
         </div>
       </div>
 
@@ -566,7 +576,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
         <div class="uwp-callout checkup__unlocked" data-unlocked-banner>
           <div class="uwp-callout__content">
             <span class="uwp-callout__title" data-unlocked-title></span>
-            <p class="uwp-callout__body">{t.unlockedSub}</p>
+            <p class="uwp-callout__body" data-unlocked-sub>{t.unlockedSub}</p>
           </div>
         </div>
         <button type="button" class="uwp-button checkup__block" data-download-btn>
@@ -607,7 +617,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
             <li>{perk}</li>
           ))}
         </ul>
-        <NewsletterForm lang={lang} compact submitLabel={t.unlockCta} consentText={t.gateConsent} />
+        <NewsletterForm lang={lang} compact submitLabel={t.unlockCta} consentText={t.gateConsent} optInLabel={t.gateOptIn} action="/api/checkup/save" />
       </div>
 
       <div class="checkup__nav">
@@ -649,6 +659,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
     title: string;
     desc: string;
     descOneGap?: string;
+    titleNoZero?: string;
     descNoZero?: string;
     ctaTitle: string;
     ctaDesc: string;
@@ -708,6 +719,8 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
           toastPrint: "正在開啟列印視窗，請選擇「另存為 PDF」",
           guardrailLabel: "提醒",
           priorityBadge: (n: number, tag: string) => `優先補強 ${n}・${tag}`,
+          unlockedNewsletter: "也請點擊確認信中的連結，完成電子報訂閱。",
+          unlockedNoEmail: "這次沒能寄出報告連結，請先下載 PDF 保存。",
           unlockedTitle: (n: number) => `已解鎖診斷報告 PDF ＋ ${n} 份專屬建議`,
           summaryHeading: "【培訓成效快速檢測摘要】",
           summaryCourse: "課程名稱",
@@ -734,6 +747,8 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
           toastPrint: "Opening the print dialog and choose \u201cSave as PDF\u201d",
           guardrailLabel: "Guardrail",
           priorityBadge: (n: number, tag: string) => `Priority #${n} \u00b7 ${tag}`,
+          unlockedNewsletter: "Click the link in the confirmation email to finish subscribing to the newsletter.",
+          unlockedNoEmail: "The report link couldn't be emailed this time, so please download the PDF to keep it.",
           unlockedTitle: (n: number) => `PDF report + ${n} tailored recommendation${n > 1 ? "s" : ""} unlocked`,
           summaryHeading: "Learning Transfer Check Summary",
           summaryCourse: "Course",
@@ -927,10 +942,14 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
         // With no zero in either area, red came from the total alone, so don't
         // claim that practice or the delayed check is missing.
         const red = data.diagnosis.red;
-        const desc = s2 === 0 || s3 === 0 ? red.desc : (red.descNoZero ?? red.desc);
-        return { level: "red" as const, ...forStakes(red), desc, total };
+        const hasZero = s2 === 0 || s3 === 0;
+        const title = hasZero ? red.title : (red.titleNoZero ?? red.title);
+        const desc = hasZero ? red.desc : (red.descNoZero ?? red.desc);
+        return { level: "red" as const, ...forStakes(red), title, desc, total };
       }
-      if (total <= 6) {
+      // Green needs a delayed check: a same-day test can't show that learners
+      // still remember, however well the other areas score.
+      if (total <= 6 || s3 < 2) {
         return { level: "yellow" as const, ...forStakes(data.diagnosis.yellow), total };
       }
       if (state.stakes === "high") {
@@ -950,6 +969,8 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
     const resultBars = root.querySelector<HTMLElement>("[data-result-bars]")!;
     const ctaTitle = root.querySelector<HTMLElement>("[data-cta-title]")!;
     const ctaDesc = root.querySelector<HTMLElement>("[data-cta-desc]")!;
+    const offer = root.querySelector<HTMLElement>("[data-offer]")!;
+    const unlockedSub = root.querySelector<HTMLElement>("[data-unlocked-sub]")!;
     const unlockPanel = root.querySelector<HTMLElement>("[data-unlock-panel]")!;
     const unlockedTitleEl = root.querySelector<HTMLElement>("[data-unlocked-title]")!;
     const gatePanel = root.querySelector<HTMLElement>("[data-gate-panel]")!;
@@ -1018,17 +1039,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
       });
 
       ctaTitle.textContent = diag.ctaTitle;
-      const contactEmail = "hello@studiounfolding.cc";
-      const [beforeEmail, afterEmail] = diag.ctaDesc.split(contactEmail);
-      if (afterEmail === undefined) {
-        ctaDesc.textContent = diag.ctaDesc;
-      } else {
-        const mail = document.createElement("a");
-        mail.href = `mailto:${contactEmail}`;
-        mail.className = "uwp-link";
-        mail.textContent = contactEmail;
-        ctaDesc.replaceChildren(beforeEmail, mail, afterEmail);
-      }
+      ctaDesc.textContent = diag.ctaDesc;
 
       unlockPanel.hidden = !state.pdfUnlocked;
       gatePanel.hidden = state.pdfUnlocked;
@@ -1093,37 +1104,32 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
       window.print();
     }
 
-    // The email gate is the real newsletter signup form (NewsletterForm).
-    // On a successful subscribe it fires "newsletter:subscribed" on its own
-    // [data-newsletter] root; unlock the report and offer the print dialog.
+    // The email gate reuses the newsletter form's markup, bot check and submit
+    // handling, but posts to /api/checkup/save, which saves the report, emails
+    // the link, and starts a newsletter signup only if the box is ticked.
+    // The answers join the post here, as the form's data is collected.
     const newsletterRoot = gatePanel.querySelector<HTMLElement>("[data-newsletter]");
-    newsletterRoot?.addEventListener("newsletter:subscribed", ((event: CustomEvent<{ email?: string }>) => {
+    const gateForm = newsletterRoot?.querySelector<HTMLFormElement>("form");
+    gateForm?.addEventListener("formdata", (event) => {
+      event.formData.set("lang", lang);
+      event.formData.set("courseName", state.courseName.trim());
+      event.formData.set("stakes", state.stakes);
+      for (const key of qKeys) event.formData.set(key, String(state.answers[key] ?? ""));
+    });
+
+    const defaultUnlockedSub = unlockedSub.textContent ?? "";
+    newsletterRoot?.addEventListener("newsletter:subscribed", ((
+      event: CustomEvent<{ emailed?: boolean; newsletter?: boolean }>,
+    ) => {
+      const { emailed, newsletter } = event.detail;
+      unlockedSub.textContent = [
+        emailed ? defaultUnlockedSub : strings.unlockedNoEmail,
+        newsletter ? strings.unlockedNewsletter : "",
+      ].join(zh ? "" : " ").trim();
       state.pdfUnlocked = true;
       renderResult();
       showToast(strings.toastPrint);
       setTimeout(printSafely, 250);
-
-      // Best-effort: save this submission and email a "view it again" link.
-      // Never blocks the in-page unlock above, which already happened — if
-      // this fails, the person still has the report open right now, they
-      // just won't get the follow-up email.
-      const email = event.detail?.email;
-      if (email) {
-        fetch("/api/checkup/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            lang,
-            courseName: state.courseName.trim() || null,
-            stakes: state.stakes,
-            q1: state.answers.q1,
-            q2: state.answers.q2,
-            q3: state.answers.q3,
-            q4: state.answers.q4,
-          }),
-        }).catch(() => {});
-      }
     }) as EventListener);
 
     root.querySelector<HTMLButtonElement>("[data-download-btn]")!.addEventListener("click", () => {
@@ -1150,6 +1156,10 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
       state.showExample = false;
       state.pdfUnlocked = false;
       courseInput.value = "";
+      // The form hides itself once sent; bring it back for the next result.
+      if (gateForm) gateForm.hidden = false;
+      const sent = newsletterRoot?.querySelector<HTMLElement>("[data-newsletter-message]");
+      if (sent) sent.hidden = true;
       stakesGroup
         .querySelectorAll(".checkup__stakes-btn")
         .forEach((b) => b.classList.toggle("is-selected", (b as HTMLElement).dataset.stakes === "routine"));
@@ -1177,7 +1187,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
         lines.push(`${idx + 1}. ${kv(q.tag, opt ? opt.label : "")}`);
         lines.push(`   ${kv(strings.summaryTip, q.tips[String(score)])}`);
       });
-      lines.push("", kv(strings.summaryNext, diag.ctaDesc));
+      lines.push("", kv(strings.summaryNext, diag.ctaDesc), offer.textContent ?? "");
       copyText(lines.join("\n"));
     });
 
@@ -1391,6 +1401,7 @@ const dataBlob = JSON.stringify({ questions, diagnosis, templates });
   .checkup__bars { display: flex; flex-direction: column; gap: var(--uwp-space-3); margin-bottom: var(--uwp-space-5); }
 
   .checkup__cta { margin-bottom: var(--uwp-space-5); }
+  .checkup__offer { margin-top: var(--uwp-space-2); overflow-wrap: anywhere; }
 
   .checkup__gate, .checkup__unlock { margin-bottom: var(--uwp-space-2); }
   .checkup__gate {

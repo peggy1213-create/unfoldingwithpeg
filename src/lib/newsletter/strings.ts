@@ -18,7 +18,7 @@ export const EMAIL_STRINGS = {
     // --- Signup form ---
     formHeading: "訂閱電子報",
     formBlurb:
-      "從學習體驗設計、引導出發，提供學習與人才發展工作者關心的觀點。每週一封，隨時可取消訂閱。",
+      "從學習體驗設計與引導出發，每週給學習與人才發展工作者一個用得上的觀點。隨時可取消訂閱。",
     formEmailLabel: "電子郵件",
     formEmailPlaceholder: "you@example.com",
     formSubmit: "訂閱",

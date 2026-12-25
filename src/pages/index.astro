@@ -1,4 +1,5 @@
 ---
+import InquiryForm from "../components/InquiryForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageToc from "../components/PageToc.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
@@ -18,8 +19,8 @@ const hasIssues =
 
 <BaseLayout
   lang="zh-TW"
-  title="Peggy Hsieh — 學習體驗設計 · 為讓學習發生的人打造產品"
-  description="我設計學習體驗，並運用 AI 為學習工作者打造專屬工具——目前在 TalentLabs 帶專業學員梯隊，並為協助導師管理學員的平台帶產品策略、UX 與研究。"
+  title="Peggy Hsieh．學習體驗設計．設計會改變行為的學習旅程"
+  description="學習體驗設計師，提供企業內訓與員工訓練：AI 導入培訓、企業內訓規劃、跨部門溝通協作、心理安全感、學習發展與個人成長。也運用 AI 為學習工作者打造專屬工具。"
 >
   <PageToc lang="zh-TW" />
 
@@ -111,6 +112,7 @@ const hasIssues =
       <p>Brinkerhoff High Performance Learning Journeys® 認證</p>
     </div>
 
+    <div class="services__main">
     <ol class="offer-list">
       <li class="offer">
         <p class="offer__n" aria-hidden="true">01</p>
@@ -137,6 +139,8 @@ const hasIssues =
         </div>
       </li>
     </ol>
+    <InquiryForm lang="zh-TW" />
+    </div>
     </div>
   </section>
 

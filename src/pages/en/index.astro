@@ -1,4 +1,5 @@
 ---
+import InquiryForm from "../../components/InquiryForm.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageToc from "../../components/PageToc.astro";
 import NewsletterForm from "../../components/NewsletterForm.astro";
@@ -18,8 +19,8 @@ const hasIssues =
 
 <BaseLayout
   lang="en"
-  title="Peggy Hsieh — Learning Experience & Products"
-  description="I design learning experiences, and I build with AI for the people who make learning happen — at TalentLabs, at Dao Dao, and in a live solo build."
+  title="Peggy Hsieh · Learning Experience Design · Designing learning journeys that change behavior"
+  description="Learning experience designer for corporate training and employee development: AI adoption training, corporate training planning, cross-team collaboration, psychological safety, learning and development, and personal growth. I also build AI tools for the people who make learning happen."
 >
   <PageToc lang="en" />
 
@@ -112,6 +113,7 @@ const hasIssues =
       <p>Certified in Brinkerhoff High Performance Learning Journeys®</p>
     </div>
 
+    <div class="services__main">
     <ol class="offer-list">
       <li class="offer">
         <p class="offer__n" aria-hidden="true">01</p>
@@ -138,6 +140,8 @@ const hasIssues =
         </div>
       </li>
     </ol>
+    <InquiryForm lang="en" />
+    </div>
     </div>
   </section>
 
