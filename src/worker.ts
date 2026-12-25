@@ -2,6 +2,7 @@ import { handle } from "@astrojs/cloudflare/handler";
 import { runAdminEmailTick } from "./lib/admin/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
+import { isPayuniCallback } from "./lib/payuni/callback";
 
 /**
  * Custom Cloudflare Worker entrypoint.
@@ -55,6 +56,17 @@ async function fetchWithSnsFixup(
     request = new Request(request, { headers });
   }
 
+  // PAYUNi's payment notification and browser return are cross-site form posts
+  // (no Origin from the server call, a payuni.com.tw Origin from the browser),
+  // which Astro's checkOrigin refuses before the route runs. Relabel the
+  // Content-Type for exactly these two paths. The routes parse the body
+  // themselves and trust nothing in it until the HashInfo signature verifies.
+  if (isPayuniCallback(request.method, pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set("content-type", "application/octet-stream");
+    request = new Request(request, { headers });
+  }
+
   return handle(request, env, ctx);
 }
 
@@ -93,7 +105,10 @@ async function fetchSite(request: Request, env: Env, ctx: ExecutionContext) {
     return fetchWithSnsFixup(request, env, ctx);
   }
 
-  const refused = gate(request, vars.SITE_PASSWORD);
+  // PAYUNi's server cannot send the dev site's Basic-auth password. The notify
+  // route is safe to leave open: it acts only on a correctly signed body.
+  const refused =
+    new URL(request.url).pathname === "/api/pay/notify" ? null : gate(request, vars.SITE_PASSWORD);
   if (refused) return refused;
 
   let response: Response | undefined;

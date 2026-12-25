@@ -438,3 +438,31 @@ export const inquiries = sqliteTable(
   },
   (table) => [index("inquiries_created").on(table.created_at)],
 );
+
+// -- Paid consultations (PAYUNi) ---------------------------------------------
+// One row per checkout. `id` is the merchant order number sent to PAYUNi
+// (MerTradeNo), so a notification maps straight back to its row. Only the
+// signed notification may move `status` to "paid".
+
+export const orders = sqliteTable(
+  "orders",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    lang: text("lang").notNull(),
+    amount: integer("amount").notNull(),
+    // pending | paid | failed
+    status: text("status").notNull().default("pending"),
+    // PAYUNi's own serial number (TradeNo) and payment tool code (PaymentType).
+    payuni_trade_no: text("payuni_trade_no"),
+    payment_type: text("payment_type"),
+    // Whether the "you're paid, book your time" email was accepted by SES.
+    receipt_sent: integer("receipt_sent").notNull().default(0),
+    created_at: text("created_at")
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    paid_at: text("paid_at"),
+  },
+  (table) => [index("orders_created").on(table.created_at)],
+);

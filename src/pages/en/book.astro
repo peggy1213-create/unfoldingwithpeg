@@ -1,22 +1,22 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import BookingEmbed from "../../components/BookingEmbed.astro";
+import ConsultationPay from "../../components/ConsultationPay.astro";
 ---
 
 <BaseLayout
   lang="en"
   title="Book a call — Peggy"
-  description="Pick a time that suits you for a 30-minute conversation with Peggy about learning experience design, workshops, or learning products."
+  description="A 30-minute conversation with Peggy about learning experience design, workshops, or learning products. Pay first, then pick a time."
 >
   <div class="wrap">
     <section class="section--tight" style="padding-top:var(--uwp-space-16)">
       <h1 style="font-size:var(--uwp-text-4xl)">Book a call</h1>
       <p style="margin-top:var(--uwp-space-2);color:var(--uwp-color-text-muted)">
-        Pick a time that suits you and we'll talk for 30 minutes.
+        We'll talk for 30 minutes about learning design, workshops, or learning products.
       </p>
     </section>
     <section class="case-section">
-      <BookingEmbed lang="en" />
+      <ConsultationPay lang="en" />
     </section>
   </div>
 </BaseLayout>
