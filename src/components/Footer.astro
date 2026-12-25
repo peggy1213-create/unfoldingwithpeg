@@ -1,6 +1,7 @@
 ---
 import LangSwitcher from "./LangSwitcher.astro";
 import { FEED_CHANNELS } from "../utils/feed";
+import { TERMS_READY } from "../data/terms";
 
 interface Props {
   lang: "zh-TW" | "en";
@@ -58,6 +59,11 @@ const feed = FEED_CHANNELS[lang];
           </a>
         </li>
       </ul>
+      {TERMS_READY && (
+        <a class="uwp-link" href={zh ? "/terms/" : "/en/terms/"}>
+          {zh ? "服務條款與退款" : "Terms and refunds"}
+        </a>
+      )}
       {!noLocalePair && (
         <LangSwitcher
           lang={lang}

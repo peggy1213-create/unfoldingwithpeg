@@ -1,0 +1,100 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TermsValue from "../components/TermsValue.astro";
+import { TERMS, TERMS_READY } from "../data/terms";
+
+/**
+ * Service terms and refund page.
+ *
+ * Undecided facts live in src/data/terms.ts and show as "待確認" here.
+ *
+ * NOT legal advice. Peggy should check the wording against 消費者保護法
+ * (Articles 18, 19 and 19-2) before relying on it.
+ */
+const lang = "zh-TW";
+const title = "服務條款與退款說明 — unfolding with Peg";
+const description =
+  "在本站購買服務前需要知道的事：服務內容、價格、取消與退款方式，以及聯絡方式。";
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  noindex={!TERMS_READY}
+>
+  <article class="wrap prose-page prose">
+    <h1>服務條款與退款說明</h1>
+    <p class="prose-page__lede">
+      這份說明適用於你在本站付費購買的服務，內容包括服務項目、價格、退款方式，以及怎麼找到我。付款前請先讀過。
+    </p>
+
+    {!TERMS_READY && (
+      <aside class="uwp-callout uwp-callout--warm">
+        <div class="uwp-callout__content">
+          <span class="uwp-callout__title">草稿</span>
+          <span class="uwp-callout__body">標示「待確認」的內容尚未定案，這份條款還沒有生效。</span>
+        </div>
+      </aside>
+    )}
+
+    <h2 id="seller">服務提供者</h2>
+    <ul>
+      <li>名稱：Studio Unfolding（unfolding with Peg）</li>
+      <li>負責人：謝佩君（Peggy Pei-Chun Hsieh）</li>
+      <li>電子郵件：<a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a></li>
+      <li>營業資訊：<TermsValue lang={lang} value={TERMS.businessDetails} pending="營業地址、電話、統一編號（如有）" /></li>
+    </ul>
+
+    <h2 id="service">服務內容</h2>
+    <p><TermsValue lang={lang} value={TERMS.service} pending="服務名稱、時間長度與進行方式" /></p>
+    <p>安排與提供方式：<TermsValue lang={lang} value={TERMS.delivery} pending="付款後如何約時間、多久內提供" /></p>
+
+    <h2 id="price">價格與付款</h2>
+    <p>價格：<TermsValue lang={lang} value={TERMS.price} pending="新臺幣含稅價格" /></p>
+    <p>
+      線上付款由統一金流 PAYUNi 處理。你會前往 PAYUNi 的付款頁完成付款，卡號不會經過本站，我也看不到。
+    </p>
+    <p>購買憑證：<TermsValue lang={lang} value={TERMS.receipt} pending="發票或收據的開立方式" /></p>
+
+    <h2 id="refund">取消與退款</h2>
+    <p>取消與退款規則：<TermsValue lang={lang} value={TERMS.refundRule} pending="可取消的期限與退款金額" /></p>
+    <p>改期與未出席：<TermsValue lang={lang} value={TERMS.reschedule} pending="改期期限與次數、未出席的處理方式" /></p>
+    <p>
+      <strong>如果是我無法提供服務</strong>，你可以選擇改期或全額退款。
+    </p>
+    <p>
+      <strong>怎麼申請：</strong>寄信到
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>，附上訂單編號和購買時使用的姓名，不需要說明理由。符合退款條件時，我會在收到通知的次日起 15 日內退款。銀行或發卡機構可能需要更多時間入帳。
+    </p>
+    <p>
+      如果你是消費者，這份說明不影響《消費者保護法》給你的權利，包括第 19 條通訊交易的七日解除權，以及法律規定的例外情形。
+    </p>
+
+    <h2 id="contact">問題與申訴</h2>
+    <p>
+      對服務或款項有疑問，請先寄信到
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>，我會在 5 個工作天內回覆。如果沒有獲得妥善處理，你也可以撥打 1950 消費者服務專線。
+    </p>
+
+    <h2 id="privacy">個人資料</h2>
+    <p>本站如何儲存與刪除資料，請見<a href="/privacy/">隱私說明</a>。</p>
+
+    <h2 id="changes">條款更新</h2>
+    <p>條款如有更動，會公布在這一頁。你的訂單適用付款當時的版本。中英文版本如有差異，以中文版為準。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+    max-width: 44rem;
+  }
+  .prose-page__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg);
+    line-height: 1.7;
+  }
+</style>
