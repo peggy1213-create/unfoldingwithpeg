@@ -1,0 +1,81 @@
+---
+import { eq } from "drizzle-orm";
+import { getNewsletterDb } from "../db";
+import { orders } from "../db/newsletter-schema";
+import BookingEmbed from "./BookingEmbed.astro";
+
+interface Props {
+  lang: "zh-TW" | "en";
+  orderId: string;
+}
+
+const { lang, orderId } = Astro.props;
+const en = lang === "en";
+
+// A fresh read per visit: only the signed PAYUNi notification changes status.
+let status = "missing";
+if (/^[A-Za-z0-9_-]{8,25}$/.test(orderId)) {
+  try {
+    const [row] = await getNewsletterDb()
+      .select({ status: orders.status })
+      .from(orders)
+      .where(eq(orders.id, orderId))
+      .limit(1);
+    if (row) status = row.status;
+  } catch (err) {
+    console.error("[pay] status lookup failed", err);
+  }
+}
+
+const t = en
+  ? {
+      paid: "Payment received. Thank you!",
+      paidSub: "Pick a time below. The same link is in the email we just sent you.",
+      pending: "Confirming your payment...",
+      pendingSub: "This page refreshes by itself. If you paid by ATM or convenience store, it updates once the payment arrives.",
+      failed: "The payment did not go through.",
+      failedSub: "You have not been charged. You can try again.",
+      missing: "We couldn't find this order.",
+      missingSub: "Check the link in your email, or contact hello@studiounfolding.cc.",
+      retry: "Try again",
+      home: "/en/book/",
+    }
+  : {
+      paid: "已收到付款，謝謝你！",
+      paidSub: "請在下方選一個時段。同一個連結也已寄到你的信箱。",
+      pending: "正在確認付款...",
+      pendingSub: "這個頁面會自動重新整理。若你選擇 ATM 或超商繳費，款項入帳後才會更新。",
+      failed: "付款沒有成功。",
+      failedSub: "你沒有被扣款，可以再試一次。",
+      missing: "找不到這筆訂單。",
+      missingSub: "請確認信中的連結，或寄信到 hello@studiounfolding.cc。",
+      retry: "再試一次",
+      home: "/book/",
+    };
+---
+
+{status === "pending" && <meta http-equiv="refresh" content="5" />}
+
+<section class="paid-status" role="status">
+  {status === "paid" && (
+    <>
+      <h1>{t.paid}</h1>
+      <p class="paid-sub">{t.paidSub}</p>
+      <BookingEmbed lang={lang} />
+    </>
+  )}
+  {status === "pending" && (<><h1>{t.pending}</h1><p class="paid-sub">{t.pendingSub}</p></>)}
+  {status === "failed" && (
+    <>
+      <h1>{t.failed}</h1>
+      <p class="paid-sub">{t.failedSub}</p>
+      <a class="uwp-button uwp-button--accent" href={t.home}>{t.retry}</a>
+    </>
+  )}
+  {status === "missing" && (<><h1>{t.missing}</h1><p class="paid-sub">{t.missingSub}</p></>)}
+</section>
+
+<style>
+  .paid-status h1 { font-size: var(--uwp-text-3xl); }
+  .paid-sub { margin: var(--uwp-space-2) 0 var(--uwp-space-6); color: var(--uwp-color-text-muted); }
+</style>

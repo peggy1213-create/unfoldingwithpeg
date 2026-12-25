@@ -1,0 +1,92 @@
+---
+import { CONSULTATION } from "../lib/payuni/payuni";
+
+interface Props {
+  lang: "zh-TW" | "en";
+  turnstileSiteKey?: string;
+}
+
+const { lang, turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY } = Astro.props;
+const en = lang === "en";
+
+const t = en
+  ? {
+      title: "30-minute consultation",
+      price: `NT$${CONSULTATION.amount}`,
+      steps: "Pay first, then pick a time on the calendar. You will get an email with your booking link too.",
+      name: "Name",
+      email: "Email",
+      submit: `Pay NT$${CONSULTATION.amount}`,
+      note: "Payment is handled by PAYUNi (credit card, ATM transfer or convenience-store code).",
+      problems: {
+        invalid: "Please check your name and email.",
+        botcheck: "We couldn't confirm you're human. Please refresh and try again.",
+        unavailable: "Online payment is not available right now. Please email hello@studiounfolding.cc.",
+        error: "Something went wrong. Please try again, or email hello@studiounfolding.cc.",
+      } as Record<string, string>,
+    }
+  : {
+      title: "30 分鐘諮詢",
+      price: `NT$${CONSULTATION.amount}`,
+      steps: "先付款，再選時段。付款完成後也會寄一封含預約連結的信給你。",
+      name: "姓名",
+      email: "Email",
+      submit: `付款 NT$${CONSULTATION.amount}`,
+      note: "付款由 PAYUNi 統一金流處理（信用卡、ATM 轉帳或超商代碼）。",
+      problems: {
+        invalid: "請檢查姓名和 Email。",
+        botcheck: "無法確認你是真人，請重新整理頁面再試一次。",
+        unavailable: "目前無法線上付款，請寄信到 hello@studiounfolding.cc。",
+        error: "送出時出了問題，請稍後再試，或直接寄信到 hello@studiounfolding.cc。",
+      } as Record<string, string>,
+    };
+
+// The page is prerendered, so the status is read in the browser from ?pay=.
+const problems = JSON.stringify(t.problems);
+---
+
+<div class="pay" id="pay">
+  <h2 class="pay__title">{t.title} <span class="pay__price">{t.price}</span></h2>
+  <p class="pay__steps">{t.steps}</p>
+  <p class="uwp-callout" role="alert" data-pay-problem hidden></p>
+  <form class="pay__form" method="POST" action="/api/pay/create">
+    <input type="hidden" name="lang" value={lang} />
+    <div class="uwp-field">
+      <label class="uwp-field__label" for="pay-name">{t.name}</label>
+      <input id="pay-name" class="uwp-field__control" name="name" required maxlength="100" autocomplete="name" />
+    </div>
+    <div class="uwp-field">
+      <label class="uwp-field__label" for="pay-email">{t.email}</label>
+      <input id="pay-email" class="uwp-field__control" type="email" name="email" required autocomplete="email" spellcheck="false" />
+    </div>
+    <div class="pay__trap" aria-hidden="true">
+      <label for="pay-website">Website</label>
+      <input id="pay-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-size="flexible" />}
+    <button class="uwp-button uwp-button--accent" type="submit">{t.submit}</button>
+  </form>
+  <p class="pay__note">{t.note}</p>
+</div>
+
+{turnstileSiteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js" />}
+
+<script is:inline define:vars={{ problems }}>
+  const key = new URLSearchParams(location.search).get("pay");
+  const msg = key && JSON.parse(problems)[key];
+  const el = document.querySelector("[data-pay-problem]");
+  if (msg && el) {
+    el.textContent = msg;
+    el.hidden = false;
+  }
+</script>
+
+<style>
+  .pay { max-width: 32rem; }
+  .pay__title { font-size: var(--uwp-text-2xl); }
+  .pay__price { color: var(--uwp-color-text-muted); font-weight: 400; margin-left: var(--uwp-space-2); }
+  .pay__steps { margin: var(--uwp-space-2) 0 var(--uwp-space-4); color: var(--uwp-color-text-muted); }
+  .pay__form { display: grid; gap: var(--uwp-space-4); }
+  .pay__note { margin-top: var(--uwp-space-3); font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); }
+  .pay__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>

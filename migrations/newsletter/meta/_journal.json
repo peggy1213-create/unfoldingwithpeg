@@ -64,6 +64,13 @@
       "when": 1798069562042,
       "tag": "0008_add_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798163063475,
+      "tag": "0009_add_orders",
+      "breakpoints": true
     }
   ]
 }

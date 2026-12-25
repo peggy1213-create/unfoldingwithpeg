@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ConsultationPaid from "../../../components/ConsultationPaid.astro";
+
+// Reads the order from D1 on every visit, so it must not be prerendered.
+export const prerender = false;
+
+const orderId = Astro.url.searchParams.get("order") ?? "";
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<BaseLayout lang="en" title="Payment — Peggy" description="Consultation payment status and booking." noindex>
+  <div class="wrap">
+    <div style="padding:var(--uwp-space-16) 0">
+      <ConsultationPaid lang="en" orderId={orderId} />
+    </div>
+  </div>
+</BaseLayout>
