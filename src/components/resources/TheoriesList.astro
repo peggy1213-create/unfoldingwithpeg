@@ -1,5 +1,6 @@
 ---
 import { theories, type Lang } from "../../data/theories";
+import { getPostsByLang, postHref, postSlug } from "../../utils/i18n";
 
 interface Props {
   lang: Lang;
@@ -16,12 +17,18 @@ for (const th of theories) {
   if (!areas.some((a) => a.key === key)) areas.push({ key, label: th.area[lang] });
 }
 
+// Live posts in this language, so a draft or scheduled post is never linked.
+const postsBySlug = new Map((await getPostsByLang(lang)).map((p) => [postSlug(p), p]));
+const related = (slugs: string[] = []) =>
+  slugs.flatMap((slug) => postsBySlug.get(slug) ?? []);
+
 const t = {
   back: zh ? "← 資源" : "← Resources",
   title: zh ? "理論與模型" : "Theories & Models",
   idea: zh ? "核心概念" : "The idea",
   practice: zh ? "實務上怎麼用" : "In practice",
   caveat: zh ? "要留意" : "Watch out for",
+  related: zh ? "相關文章" : "Related posts",
   all: zh ? "全部" : "All",
   filter: zh ? "依類別篩選" : "Filter by area",
   top: zh ? "回到頂端" : "Back to top",
@@ -91,6 +98,19 @@ const TOC_LIMIT = 6;
 
             <h3>{t.caveat}</h3>
             <p>{th.caveat[lang]}</p>
+
+            {related(th.relatedPosts).length > 0 && (
+              <>
+                <h3>{t.related}</h3>
+                <ul class="theory__related">
+                  {related(th.relatedPosts).map((p) => (
+                    <li>
+                      <a class="uwp-link" href={postHref(p)}>{p.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </article>
       ))
@@ -251,6 +271,7 @@ const TOC_LIMIT = 6;
     margin: var(--uwp-space-2) 0 0;
   }
   .theory p { margin: 0; }
+  .theory__related { margin: 0; padding-left: var(--uwp-space-5); }
   .theory .theory__source { margin: 0 0 var(--uwp-space-2); }
   .back-to-top {
     position: fixed;
