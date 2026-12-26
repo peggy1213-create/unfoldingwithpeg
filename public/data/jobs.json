@@ -1,14 +1,28 @@
 {
-  "generated_at": "2026-12-25T09:06:25.536698+08:00",
-  "count": 115,
+  "generated_at": "2026-12-26T08:54:54.196028+08:00",
+  "count": 113,
   "jobs": [
+    {
+      "title": "【台北】產品教育訓練專員",
+      "company": "United Orthopedic Corporation",
+      "location": "新北市",
+      "url": "https://www.yourator.co/companies/unitedorthopedic/jobs/49054",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 4,
+      "keyword_groups": [
+        "learning_design",
+        "hr_people"
+      ],
+      "priority_company": false
+    },
     {
       "title": "DN-人資教育訓練暨員工關係專員(工作地:新竹工業區_湖口)",
       "company": "鴻佰科技股份有限公司",
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/50951",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 4,
       "keyword_groups": [
         "learning_design",
@@ -22,7 +36,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/19799",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -35,7 +49,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/19803",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -48,7 +62,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/19855",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 4,
       "keyword_groups": [
         "edtech_pm"
@@ -61,11 +75,89 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47139",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 4,
       "keyword_groups": [
         "learning_design",
         "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "Product Manager/Owner - Partnerships",
+      "company": "A5 Labs",
+      "location": "Taiwan",
+      "url": "https://himalayas.app/companies/a5-labs/jobs/product-manager-owner-partnerships-9968601122",
+      "source": "himalayas",
+      "date": "2026-12-25",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "香港市場（HK）客戶成功顧問｜Customer Success Manager",
+      "company": "Omnichat",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/Omnichat/jobs/27533",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 3,
+      "keyword_groups": [
+        "customer_success"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "資深產品經理 | Senior Product Manager",
+      "company": "Omnichat",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/Omnichat/jobs/31299",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "資深AI產品經理 | Senior Product Manager, AI",
+      "company": "Omnichat",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/Omnichat/jobs/51304",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 3,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "客戶商務經理 /Sales Representative (台北)",
+      "company": "健康盟 Health League",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/healthleaguex/jobs/22214",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 3,
+      "keyword_groups": [
+        "customer_success"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "顧客成功專員 Customer Support Sepcialist（台北）",
+      "company": "健康盟 Health League",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/healthleaguex/jobs/20670",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 3,
+      "keyword_groups": [
+        "customer_success"
       ],
       "priority_company": false
     },
@@ -75,7 +167,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Pinkoi/jobs/38997",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -88,7 +180,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/48724",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -101,7 +193,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/48729",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -114,7 +206,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/51298",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -127,7 +219,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/48731",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -140,7 +232,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/skm/jobs/44285",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -153,7 +245,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/spacevleo/jobs/48748",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -166,7 +258,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/chailease/jobs/48575",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -180,7 +272,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/chailease/jobs/48576",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -194,7 +286,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/chailease/jobs/48583",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -208,24 +300,11 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/chailease/jobs/48584",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
         "hr_people"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "香港市場（HK）客戶成功顧問｜Customer Success Manager",
-      "company": "Omnichat",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/Omnichat/jobs/27533",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "customer_success"
       ],
       "priority_company": false
     },
@@ -235,7 +314,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/jubohealth/jobs/46909",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "community"
@@ -248,7 +327,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/jubohealth/jobs/48861",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -261,7 +340,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/witsper/jobs/49146",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -274,7 +353,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/prohallmarks/jobs/36510",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "community"
@@ -287,7 +366,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/51008",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -300,33 +379,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/ao-inc/jobs/49180",
       "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "資深AI產品經理 | Senior Product Manager, AI",
-      "company": "Omnichat",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/Omnichat/jobs/51304",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "資深產品經理 | Senior Product Manager",
-      "company": "Omnichat",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/Omnichat/jobs/31299",
-      "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -339,7 +392,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/dentaltw/jobs/10458",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -352,7 +405,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/8Interactive/jobs/51532",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -365,7 +418,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/7ELEVEn/jobs/43726",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -378,7 +431,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ONElab/jobs/48548",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -391,7 +444,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ONElab/jobs/48550",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -404,7 +457,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/34506",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -417,7 +470,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/34875",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -430,7 +483,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/34927",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -443,7 +496,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/34928",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "hr_people"
@@ -456,7 +509,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/homeplus-net-tw/jobs/48381",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -469,7 +522,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Cathay-Financial-Holding/jobs/19828",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -482,7 +535,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/Sunnyfounder/jobs/49459",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -495,7 +548,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/PERFECTcorp/jobs/39006",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -508,7 +561,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/OakMega/jobs/19685",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -521,7 +574,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/OakMega/jobs/7406",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -534,7 +587,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/skstaiwan/jobs/46038",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -547,7 +600,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/DrRight/jobs/44291",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -560,7 +613,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/zerone/jobs/35986",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -573,7 +626,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47103",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -586,7 +639,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47134",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design"
@@ -599,7 +652,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47140",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -613,7 +666,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/46991",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
@@ -626,7 +679,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/43797",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "customer_success"
@@ -639,7 +692,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/j-mart/jobs/50391",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "learning_design",
@@ -653,88 +706,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/pic-net/jobs/48891",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 3,
       "keyword_groups": [
         "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "LumineOne AI 產品團隊(PG/SA/客戶經理)",
-      "company": "統一資訊股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/pic-net/jobs/47706",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "數位轉型客戶經理",
-      "company": "統一資訊股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/pic-net/jobs/47709",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "數位媒體業務專員(AE)｜RMN零售整合行銷的客戶成功推手",
-      "company": "統一資訊股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/pic-net/jobs/47708",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "[專案部]  軟體專案經理 (Software PM)~加入Ai3，成為主導專案的關鍵角色",
-      "company": "人工智能股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/8d8a33fc/jobs/47376",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "品牌行銷部_產品經理",
-      "company": "德克士脆皮炸雞_台灣頂巧餐飲事業",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/dicos/jobs/50407",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "[人資部]HR專員(招募為主/訓練+員工關係為輔)~歡迎加入有溫度/主管同事好相處的公司，運用AI工具發揮你的影響力~",
-      "company": "人工智能股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/8d8a33fc/jobs/47385",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 3,
-      "keyword_groups": [
-        "hr_people"
       ],
       "priority_company": false
     },
@@ -767,12 +742,51 @@
       "priority_company": false
     },
     {
+      "title": "AI-Augmented Product Manager",
+      "company": "25sprout 新芽網路",
+      "location": "臺北市",
+      "url": "https://www.yourator.co/companies/25sprout/jobs/49267",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 2,
+      "keyword_groups": [
+        "edtech_pm"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "【高雄】人資管理師",
+      "company": "United Orthopedic Corporation",
+      "location": "高雄市",
+      "url": "https://www.yourator.co/companies/unitedorthopedic/jobs/49113",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 2,
+      "keyword_groups": [
+        "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
+      "title": "【新竹】人資管理師",
+      "company": "United Orthopedic Corporation",
+      "location": "新竹市",
+      "url": "https://www.yourator.co/companies/unitedorthopedic/jobs/49115",
+      "source": "yourator",
+      "date": "2026-12-26",
+      "fit_score": 2,
+      "keyword_groups": [
+        "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
       "title": "[Brand] Product Manager",
       "company": "WONDERLAND",
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/47691",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -785,7 +799,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/48375",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -798,7 +812,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/WONDERLAND/jobs/49483",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -811,7 +825,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/HardCoreTechnology/jobs/49676",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -824,7 +838,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/jkopay/jobs/50357",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -837,7 +851,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/chailease/jobs/48603",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -850,7 +864,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/linkst/jobs/46725",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -863,7 +877,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/chailease/jobs/48608",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -876,7 +890,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/ao-inc/jobs/49250",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -889,7 +903,7 @@
       "location": "新北市",
       "url": "https://www.yourator.co/companies/ao-inc/jobs/49252",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -902,7 +916,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PicCollage/jobs/42000",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -915,7 +929,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/51104",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -928,7 +942,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/51106",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -941,7 +955,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/51103",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -954,7 +968,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/50953",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -967,7 +981,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/50987",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -980,7 +994,7 @@
       "location": "新竹縣",
       "url": "https://www.yourator.co/companies/Ingrasys/jobs/51017",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -993,7 +1007,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ONElab/jobs/48549",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1006,7 +1020,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ONElab/jobs/48545",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "learning_design"
@@ -1019,7 +1033,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/homeplus-net-tw/jobs/48416",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1032,7 +1046,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/skstaiwan/jobs/38355",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1045,7 +1059,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47210",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1058,7 +1072,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/48376",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1071,7 +1085,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/25878",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1084,7 +1098,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/PressPlay/jobs/29241",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1097,7 +1111,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/qantech/jobs/47327",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
@@ -1110,7 +1124,7 @@
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50852",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1123,7 +1137,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50851",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1136,7 +1150,7 @@
       "location": "高雄市",
       "url": "https://www.yourator.co/companies/hourloop/jobs/50853",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "edtech_pm"
@@ -1149,7 +1163,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/shinybrands/jobs/48756",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "hr_people"
@@ -1162,36 +1176,10 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/ogilvy/jobs/36912",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 2,
       "keyword_groups": [
         "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "我是大衛 - Account Manager 業務經理",
-      "company": "奧美整合行銷傳播集團",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/ogilvy/jobs/36924",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 2,
-      "keyword_groups": [
-        "customer_success"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "執行企劃 / Account Executive",
-      "company": "格威博報堂集團_艾斯傳媒行銷股份有限公司",
-      "location": "臺北市",
-      "url": "https://www.yourator.co/companies/ucgroup/jobs/47725",
-      "source": "yourator",
-      "date": "2026-12-25",
-      "fit_score": 2,
-      "keyword_groups": [
-        "community"
       ],
       "priority_company": false
     },
@@ -1303,20 +1291,6 @@
       "title": "Community & Belonging Partner",
       "company": "gitlab",
       "location": "Remote",
-      "url": "https://job-boards.greenhouse.io/gitlab/jobs/8974434002",
-      "source": "greenhouse:gitlab",
-      "date": "2026-12-22",
-      "fit_score": 1,
-      "keyword_groups": [
-        "learning_design",
-        "hr_people"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Community & Belonging Partner",
-      "company": "gitlab",
-      "location": "Remote",
       "url": "https://job-boards.greenhouse.io/gitlab/jobs/8974387002",
       "source": "greenhouse:gitlab",
       "date": "2026-12-22",
@@ -1342,12 +1316,26 @@
       "priority_company": false
     },
     {
+      "title": "Community & Belonging Partner",
+      "company": "gitlab",
+      "location": "Remote",
+      "url": "https://job-boards.greenhouse.io/gitlab/jobs/8974434002",
+      "source": "greenhouse:gitlab",
+      "date": "2026-12-22",
+      "fit_score": 1,
+      "keyword_groups": [
+        "learning_design",
+        "hr_people"
+      ],
+      "priority_company": false
+    },
+    {
       "title": "Staff / Principal Global Business Partner (HRBP)",
       "company": "台灣美光 Micron Taiwan",
       "location": "臺中市",
       "url": "https://www.yourator.co/companies/micron/jobs/51282",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 1,
       "keyword_groups": [
         "hr_people"
@@ -1360,7 +1348,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47070",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 1,
       "keyword_groups": [
         "hr_people"
@@ -1373,7 +1361,7 @@
       "location": "臺北市",
       "url": "https://www.yourator.co/companies/compal/jobs/47030",
       "source": "yourator",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "fit_score": 1,
       "keyword_groups": [
         "hr_people"
@@ -1494,19 +1482,6 @@
       "fit_score": 0,
       "keyword_groups": [
         "edtech_pm"
-      ],
-      "priority_company": false
-    },
-    {
-      "title": "Account Manager (Meta Ads)",
-      "company": "Forge HQ",
-      "location": "Worldwide",
-      "url": "https://himalayas.app/companies/forge-hq/jobs/account-manager-meta-ads",
-      "source": "himalayas",
-      "date": "2026-12-24",
-      "fit_score": 0,
-      "keyword_groups": [
-        "customer_success"
       ],
       "priority_company": false
     }
