@@ -17,6 +17,13 @@ export default defineConfig({
   // other language (see integrations/validate-translations.mjs).
   integrations: [validateTranslations()],
 
+  // The bare tag index has no page of its own (only /tag/<name>/ exist), so
+  // send it to the posts index, where tags are browsable, instead of a 404.
+  redirects: {
+    "/tag": "/posts/",
+    "/en/tag": "/en/posts/",
+  },
+
   // Bilingual routing.
   // - zh-TW is the default locale and is served WITHOUT a prefix (at "/").
   // - en is the secondary locale and is served under "/en/".
