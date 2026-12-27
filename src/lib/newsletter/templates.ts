@@ -191,7 +191,7 @@ ${footerHtml}
 }
 
 /** A link styled as a button, in a table so Outlook honours the background. */
-function button(href: string, label: string, small = false): string {
+export function button(href: string, label: string, small = false): string {
   const padding = small ? `${SPACE[2]} ${SPACE[5]}` : `${SPACE[4]} ${SPACE[8]}`;
   const margin = small ? SPACE[6] : SPACE[8];
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${margin} 0;">

@@ -468,6 +468,24 @@ preferences forms. Nothing is weakened: this endpoint's real defence is RSA
 signature verification against the SNS signing certificate, which an `Origin`
 header could never provide, and it holds a session for nobody.
 
+### Journey map emails
+
+`POST /api/map-email/send` emails someone their map from
+app.studiounfolding.cc (repo `journey-map`), with one optional reminder 5 days
+later. The code is in `src/lib/map-email/`; the emailed links open
+`/map-email/`. It uses the newsletter's SES, Turnstile and `SESSION_SECRET`
+secrets, and needs migration `0010_add_map_emails` applied before it can send:
+
+```
+npx wrangler d1 migrations apply newsletter-db --remote
+```
+
+How people answered the reminder:
+
+```
+npx wrangler d1 execute newsletter-db --remote --command "SELECT answer, count(*) FROM map_emails WHERE reminder = 'sent' GROUP BY answer;"
+```
+
 ### Splitting the newsletter out of job-tracker-db
 
 A one-time move, needed once per environment. The newsletter's four tables

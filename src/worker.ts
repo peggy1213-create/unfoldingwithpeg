@@ -1,5 +1,6 @@
 import { handle } from "@astrojs/cloudflare/handler";
 import { runAdminEmailTick } from "./lib/admin/tick";
+import { runMapEmailTick } from "./lib/map-email/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
 
@@ -168,6 +169,19 @@ export default {
         })
         .catch((err) => {
           console.error("[admin] tick threw", err);
+        }),
+    );
+
+    // Reminders for maps emailed from app.studiounfolding.cc.
+    ctx.waitUntil(
+      runMapEmailTick(env)
+        .then((result) => {
+          if (result.claimed) {
+            console.log(`[map-email] tick ${JSON.stringify(result)}`);
+          }
+        })
+        .catch((err) => {
+          console.error("[map-email] tick threw", err);
         }),
     );
   },
