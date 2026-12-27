@@ -438,3 +438,50 @@ export const inquiries = sqliteTable(
   },
   (table) => [index("inquiries_created").on(table.created_at)],
 );
+
+// ===========================================================================
+// Journey map emails
+// ===========================================================================
+//
+// "Send me this map" on app.studiounfolding.cc (repo journey-map). One row per
+// map emailed; see src/lib/map-email/. The picture itself is never stored.
+//
+// `email`, `topic` and `step` are kept only while a reminder is waiting to go
+// out, and cleared once it is sent or cancelled. After 30 days `token` and
+// `email_key` go too, which leaves an anonymous row: dates, language, answer.
+
+export const mapEmails = sqliteTable(
+  "map_emails",
+  {
+    id: text("id").primaryKey(),
+    // In the emailed links that cancel the reminder or answer it.
+    token: text("token").unique(),
+    email: text("email"),
+    // Keyed hashes of the address and the sender's IP, for the daily limits.
+    // `ip_key` is cleared after a day.
+    email_key: text("email_key"),
+    ip_key: text("ip_key"),
+    lang: text("lang", { enum: ["zh-TW", "en"] }).notNull(),
+    topic: text("topic"),
+    step: text("step"),
+    // "none" when the reminder box was not ticked.
+    reminder: text("reminder", {
+      enum: ["none", "scheduled", "sending", "sent", "failed", "canceled"],
+    }).notNull(),
+    remind_at: text("remind_at"),
+    answer: text("answer", { enum: ["tried", "partly", "not_yet"] }),
+    created_at: text("created_at").notNull(),
+    updated_at: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("map_emails_reminder").on(table.reminder, table.remind_at),
+    index("map_emails_created").on(table.created_at),
+  ],
+);
+
+// Addresses that must never get a map email again: someone asked, or the
+// address bounced or complained. Only the keyed hash, not the address.
+export const mapEmailBlocks = sqliteTable("map_email_blocks", {
+  email_key: text("email_key").primaryKey(),
+  created_at: text("created_at").notNull(),
+});

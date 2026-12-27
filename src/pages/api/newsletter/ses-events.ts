@@ -6,6 +6,7 @@ import {
   recordEmailEvent,
   suppressByEmail,
 } from "../../../lib/newsletter/queries";
+import { blockAddress } from "../../../lib/map-email/queries";
 import {
   interpretSesNotification,
   verifySnsSignature,
@@ -101,6 +102,7 @@ export const POST: APIRoute = async ({ request }) => {
   for (const { email, status } of action.suppress) {
     try {
       await suppressByEmail(db, email, status);
+      await blockAddress(db, email);
     } catch (err) {
       console.error(`[newsletter] suppression failed for a recipient`, err);
     }

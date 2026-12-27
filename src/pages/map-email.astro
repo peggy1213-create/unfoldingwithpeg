@@ -1,0 +1,93 @@
+---
+/**
+ * Where the links in a journey map email lead: cancel the reminder, refuse
+ * further mail, or (with ?a=) answer the reminder's question.
+ *
+ * Opening it changes nothing, because mail apps open links to check them. The
+ * buttons post back here. An answer posts itself, so it takes one tap.
+ */
+export const prerender = false;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getNewsletterDb } from "../db";
+import { ANSWERS, blockByToken, cancelReminder, getByToken, saveAnswer, type Answer } from "../lib/map-email/queries";
+import { ANSWER_TEXT, mapStrings } from "../lib/map-email/strings";
+import { isWellFormedToken } from "../lib/newsletter/tokens";
+
+const token = Astro.url.searchParams.get("token") ?? "";
+const db = getNewsletterDb();
+
+let done: "canceled" | "blocked" | null = null;
+let answered: Answer | null = null;
+let row = isWellFormedToken(token) ? await getByToken(db, token) : null;
+
+if (row && Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const answer = ANSWERS.find((value) => value === form.get("answer"));
+  if (form.get("action") === "cancel") {
+    await cancelReminder(db, token);
+    done = "canceled";
+  } else if (form.get("action") === "block") {
+    await blockByToken(db, token);
+    done = "blocked";
+  } else if (answer && (await saveAnswer(db, token, answer))) {
+    answered = answer;
+  }
+  row = await getByToken(db, token);
+}
+
+const lang = row?.lang ?? "zh-TW";
+const t = mapStrings(lang);
+const picked = ANSWERS.find((value) => value === Astro.url.searchParams.get("a"));
+const asking = row?.reminder === "sent" && picked !== undefined && !done;
+const heading = !row ? t.invalidHeading : asking ? t.answerHeading : t.manageHeading;
+const appUrl = `https://app.studiounfolding.cc/${lang === "en" ? "?lang=en" : ""}`;
+---
+
+<BaseLayout lang={lang} title={heading} description={heading} noindex noLocalePair>
+  <div class="wrap nl-status">
+    <h1>{heading}</h1>
+    {!row ? (
+      <p>{t.invalidBody}</p>
+    ) : asking ? (
+      <>
+        {answered && <p role="status">{ANSWER_TEXT[lang][answered].reply}</p>}
+        {!answered && Astro.request.method === "POST" && <p role="alert">{t.answerError}</p>}
+        <form method="POST" class="nl-status__actions" data-send={Astro.request.method === "GET" ? picked : undefined}>
+          {ANSWERS.map((value) => (
+            <button
+              class:list={["uwp-button", { "uwp-button--secondary": value !== (answered ?? picked) }]}
+              name="answer"
+              value={value}
+            >
+              {ANSWER_TEXT[lang][value].label}
+            </button>
+          ))}
+        </form>
+      </>
+    ) : done ? (
+      <p role="status">{t[done]}</p>
+    ) : (
+      <>
+        {row.reminder === "canceled" && <p>{t.canceled}</p>}
+        {row.reminder === "scheduled" && (
+          <form method="POST">
+            <p>{t.cancelBody}</p>
+            <button class="uwp-button uwp-button--secondary" name="action" value="cancel">{t.cancelButton}</button>
+            <hr />
+          </form>
+        )}
+        <form method="POST">
+          <p>{t.blockBody}</p>
+          <button class="uwp-button uwp-button--secondary" name="action" value="block">{t.blockButton}</button>
+        </form>
+      </>
+    )}
+    <p class="nl-status__home"><a class="uwp-link" href={appUrl}>{t.backToApp}</a></p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("form[data-send]");
+  form?.requestSubmit(form.querySelector(`button[value="${form.dataset.send}"]`));
+</script>

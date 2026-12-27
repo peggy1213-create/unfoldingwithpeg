@@ -25,7 +25,7 @@ const description =
   <article class="wrap prose-page prose">
     <h1>隱私說明</h1>
     <p class="prose-page__lede">
-      這份說明寫的是實際的狀況，不是樣板。如果你只想知道結論：我只保存寄電子報與回覆你的詢問所必需的資料，不做追蹤，也不分享給第三方。
+      這份說明寫的是實際的狀況，不是樣板。如果你只想知道結論：我只保存寄電子報、寄展開圖提醒與回覆你的詢問所必需的資料，不做追蹤，也不分享給第三方。
     </p>
 
     <h2>電子報訂閱</h2>
@@ -57,6 +57,21 @@ const description =
     <p>
       這些資料只用來回覆你這次的詢問，不會用在其他用途。表單上有一個選填的勾選框，只有你勾選了，我才會把你的電子郵件用於訂閱電子報：我會寄一封確認信給你，點擊確認後才算訂閱，之後適用上方「電子報訂閱」的說明。沒勾選就不會加入名單。每一則詢問會同時以電子郵件寄到我的信箱（透過 Amazon SES 寄出），並存在 Cloudflare D1 作為備份。送出後你也會收到一封自動回覆信，確認我已收到（同樣透過 Amazon SES 寄出，內容包含你寫的訊息）。詢問處理完畢、不再需要後我會刪除；想提早刪除，寄信到
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a> 告訴我即可。
+    </p>
+
+    <h2 id="journey-map">寄學習展開圖給自己</h2>
+    <p>
+      在 <a href="https://app.studiounfolding.cc/">app.studiounfolding.cc</a> 作答時，你的答案只留在你自己的瀏覽器裡。只有當你填了 email 並按下「寄給我」，展開圖的圖片、你的主題和你寫下的小行動才會送到我這裡，並透過 Amazon SES 寄給你。圖片寄出後不會保存。
+    </p>
+    <ul>
+      <li><strong>沒有勾選提醒</strong>：我不會保存你的 email、主題和小行動。</li>
+      <li><strong>勾選了 5 天後的提醒</strong>：我會把這三項存在 Cloudflare D1，提醒寄出或取消後就清除。</li>
+      <li><strong>避免有人拿別人的 email 亂寄</strong>：我會保存 email 的加密雜湊值 30 天，以及 IP 位址的加密雜湊值大約 1 天，用來限制每天的寄送次數。</li>
+      <li><strong>回答了提醒信的問題</strong>：我會保存你選的答案。30 天後，它就無法再連回你的 email。</li>
+      <li><strong>勾選了電子報</strong>：信裡會附上確認連結，點了才算訂閱，並適用上方「電子報訂閱」的說明。</li>
+    </ul>
+    <p>
+      每封信的最下方都有連結，可以取消提醒，或讓這個 email 不再收到展開圖的信。選擇不再收到後，我只會留下 email 的加密雜湊值，用來記得不要再寄。
     </p>
 
     {RESOURCES_PUBLIC && (

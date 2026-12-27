@@ -34,6 +34,8 @@ export interface OutboundEmail {
    * "Peggy｜unfolding with Peg"); one-off mail such as inquiry replies overrides it.
    */
   fromName?: string;
+  /** A JPEG shown inside the message, as `<img src="cid:ID">`. */
+  inlineImage?: { id: string; fileName: string; base64: string };
 }
 
 export interface SendResult {
@@ -134,6 +136,18 @@ export class SesMailer implements Mailer {
           // field is simply absent from the request rather than sent empty.
           Headers: email.unsubscribeUrl
             ? unsubscribeHeaders(email.unsubscribeUrl)
+            : undefined,
+          Attachments: email.inlineImage
+            ? [
+                {
+                  FileName: email.inlineImage.fileName,
+                  ContentType: "image/jpeg",
+                  ContentDisposition: "INLINE",
+                  ContentId: email.inlineImage.id,
+                  ContentTransferEncoding: "BASE64",
+                  RawContent: email.inlineImage.base64,
+                },
+              ]
             : undefined,
         },
       },
