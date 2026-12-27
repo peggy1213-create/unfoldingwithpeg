@@ -19,7 +19,7 @@ const APP_ORIGINS = [
 ];
 
 /** The same limits as TOPIC_MAX_LENGTH and CUSTOM_STEP_MAX_LENGTH in journey-map. */
-const MAX_TOPIC = 30;
+const MAX_TOPIC = 80;
 const MAX_STEP = 60;
 /** About 1.1 MB of picture, once decoded. The app's are well below that. */
 const MAX_IMAGE = 1_500_000;
