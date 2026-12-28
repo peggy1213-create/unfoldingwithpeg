@@ -426,7 +426,7 @@ export const inquiries = sqliteTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     organization: text("organization"),
-    // learning-design | facilitation | edtech | other
+    // learning-design | facilitation | edtech | platform-dev | other
     topic: text("topic").notNull(),
     message: text("message").notNull(),
     lang: text("lang").notNull(),
