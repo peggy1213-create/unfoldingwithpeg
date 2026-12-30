@@ -57,7 +57,7 @@ const allProblems: Problem[] = [
   {
     id: "not-applied",
     label: {
-      "zh-TW": "上完課，回到工作卻沒有用出來",
+      "zh-TW": "上完課，回到工作卻無法應用",
       en: "People finish the course but don't use it at work",
     },
     matches: [

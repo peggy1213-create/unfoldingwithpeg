@@ -48,8 +48,11 @@ const TOC_LIMIT = 6;
 
   {
     problems.length > 0 && (
-      <section class="finder" aria-labelledby="finder-title">
-        <h2 id="finder-title">{t.finder}</h2>
+      <details class="finder" open>
+        <summary>
+          <h2 id="finder-title">{t.finder}</h2>
+          <span class="finder__picked" id="finder-picked"></span>
+        </summary>
         <p class="finder__hint">{t.finderHint}</p>
         <div class="finder__options" role="group" aria-labelledby="finder-title">
           {problems.map((p) => (
@@ -79,7 +82,7 @@ const TOC_LIMIT = 6;
             </div>
           ))}
         </div>
-      </section>
+      </details>
     )
   }
 
@@ -173,6 +176,10 @@ const TOC_LIMIT = 6;
     filterBtns.forEach((b) =>
       b.setAttribute("aria-pressed", String(!problem && b.dataset.filter === current)),
     );
+    // Shown while the finder is closed, to explain why the cards are filtered.
+    const label = document.getElementById("finder-picked");
+    const active = [...problemBtns].find((b) => b.dataset.problem === problem);
+    if (label) label.textContent = active ? active.textContent.trim() : "";
     // The result already links to its theories, so the contents list steps aside.
     if (tocNav) tocNav.hidden = Boolean(picked);
     let shown = 0;
@@ -272,9 +279,38 @@ const TOC_LIMIT = 6;
     font-family: var(--uwp-font-display);
     font-size: var(--uwp-text-xl);
     font-weight: var(--uwp-weight-heading);
-    margin: 0 0 var(--uwp-space-1);
+    margin: 0;
   }
-  .finder__hint { color: var(--uwp-color-text-muted); margin: 0 0 var(--uwp-space-4); }
+  .finder summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--uwp-space-3);
+    position: relative;
+    padding-inline-end: var(--uwp-space-8);
+    border-radius: var(--uwp-radius-sm);
+    list-style: none;
+    cursor: pointer;
+  }
+  .finder summary::-webkit-details-marker { display: none; }
+  .finder summary::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--uwp-space-1);
+    top: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform var(--uwp-transition);
+  }
+  .finder[open] summary::after { transform: translateY(-30%) rotate(225deg); }
+  .finder summary:hover { color: var(--uwp-color-accent-emphasis); }
+  .finder summary:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+  .finder__picked { font-size: var(--uwp-text-sm); color: var(--uwp-color-text-muted); }
+  .finder[open] .finder__picked { display: none; }
+  .finder__hint { color: var(--uwp-color-text-muted); margin: var(--uwp-space-1) 0 var(--uwp-space-4); }
   .finder__options {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
