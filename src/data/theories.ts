@@ -199,7 +199,7 @@ const allTheories: Theory[] = [
     },
     inPractice: {
       "zh-TW":
-        "遇到「員工沒有照做」時先診斷：是不會（能力）、沒條件做（機會，例如流程或工具卡住），還是不想做（動機）？只有第一種需要上課。",
+        "遇到「員工沒有照做」時先診斷：是不會（能力）、沒條件做（機會，例如流程或工具造成阻礙），還是不想做（動機）？只有第一種需要上課。",
       en: "When people are not doing the thing, diagnose first. Is it \"cannot\" (capability), \"no room to\" (opportunity, such as a process or tool in the way) or \"will not\" (motivation)? Only the first one calls for training.",
     },
     caveat: {

@@ -72,7 +72,7 @@ const allProblems: Problem[] = [
       {
         id: "com-b",
         why: {
-          "zh-TW": "找出卡住的是能力、機會還是動機，再決定怎麼介入",
+          "zh-TW": "找出阻礙來自能力、機會還是動機，再決定怎麼介入",
           en: "Find out whether capability, opportunity or motivation is the block before choosing what to do.",
         },
       },
@@ -171,7 +171,7 @@ const allProblems: Problem[] = [
       {
         id: "cognitive-load",
         why: {
-          "zh-TW": "先給範例，再要求獨立完成，新手比較不會一開始就卡住",
+          "zh-TW": "先給範例，再要求獨立完成，減少新手一開始遇到的阻礙",
           en: "Show worked examples before independent tasks, so novices do not get stuck at the start.",
         },
       },
