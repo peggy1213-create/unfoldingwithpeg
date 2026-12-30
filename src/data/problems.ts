@@ -1,7 +1,8 @@
 /**
  * Problem finder on /resources/theories/ and /en/resources/theories/.
  *
- * Each problem is phrased the way a training or HR person would say it, and
+ * Every problem and `why` speaks to the person planning the training, never to
+ * the learner. Each problem is phrased the way that person would say it, and
  * points to the theories that help, most useful first. `why` is one sentence
  * on what that theory contributes to this particular problem; the full
  * explanation stays in theories.ts.
@@ -57,8 +58,8 @@ const allProblems: Problem[] = [
   {
     id: "not-applied",
     label: {
-      "zh-TW": "上完課，回到工作卻無法應用",
-      en: "People finish the course but don't use it at work",
+      "zh-TW": "課上完了，大家回到工作卻無法應用",
+      en: "People finish my course but don't use it at work",
     },
     matches: [
       {
@@ -87,8 +88,8 @@ const allProblems: Problem[] = [
   {
     id: "forgetting",
     label: {
-      "zh-TW": "學過的內容很快就忘了",
-      en: "People forget what they learned",
+      "zh-TW": "教過的內容，大家很快就忘了",
+      en: "People soon forget what I taught",
     },
     matches: [
       {
@@ -103,8 +104,8 @@ const allProblems: Problem[] = [
   {
     id: "overload",
     label: {
-      "zh-TW": "內容太多，吸收不了",
-      en: "There is too much content to take in",
+      "zh-TW": "要教的內容太多，怕大家吸收不了",
+      en: "I have too much content for people to take in",
     },
     matches: [
       {
@@ -126,8 +127,8 @@ const allProblems: Problem[] = [
   {
     id: "low-engagement",
     label: {
-      "zh-TW": "提不起勁，不太想參與",
-      en: "Learners are not motivated to take part",
+      "zh-TW": "大家提不起勁，不太想參與",
+      en: "People are not motivated to take part",
     },
     matches: [
       {
@@ -156,8 +157,8 @@ const allProblems: Problem[] = [
   {
     id: "low-confidence",
     label: {
-      "zh-TW": "覺得自己做不到，不敢嘗試",
-      en: "Learners don't believe they can do it",
+      "zh-TW": "大家覺得自己做不到，不敢嘗試",
+      en: "People don't believe they can do it",
     },
     matches: [
       {
@@ -179,22 +180,22 @@ const allProblems: Problem[] = [
   {
     id: "not-starting",
     label: {
-      "zh-TW": "有心想改變，卻一直沒有行動",
+      "zh-TW": "大家有心想改變，卻一直沒有行動",
       en: "People want to change but never get started",
     },
     matches: [
       {
         id: "implementation-intentions",
         why: {
-          "zh-TW": "把目標改寫成「如果遇到某個情境，我就做某件事」",
-          en: "Turn the goal into an if-then plan tied to a specific situation.",
+          "zh-TW": "請大家把目標改寫成「如果遇到某個情境，我就做某件事」",
+          en: "Have people turn their goal into an if-then plan tied to a specific situation.",
         },
       },
       {
         id: "woop",
         why: {
-          "zh-TW": "先找出自己心裡最可能擋路的障礙，再替它準備對策",
-          en: "Name the inner obstacle most likely to get in the way, then plan for it.",
+          "zh-TW": "帶大家找出自己心裡最可能擋路的障礙，再準備對策",
+          en: "Help people name the inner obstacle most likely to get in their way, then plan for it.",
         },
       },
     ],
