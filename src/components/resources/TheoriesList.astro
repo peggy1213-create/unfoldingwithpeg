@@ -1,5 +1,6 @@
 ---
 import { theories, type Lang } from "../../data/theories";
+import { problems } from "../../data/problems";
 
 interface Props {
   lang: Lang;
@@ -28,6 +29,12 @@ const t = {
   jump: zh ? "本頁內容" : "On this page",
   more: zh ? "顯示更多" : "See more",
   less: zh ? "收合" : "See less",
+  finder: zh ? "你遇到什麼問題？" : "What problem are you facing?",
+  finderHint: zh
+    ? "選一個最接近的情況，看看哪些理論幫得上忙。"
+    : "Pick the closest one to see which theories can help.",
+  results: zh ? "可以從這裡開始" : "Where to start",
+  clear: zh ? "清除，顯示全部理論" : "Clear and show all theories",
 };
 // Collapsed table of contents shows at most this many chips.
 const TOC_LIMIT = 6;
@@ -38,6 +45,43 @@ const TOC_LIMIT = 6;
   <header class="theories-page__head">
     <h1>{t.title}</h1>
   </header>
+
+  {
+    problems.length > 0 && (
+      <section class="finder" aria-labelledby="finder-title">
+        <h2 id="finder-title">{t.finder}</h2>
+        <p class="finder__hint">{t.finderHint}</p>
+        <div class="finder__options" role="group" aria-labelledby="finder-title">
+          {problems.map((p) => (
+            <button type="button" class="finder__option" data-problem={p.id} aria-pressed="false">
+              {p.label[lang]}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {problems.map((p) => (
+            <div
+              class="finder__result"
+              data-result={p.id}
+              data-theories={p.matches.map((m) => m.theory.id).join(" ")}
+              hidden
+            >
+              <h3>{t.results}</h3>
+              <ol>
+                {p.matches.map((m) => (
+                  <li>
+                    <a class="uwp-link" href={`#${m.theory.id}`}>{m.theory.name[lang]}</a>
+                    <p>{m.why[lang]}</p>
+                  </li>
+                ))}
+              </ol>
+              <button type="button" class="toc-more finder__clear">{t.clear}</button>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <div class="theories-page__filters" role="group" aria-label={t.filter}>
     <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{t.all}</button>
@@ -107,14 +151,30 @@ const TOC_LIMIT = 6;
   const articles = document.querySelectorAll(".theory");
   const tocItems = document.querySelectorAll(".theories-page__toc li");
   const moreBtn = document.getElementById("toc-more");
+  const tocNav = document.querySelector(".theories-page__toc");
+  const problemBtns = document.querySelectorAll(".finder__option");
+  const results = document.querySelectorAll(".finder__result");
+  // An area filter or a problem is active, never both.
   let current = "all";
+  let problem = null;
   let expanded = false;
 
   const render = () => {
     const match = (el) => current === "all" || el.dataset.area === current;
+    const result = [...results].find((el) => el.dataset.result === problem);
+    const picked = result ? result.dataset.theories.split(" ") : null;
     articles.forEach((el) => {
-      el.hidden = !match(el);
+      el.hidden = picked ? !picked.includes(el.id) : !match(el);
     });
+    results.forEach((el) => {
+      el.hidden = el !== result;
+    });
+    problemBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.problem === problem)));
+    filterBtns.forEach((b) =>
+      b.setAttribute("aria-pressed", String(!problem && b.dataset.filter === current)),
+    );
+    // The result already links to its theories, so the contents list steps aside.
+    if (tocNav) tocNav.hidden = Boolean(picked);
     let shown = 0;
     let total = 0;
     tocItems.forEach((el) => {
@@ -134,17 +194,47 @@ const TOC_LIMIT = 6;
     }
   };
 
+  // Keep the chosen problem in the address so the view can be shared.
+  const setProblem = (id) => {
+    problem = id;
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("problem", id);
+    else url.searchParams.delete("problem");
+    url.hash = "";
+    window.history.replaceState(window.history.state, "", url);
+    render();
+  };
+
   filterBtns.forEach((b) => {
     b.addEventListener("click", () => {
       current = b.dataset.filter;
-      filterBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      render();
+      setProblem(null);
+    });
+  });
+  problemBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      current = "all";
+      setProblem(b.dataset.problem === problem ? null : b.dataset.problem);
+    });
+  });
+  document.querySelectorAll(".finder__clear").forEach((b) => {
+    b.addEventListener("click", () => {
+      const origin = [...problemBtns].find((x) => x.dataset.problem === problem);
+      setProblem(null);
+      // This button has just been hidden; keep keyboard focus in the finder.
+      origin?.focus();
     });
   });
   moreBtn?.addEventListener("click", () => {
     expanded = !expanded;
     render();
   });
+
+  const linked = new URLSearchParams(window.location.search).get("problem");
+  if ([...problemBtns].some((b) => b.dataset.problem === linked)) {
+    problem = linked;
+    render();
+  }
 </script>
 
 <script>
@@ -171,6 +261,58 @@ const TOC_LIMIT = 6;
     font-weight: var(--uwp-weight-heading);
     margin: 0 0 var(--uwp-space-6);
   }
+  .finder {
+    margin-bottom: var(--uwp-space-10);
+    padding: var(--uwp-space-6);
+    background: var(--uwp-color-surface);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-lg);
+  }
+  .finder h2 {
+    font-family: var(--uwp-font-display);
+    font-size: var(--uwp-text-xl);
+    font-weight: var(--uwp-weight-heading);
+    margin: 0 0 var(--uwp-space-1);
+  }
+  .finder__hint { color: var(--uwp-color-text-muted); margin: 0 0 var(--uwp-space-4); }
+  .finder__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--uwp-space-2);
+  }
+  .finder__option {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    padding: var(--uwp-space-3) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md);
+    cursor: pointer;
+  }
+  .finder__option:hover { border-color: var(--uwp-color-accent-emphasis); }
+  .finder__option:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+  .finder__option[aria-pressed="true"] {
+    background: var(--uwp-color-accent-soft);
+    border-color: var(--uwp-color-accent-emphasis);
+    color: var(--uwp-color-accent-soft-text);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .finder__result {
+    margin-top: var(--uwp-space-5);
+    padding-top: var(--uwp-space-5);
+    border-top: 1px solid var(--uwp-color-border);
+  }
+  .finder__result[hidden] { display: none; }
+  .finder__result h3 { font-size: var(--uwp-text-base); margin: 0 0 var(--uwp-space-3); }
+  .finder__result ol {
+    display: grid;
+    gap: var(--uwp-space-3);
+    margin: 0;
+    padding-inline-start: var(--uwp-space-5);
+  }
+  .finder__result p { margin: var(--uwp-space-1) 0 0; }
   .theories-page__filters {
     display: flex;
     flex-wrap: wrap;
