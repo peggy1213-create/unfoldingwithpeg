@@ -1,7 +1,7 @@
 /**
  * Problem finder on /resources/theories/ and /en/resources/theories/.
  *
- * Every problem and `why` speaks to the person planning the training, never to
+ * Every problem and `why` speaks to the person designing the learning, never to
  * the learner. Each problem is phrased the way that person would say it, and
  * points to the theories that help, most useful first. `why` is one sentence
  * on what that theory contributes to this particular problem; the full
@@ -33,17 +33,17 @@ interface Problem {
 
 const allProblems: Problem[] = [
   {
-    id: "is-it-training",
+    id: "is-a-course-right",
     label: {
-      "zh-TW": "被要求開課，但不確定培訓能不能解決問題",
-      en: "I was asked to run a training, but I'm not sure training is the answer",
+      "zh-TW": "被要求開課，但不確定上課能不能解決問題",
+      en: "I was asked to run a course, but I'm not sure a course is the answer",
     },
     matches: [
       {
         id: "com-b",
         why: {
           "zh-TW": "先分辨是不會、沒條件做，還是不想做，只有「不會」需要上課",
-          en: "Sort out whether people cannot, have no room to, or will not. Only \"cannot\" calls for training.",
+          en: "Sort out whether people cannot, have no room to, or will not. Only \"cannot\" calls for a course.",
         },
       },
       {
@@ -203,8 +203,8 @@ const allProblems: Problem[] = [
   {
     id: "prove-impact",
     label: {
-      "zh-TW": "除了滿意度，說不清楚培訓有沒有效",
-      en: "Beyond satisfaction scores, I can't show whether training worked",
+      "zh-TW": "除了滿意度，說不清楚學習有沒有成效",
+      en: "Beyond satisfaction scores, I can't show whether people learned",
     },
     matches: [
       {
