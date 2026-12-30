@@ -74,7 +74,7 @@ const allTheories: Theory[] = [
     area: { "zh-TW": "成效評估", en: "Evaluation" },
     idea: {
       "zh-TW":
-        "把培訓證據分成八個層級，越往上越能證明學習真的遷移到工作上。出席、參與活動、學員滿意度被明確標為不足以證明學習；知識、決策能力、任務能力被拆開，最上面才是工作中的實際應用與其影響。",
+        "把學習成效的證據分成八個層級，越往上越能證明學習真的遷移到工作上。出席、參與活動、學員滿意度被明確標為不足以證明學習；知識、決策能力、任務能力被拆開，最上面才是工作中的實際應用與其影響。",
       en: "Eight tiers of evidence, stacked so the strongest proof of transfer sits at the top. Attendance, activity and learner satisfaction are labeled as inadequate on their own. Knowledge, decision-making and task competence are separated, and the top tiers cover real use on the job and its effects.",
     },
     inPractice: {
@@ -199,7 +199,7 @@ const allTheories: Theory[] = [
     },
     inPractice: {
       "zh-TW":
-        "遇到「員工沒有照做」時先診斷：是不會（能力）、沒條件做（機會，例如流程或工具卡住），還是不想做（動機）？只有第一種需要上課。",
+        "遇到「員工沒有照做」時先診斷：是不會（能力）、沒條件做（機會，例如流程或工具造成阻礙），還是不想做（動機）？只有第一種需要上課。",
       en: "When people are not doing the thing, diagnose first. Is it \"cannot\" (capability), \"no room to\" (opportunity, such as a process or tool in the way) or \"will not\" (motivation)? Only the first one calls for training.",
     },
     caveat: {
