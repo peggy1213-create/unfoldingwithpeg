@@ -3,6 +3,7 @@ import { runAdminEmailTick } from "./lib/admin/tick";
 import { runMapEmailTick } from "./lib/map-email/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
+import { devGate } from "./lib/devgate";
 
 /**
  * Custom Cloudflare Worker entrypoint.
@@ -60,30 +61,14 @@ async function fetchWithSnsFixup(
 }
 
 /**
- * Password gate for the whole dev site. Active only where SITE_GATE is set
- * (env.staging in wrangler.jsonc), and fails closed until SITE_PASSWORD has been
- * set with `wrangler secret put SITE_PASSWORD --env staging`. The dev site has
- * none of the live site's Cloudflare Access rules, so without this its private
- * pages would be open to anyone.
+ * Password gate for the whole dev site (see src/lib/devgate.ts): a login form
+ * with a cookie session, with Basic auth still accepted for curl. Active only
+ * where SITE_GATE is set (env.staging in wrangler.jsonc), and fails closed
+ * until SITE_PASSWORD has been set with
+ * `wrangler secret put SITE_PASSWORD --env staging`. The dev site has none of
+ * the live site's Cloudflare Access rules, so without this its private pages
+ * would be open to anyone.
  */
-function gate(request: Request, password: unknown): Response | null {
-  if (typeof password !== "string" || password.length === 0) {
-    return new Response("Dev site password is not set.", { status: 503 });
-  }
-  const match = /^Basic\s+(.+)$/i.exec(request.headers.get("Authorization") ?? "");
-  if (match) {
-    try {
-      const decoded = atob(match[1]);
-      if (decoded.slice(decoded.indexOf(":") + 1) === password) return null;
-    } catch {
-      // Not valid base64: fall through to the challenge.
-    }
-  }
-  return new Response("Authentication required.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Dev site", charset="UTF-8"' },
-  });
-}
 
 async function fetchSite(request: Request, env: Env, ctx: ExecutionContext) {
   const vars = env as unknown as Record<string, unknown>;
@@ -94,7 +79,7 @@ async function fetchSite(request: Request, env: Env, ctx: ExecutionContext) {
     return fetchWithSnsFixup(request, env, ctx);
   }
 
-  const refused = gate(request, vars.SITE_PASSWORD);
+  const refused = await devGate(request, vars.SITE_PASSWORD);
   if (refused) return refused;
 
   let response: Response | undefined;
