@@ -41,14 +41,14 @@ const allProblems: Problem[] = [
       {
         id: "com-b",
         why: {
-          "zh-TW": "先分辨是不會、沒條件做，還是不想做。只有「不會」需要上課。",
+          "zh-TW": "先分辨是不會、沒條件做，還是不想做，只有「不會」需要上課",
           en: "Sort out whether people cannot, have no room to, or will not. Only \"cannot\" calls for training.",
         },
       },
       {
         id: "kirkpatrick",
         why: {
-          "zh-TW": "從想看到的結果倒推，和主管談清楚要改變的是哪個行為。",
+          "zh-TW": "從想看到的結果倒推，和主管談清楚要改變的是哪個行為",
           en: "Work back from the result you want, so you and the manager agree on which behavior has to change.",
         },
       },
@@ -64,21 +64,21 @@ const allProblems: Problem[] = [
       {
         id: "transfer-of-learning",
         why: {
-          "zh-TW": "檢查課堂以外的條件：主管支持，以及實際使用的機會。",
+          "zh-TW": "檢查課堂以外的條件：主管支持，以及實際使用的機會",
           en: "Check what sits outside the course: manager support and real chances to apply it.",
         },
       },
       {
         id: "com-b",
         why: {
-          "zh-TW": "找出卡住的是能力、機會還是動機，再決定怎麼介入。",
+          "zh-TW": "找出卡住的是能力、機會還是動機，再決定怎麼介入",
           en: "Find out whether capability, opportunity or motivation is the block before choosing what to do.",
         },
       },
       {
         id: "implementation-intentions",
         why: {
-          "zh-TW": "課程結束前，讓每個人寫下在哪個情境做哪個動作。",
+          "zh-TW": "課程結束前，讓每個人寫下在哪個情境做哪個動作",
           en: "Before the session ends, have each person write down which situation will trigger which action.",
         },
       },
@@ -94,7 +94,7 @@ const allProblems: Problem[] = [
       {
         id: "spacing",
         why: {
-          "zh-TW": "把練習分散到課後幾天和幾週，比一次上完更記得住。",
+          "zh-TW": "把練習分散到課後幾天和幾週，比一次上完更記得住",
           en: "Spread practice over the days and weeks after the course instead of doing it all at once.",
         },
       },
@@ -110,14 +110,14 @@ const allProblems: Problem[] = [
       {
         id: "cognitive-load",
         why: {
-          "zh-TW": "刪掉不幫助理解的資訊，把心力留給真正要學的東西。",
+          "zh-TW": "刪掉不幫助理解的資訊，把心力留給真正要學的東西",
           en: "Cut what does not help understanding, so effort goes to what matters.",
         },
       },
       {
         id: "spacing",
         why: {
-          "zh-TW": "把一整天的課拆成多次接觸，不必全部塞進一場。",
+          "zh-TW": "把一整天的課拆成多次接觸，不必全部塞進一場",
           en: "Break a full day into several touchpoints instead of packing it into one session.",
         },
       },
@@ -133,21 +133,21 @@ const allProblems: Problem[] = [
       {
         id: "self-determination",
         why: {
-          "zh-TW": "看看課程有沒有提供選擇、成就感，以及和他人的連結。",
+          "zh-TW": "看看課程有沒有提供選擇、成就感，以及和他人的連結",
           en: "Check whether the course gives people choice, a sense of competence and connection with others.",
         },
       },
       {
         id: "com-b",
         why: {
-          "zh-TW": "看起來像沒動機，有時其實是沒時間或沒條件。先診斷再處理。",
+          "zh-TW": "看起來像沒動機，有時其實是沒時間或沒條件，先診斷再處理",
           en: "What looks like low motivation is sometimes a lack of time or opportunity. Diagnose first.",
         },
       },
       {
         id: "self-efficacy",
         why: {
-          "zh-TW": "不想參與，也可能是覺得自己做不到。先安排一次小成功。",
+          "zh-TW": "不想參與，也可能是覺得自己做不到，先安排一次小成功",
           en: "People may hold back because they doubt they can do it. Start with a small win.",
         },
       },
@@ -163,14 +163,14 @@ const allProblems: Problem[] = [
       {
         id: "self-efficacy",
         why: {
-          "zh-TW": "用低風險的練習和同儕示範，累積真實的成功經驗。",
+          "zh-TW": "用低風險的練習和同儕示範，累積真實的成功經驗",
           en: "Use low-risk practice and peer demonstrations to build real experiences of success.",
         },
       },
       {
         id: "cognitive-load",
         why: {
-          "zh-TW": "先給範例，再要求獨立完成，新手比較不會一開始就卡住。",
+          "zh-TW": "先給範例，再要求獨立完成，新手比較不會一開始就卡住",
           en: "Show worked examples before independent tasks, so novices do not get stuck at the start.",
         },
       },
@@ -186,14 +186,14 @@ const allProblems: Problem[] = [
       {
         id: "implementation-intentions",
         why: {
-          "zh-TW": "把目標改寫成「如果遇到某個情境，我就做某件事」。",
+          "zh-TW": "把目標改寫成「如果遇到某個情境，我就做某件事」",
           en: "Turn the goal into an if-then plan tied to a specific situation.",
         },
       },
       {
         id: "woop",
         why: {
-          "zh-TW": "先找出自己心裡最可能擋路的障礙，再替它準備對策。",
+          "zh-TW": "先找出自己心裡最可能擋路的障礙，再替它準備對策",
           en: "Name the inner obstacle most likely to get in the way, then plan for it.",
         },
       },
@@ -209,14 +209,14 @@ const allProblems: Problem[] = [
       {
         id: "kirkpatrick",
         why: {
-          "zh-TW": "先定義想看到的結果和關鍵行為，再決定要量什麼。",
+          "zh-TW": "先定義想看到的結果和關鍵行為，再決定要量什麼",
           en: "Define the result and the critical behaviors first, then decide what to measure.",
         },
       },
       {
         id: "ltem",
         why: {
-          "zh-TW": "看清手上的數據能證明到哪一層，下一步該補什麼證據。",
+          "zh-TW": "看清手上的數據能證明到哪一層，下一步該補什麼證據",
           en: "See what your current data can prove, and which evidence to collect next.",
         },
       },
