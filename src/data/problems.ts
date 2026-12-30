@@ -78,7 +78,7 @@ const allProblems: Problem[] = [
       {
         id: "implementation-intentions",
         why: {
-          "zh-TW": "課程結束前，讓學員寫下在哪個情境做哪個動作。",
+          "zh-TW": "課程結束前，讓每個人寫下在哪個情境做哪個動作。",
           en: "Before the session ends, have each person write down which situation will trigger which action.",
         },
       },
@@ -103,7 +103,7 @@ const allProblems: Problem[] = [
   {
     id: "overload",
     label: {
-      "zh-TW": "內容太多，學員吸收不了",
+      "zh-TW": "內容太多，吸收不了",
       en: "There is too much content to take in",
     },
     matches: [
@@ -126,14 +126,14 @@ const allProblems: Problem[] = [
   {
     id: "low-engagement",
     label: {
-      "zh-TW": "學員提不起勁，不太想參與",
+      "zh-TW": "提不起勁，不太想參與",
       en: "Learners are not motivated to take part",
     },
     matches: [
       {
         id: "self-determination",
         why: {
-          "zh-TW": "看看課程有沒有給學員選擇、成就感，以及和他人的連結。",
+          "zh-TW": "看看課程有沒有提供選擇、成就感，以及和他人的連結。",
           en: "Check whether the course gives people choice, a sense of competence and connection with others.",
         },
       },
@@ -156,7 +156,7 @@ const allProblems: Problem[] = [
   {
     id: "low-confidence",
     label: {
-      "zh-TW": "學員覺得自己做不到，不敢嘗試",
+      "zh-TW": "覺得自己做不到，不敢嘗試",
       en: "Learners don't believe they can do it",
     },
     matches: [
