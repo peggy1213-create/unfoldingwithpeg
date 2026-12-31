@@ -113,7 +113,7 @@ const allTheories: Theory[] = [
   },
   {
     id: "self-determination",
-    hidden: true,
+    devOnly: true,
     name: { "zh-TW": "自我決定論", en: "Self-Determination Theory" },
     source: {
       "zh-TW": "Edward Deci 與 Richard Ryan，1985 年起",
@@ -271,6 +271,78 @@ const allTheories: Theory[] = [
     caveat: {
       "zh-TW": "空泛的打氣效果有限，信心要建立在真實的成功經驗上。",
       en: "Generic cheerleading does little. Confidence has to rest on real experiences of success.",
+    },
+  },
+  {
+    id: "growth-mindset",
+    devOnly: true,
+    name: { "zh-TW": "成長心態", en: "Growth Mindset" },
+    source: {
+      "zh-TW": "Carol Dweck；理論架構見 Dweck 與 Leggett，1988 年",
+      en: "Carol Dweck; core theory set out in Dweck and Leggett, 1988",
+    },
+    area: { "zh-TW": "動機", en: "Motivation" },
+    idea: {
+      "zh-TW":
+        "相信能力可以培養的人，比較願意接受挑戰，也比較會把失敗當成調整的線索；相信能力固定的人，容易把失敗看成自己不行的證明。這份信念也受環境影響：當同儕同樣重視挑戰時，效果更明顯。",
+      en: "People who believe ability can be developed are more willing to take on challenges and to treat failure as information. People who see ability as fixed tend to read failure as proof that they are not good enough. The setting matters too: the effect is clearer when peers also value challenge.",
+    },
+    inPractice: {
+      "zh-TW":
+        "與其只告訴大家「要有成長心態」，不如調整團體的常態：帶領者先分享自己還在學的事，讓嘗試與修改被看見，回饋時談策略和下一步，而不是談天分。",
+      en: "Instead of telling people to have a growth mindset, change what is normal in the group. Share something you are still learning, make attempts and revisions visible, and give feedback on strategy and next steps rather than talent.",
+    },
+    caveat: {
+      "zh-TW":
+        "介入的效果常被誇大。2023 年一篇涵蓋 63 項研究的統合分析發現，它對學業成績的整體效果很小，校正發表偏誤後不顯著；Dweck 等人則認為效果取決於對象與情境。別用它把環境的問題歸咎於個人心態。",
+      en: "The effect of interventions is often oversold. A 2023 meta-analysis of 63 studies found a very small overall effect on academic achievement, not significant after correcting for publication bias. Dweck and colleagues argue that it depends on the people and the context. Do not use it to blame individuals for problems in their environment.",
+    },
+  },
+  {
+    id: "self-affirmation",
+    devOnly: true,
+    name: { "zh-TW": "自我肯定理論", en: "Self-Affirmation Theory" },
+    source: { "zh-TW": "Claude Steele，1988 年", en: "Claude Steele, 1988" },
+    area: { "zh-TW": "動機", en: "Motivation" },
+    idea: {
+      "zh-TW":
+        "人需要覺得自己整體上是有價值、有能力的。當某一方面受到威脅，例如收到批評時，先回到自己重視的其他價值，可以穩住自我價值感，也就比較不需要防衛。",
+      en: "People need to see themselves as worthy and capable overall. When one part of that is threatened, for example by criticism, reconnecting with other values they care about can steady their sense of worth, so they have less need to get defensive.",
+    },
+    inPractice: {
+      "zh-TW":
+        "在給予困難的回饋或高壓的練習之前，留幾分鐘讓大家寫下一個自己重視的價值，以及它為什麼重要。順序很關鍵：在威脅出現之前做，比事後補救更有效。",
+      en: "Before difficult feedback or a high-pressure exercise, give people a few minutes to write about a value that matters to them and why. Order matters: it works better before the threat than as a repair afterwards.",
+    },
+    caveat: {
+      "zh-TW":
+        "它不是對著鏡子喊「我很棒」，重點是寫下真正重視的價值。效果也不穩定，在學校進行的大規模重複研究曾經沒有發現效果，別把它當成保證有效的技巧。",
+      en: "This is not telling yourself \"I am great\" in the mirror; the point is to write about values you truly hold. Results are also uneven: a large replication in schools found no effect, so do not treat it as a guaranteed technique.",
+    },
+  },
+  {
+    id: "cognitive-offloading",
+    devOnly: true,
+    name: { "zh-TW": "認知卸載", en: "Cognitive Offloading" },
+    source: {
+      "zh-TW": "Evan Risko 與 Sam Gilbert 的回顧，2016 年",
+      en: "Review by Evan Risko and Sam Gilbert, 2016",
+    },
+    area: { "zh-TW": "學習設計", en: "Learning design" },
+    idea: {
+      "zh-TW":
+        "把一部分思考交給外部工具，例如寫筆記、設提醒或使用 AI，可以減輕腦中的負擔。代價是當下做得更快，事後卻可能記得更少。Yuxia Cao 在 2026 年提出的「認知委派邊界」進一步區分：把步驟交給 AI 可以是健康的，但把「證據夠不夠」和「什麼時候停止思考」的判斷也交出去，就會傷害學習。",
+      en: "Handing part of your thinking to something outside your head, such as notes, reminders or AI, lightens the mental load. The trade-off is that you may work faster now but remember less later. Yuxia Cao's Epistemic Delegation Boundary (2026) adds a distinction: letting AI hold the steps can be healthy, but also handing over whether the evidence is enough and when to stop thinking gets in the way of learning.",
+    },
+    inPractice: {
+      "zh-TW":
+        "先決定哪些能力必須留在人身上，其餘的才交給工具。使用 AI 之前，先請大家用三行寫下要做的決定、限制條件，以及什麼算是糟糕的答案；用完之後，再請每個人說明自己做的一個判斷和理由。",
+      en: "Decide which skills people need to keep, and offload the rest. Before they open an AI tool, ask for three lines on the decision to be made, the constraints and what a bad answer would look like. Afterwards, have each person explain one judgment they made and why.",
+    },
+    caveat: {
+      "zh-TW":
+        "卸載本身不是壞事，如果目標是把事情做完，而不是學會，它往往很合理。認知委派邊界則是單一論文提出的新概念，還需要更多研究檢驗。",
+      en: "Offloading is not bad in itself. When the goal is to get something done rather than to learn it, it often makes sense. The Epistemic Delegation Boundary is a new idea from a single paper and still needs testing.",
     },
   },
 ];
