@@ -22,7 +22,7 @@ const description =
     <h1>Privacy</h1>
     <p class="prose-page__lede">
       This describes what actually happens, not a template. The short version:
-      I keep only what is needed to send you the newsletter and reply to your inquiries, I don't track you,
+      I keep only what is needed to send you the newsletter and journey map reminders and reply to your inquiries, I don't track you,
       and I don't share anything with third parties.
     </p>
 
@@ -80,6 +80,21 @@ const description =
       your message). I delete it once the conversation is finished and it is no
       longer needed; to have it deleted sooner, email
       <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>.
+    </p>
+
+    <h2 id="journey-map">Emailing yourself your Learning Journey Map</h2>
+    <p>
+      Your answers at <a href="https://app.studiounfolding.cc/?lang=en">app.studiounfolding.cc</a> stay in your own browser. Only when you enter your email and press "Send it to me" do the map image, your topic and the tiny step you wrote reach me, to be emailed to you through Amazon SES. The image isn't kept after it is sent.
+    </p>
+    <ul>
+      <li><strong>Without the reminder</strong>, I don't keep your email address, topic or step.</li>
+      <li><strong>With the 5-day reminder</strong>, I keep those three in Cloudflare D1 until the reminder is sent or cancelled, then clear them.</li>
+      <li><strong>To stop people sending mail to someone else's address</strong>, I keep a keyed hash of the email address for 30 days and one of the IP address for about a day. They limit how many emails can be sent each day.</li>
+      <li><strong>If you answer the reminder's question</strong>, I keep the answer you chose. After 30 days it can no longer be linked to your email address.</li>
+      <li><strong>If you tick the newsletter</strong>, the email includes a confirmation link. You are subscribed only once you click it, and the newsletter section above applies from then on.</li>
+    </ul>
+    <p>
+      A link at the bottom of every email lets you cancel the reminder, or stop all journey map emails to that address. If you stop them, I keep only a keyed hash of the address, to remember not to email it.
     </p>
 
     {RESOURCES_PUBLIC && (

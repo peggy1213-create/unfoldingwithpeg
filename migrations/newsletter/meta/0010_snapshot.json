@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9adc31b4-5cbc-4eab-aa76-8e513a59d691",
+  "id": "f7b016ae-f246-4dac-a673-de20bef76737",
   "prevId": "b157bd08-c9d7-4f40-a657-97e869ec79af",
   "tables": {
     "admin_emails": {
@@ -622,8 +622,32 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "orders": {
-      "name": "orders",
+    "map_email_blocks": {
+      "name": "map_email_blocks",
+      "columns": {
+        "email_key": {
+          "name": "email_key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "map_emails": {
+      "name": "map_emails",
       "columns": {
         "id": {
           "name": "id",
@@ -632,18 +656,32 @@
           "notNull": true,
           "autoincrement": false
         },
-        "name": {
-          "name": "name",
+        "token": {
+          "name": "token",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "email": {
           "name": "email",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "email_key": {
+          "name": "email_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ip_key": {
+          "name": "ip_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "lang": {
@@ -653,42 +691,40 @@
           "notNull": true,
           "autoincrement": false
         },
-        "amount": {
-          "name": "amount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "payuni_trade_no": {
-          "name": "payuni_trade_no",
+        "topic": {
+          "name": "topic",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "payment_type": {
-          "name": "payment_type",
+        "step": {
+          "name": "step",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "receipt_sent": {
-          "name": "receipt_sent",
-          "type": "integer",
+        "reminder": {
+          "name": "reminder",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": 0
+          "autoincrement": false
+        },
+        "remind_at": {
+          "name": "remind_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "answer": {
+          "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
@@ -697,17 +733,32 @@
           "notNull": true,
           "autoincrement": false
         },
-        "paid_at": {
-          "name": "paid_at",
+        "updated_at": {
+          "name": "updated_at",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         }
       },
       "indexes": {
-        "orders_created": {
-          "name": "orders_created",
+        "map_emails_token_unique": {
+          "name": "map_emails_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        },
+        "map_emails_reminder": {
+          "name": "map_emails_reminder",
+          "columns": [
+            "reminder",
+            "remind_at"
+          ],
+          "isUnique": false
+        },
+        "map_emails_created": {
+          "name": "map_emails_created",
           "columns": [
             "created_at"
           ],

@@ -5,7 +5,7 @@
 
 import { isPlausibleEmail, normalizeEmail } from "../newsletter/email";
 
-export const TOPICS = ["learning-design", "facilitation", "edtech", "other"] as const;
+export const TOPICS = ["learning-design", "facilitation", "edtech", "platform-dev", "other"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 /** Labels used in the notification email (Peggy reads these, in English or zh-TW). */
@@ -13,6 +13,7 @@ export const TOPIC_LABELS: Record<Topic, string> = {
   "learning-design": "學習體驗設計 / Learning experience design",
   facilitation: "培訓規劃與主持 / Training design & facilitation",
   edtech: "Edtech 產品策略 / Edtech product strategy",
+  "platform-dev": "學習平台開發 / Learning platform development",
   other: "其他 / Something else",
 };
 

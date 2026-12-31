@@ -1,8 +1,8 @@
 import { handle } from "@astrojs/cloudflare/handler";
 import { runAdminEmailTick } from "./lib/admin/tick";
+import { runMapEmailTick } from "./lib/map-email/tick";
 import { runNewsletterTick } from "./lib/newsletter/tick";
 import { needsJsonRelabel } from "./lib/newsletter/sns";
-import { isPayuniCallback } from "./lib/payuni/callback";
 import { devGate } from "./lib/devgate";
 
 /**
@@ -57,17 +57,6 @@ async function fetchWithSnsFixup(
     request = new Request(request, { headers });
   }
 
-  // PAYUNi's payment notification and browser return are cross-site form posts
-  // (no Origin from the server call, a payuni.com.tw Origin from the browser),
-  // which Astro's checkOrigin refuses before the route runs. Relabel the
-  // Content-Type for exactly these two paths. The routes parse the body
-  // themselves and trust nothing in it until the HashInfo signature verifies.
-  if (isPayuniCallback(request.method, pathname)) {
-    const headers = new Headers(request.headers);
-    headers.set("content-type", "application/octet-stream");
-    request = new Request(request, { headers });
-  }
-
   return handle(request, env, ctx);
 }
 
@@ -90,12 +79,7 @@ async function fetchSite(request: Request, env: Env, ctx: ExecutionContext) {
     return fetchWithSnsFixup(request, env, ctx);
   }
 
-  // PAYUNi's server cannot send the dev site's Basic-auth password. The notify
-  // route is safe to leave open: it acts only on a correctly signed body.
-  const refused =
-    new URL(request.url).pathname === "/api/pay/notify"
-      ? null
-      : await devGate(request, vars.SITE_PASSWORD);
+  const refused = await devGate(request, vars.SITE_PASSWORD);
   if (refused) return refused;
 
   let response: Response | undefined;
@@ -170,6 +154,19 @@ export default {
         })
         .catch((err) => {
           console.error("[admin] tick threw", err);
+        }),
+    );
+
+    // Reminders for maps emailed from app.studiounfolding.cc.
+    ctx.waitUntil(
+      runMapEmailTick(env)
+        .then((result) => {
+          if (result.claimed) {
+            console.log(`[map-email] tick ${JSON.stringify(result)}`);
+          }
+        })
+        .catch((err) => {
+          console.error("[map-email] tick threw", err);
         }),
     );
   },

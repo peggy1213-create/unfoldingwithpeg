@@ -426,7 +426,7 @@ export const inquiries = sqliteTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     organization: text("organization"),
-    // learning-design | facilitation | edtech | other
+    // learning-design | facilitation | edtech | platform-dev | other
     topic: text("topic").notNull(),
     message: text("message").notNull(),
     lang: text("lang").notNull(),
@@ -439,30 +439,49 @@ export const inquiries = sqliteTable(
   (table) => [index("inquiries_created").on(table.created_at)],
 );
 
-// -- Paid consultations (PAYUNi) ---------------------------------------------
-// One row per checkout. `id` is the merchant order number sent to PAYUNi
-// (MerTradeNo), so a notification maps straight back to its row. Only the
-// signed notification may move `status` to "paid".
+// ===========================================================================
+// Journey map emails
+// ===========================================================================
+//
+// "Send me this map" on app.studiounfolding.cc (repo journey-map). One row per
+// map emailed; see src/lib/map-email/. The picture itself is never stored.
+//
+// `email`, `topic` and `step` are kept only while a reminder is waiting to go
+// out, and cleared once it is sent or cancelled. After 30 days `token` and
+// `email_key` go too, which leaves an anonymous row: dates, language, answer.
 
-export const orders = sqliteTable(
-  "orders",
+export const mapEmails = sqliteTable(
+  "map_emails",
   {
     id: text("id").primaryKey(),
-    name: text("name").notNull(),
-    email: text("email").notNull(),
-    lang: text("lang").notNull(),
-    amount: integer("amount").notNull(),
-    // pending | paid | failed
-    status: text("status").notNull().default("pending"),
-    // PAYUNi's own serial number (TradeNo) and payment tool code (PaymentType).
-    payuni_trade_no: text("payuni_trade_no"),
-    payment_type: text("payment_type"),
-    // Whether the "you're paid, book your time" email was accepted by SES.
-    receipt_sent: integer("receipt_sent").notNull().default(0),
-    created_at: text("created_at")
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    paid_at: text("paid_at"),
+    // In the emailed links that cancel the reminder or answer it.
+    token: text("token").unique(),
+    email: text("email"),
+    // Keyed hashes of the address and the sender's IP, for the daily limits.
+    // `ip_key` is cleared after a day.
+    email_key: text("email_key"),
+    ip_key: text("ip_key"),
+    lang: text("lang", { enum: ["zh-TW", "en"] }).notNull(),
+    topic: text("topic"),
+    step: text("step"),
+    // "none" when the reminder box was not ticked.
+    reminder: text("reminder", {
+      enum: ["none", "scheduled", "sending", "sent", "failed", "canceled"],
+    }).notNull(),
+    remind_at: text("remind_at"),
+    answer: text("answer", { enum: ["tried", "partly", "not_yet"] }),
+    created_at: text("created_at").notNull(),
+    updated_at: text("updated_at").notNull(),
   },
-  (table) => [index("orders_created").on(table.created_at)],
+  (table) => [
+    index("map_emails_reminder").on(table.reminder, table.remind_at),
+    index("map_emails_created").on(table.created_at),
+  ],
 );
+
+// Addresses that must never get a map email again: someone asked, or the
+// address bounced or complained. Only the keyed hash, not the address.
+export const mapEmailBlocks = sqliteTable("map_email_blocks", {
+  email_key: text("email_key").primaryKey(),
+  created_at: text("created_at").notNull(),
+});

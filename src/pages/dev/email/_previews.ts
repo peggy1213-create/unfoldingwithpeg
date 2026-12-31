@@ -8,6 +8,7 @@ import {
   renderCheckupReportEmail,
   renderConfirmationEmail,
 } from "../../../lib/newsletter/templates";
+import { renderMapEmail, renderReminderEmail } from "../../../lib/map-email/templates";
 import type { Lang } from "../../../utils/i18n";
 
 /**
@@ -99,6 +100,20 @@ function sampleEntry(lang: Lang): NewsletterEntry {
   };
 }
 
+function mapEmails(lang: Lang) {
+  const zh = lang === "zh-TW";
+  const about = {
+    lang,
+    token: DEMO_TOKEN,
+    topic: zh ? "建立運動習慣" : "exercising regularly",
+    step: zh ? "週三下班後，換上球鞋走到公園" : "Put on my trainers after work on Wednesday and walk to the park",
+  };
+  return {
+    map: renderMapEmail({ ...about, reminder: true, confirmToken: DEMO_TOKEN }),
+    reminder: renderReminderEmail(about),
+  };
+}
+
 /** Every real issue, keyed as `<translationKey>.<lang>` — the sender's key. */
 async function realEntries(): Promise<Map<string, NewsletterEntry>> {
   const map = new Map<string, NewsletterEntry>();
@@ -132,6 +147,14 @@ export async function listPreviews(): Promise<PreviewItem[]> {
       source: "confirmation",
       subject: renderCheckupReportEmail(lang, DEMO_TOKEN).subject,
     });
+  }
+
+  for (const lang of ["zh-TW", "en"] as Lang[]) {
+    const { map, reminder } = mapEmails(lang);
+    items.push(
+      { id: `map.${lang}`, label: "Journey map", lang, source: "confirmation", subject: map.subject },
+      { id: `map-reminder.${lang}`, label: "Journey map reminder", lang, source: "confirmation", subject: reminder.subject },
+    );
   }
 
   for (const lang of ["zh-TW", "en"] as Lang[]) {
@@ -179,6 +202,9 @@ export async function renderPreview(
   if (kind === "checkup-report" && isLang) {
     return renderCheckupReportEmail(lang, DEMO_TOKEN);
   }
+
+  if (kind === "map" && isLang) return mapEmails(lang).map;
+  if (kind === "map-reminder" && isLang) return mapEmails(lang).reminder;
 
   if (kind === "sample" && isLang) {
     return renderIssue(sampleEntry(lang));
