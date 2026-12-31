@@ -163,6 +163,16 @@ const issues = defineCollection({
       // An issue always has an email body (the whole collection is opt-in by
       // existing), so there is no `newsletter` flag to check here.
       newsletterSendAt: z.coerce.date().optional(),
+      // Email only: no page at /newsletter/<slug>/, no archive entry, no
+      // sitemap or feed entry, and no "read online" link in the email. For a
+      // one-off notice to the list that does not belong on the public site.
+      emailOnly: z.boolean().default(false),
+      // Send only to subscribers in these warm-up tiers (1 to 4). Absent means
+      // every tier. Both languages must carry the same list.
+      newsletterTiers: z
+        .array(z.number().int().min(1).max(4))
+        .min(1, "newsletterTiers needs at least one tier, or remove it")
+        .optional(),
     })
     .transform((data) => ({
       ...data,

@@ -26,6 +26,9 @@ await esbuild.build({
   format: "esm",
   outfile: out,
   logLevel: "error",
+  // strings.ts reads import.meta.env.PUBLIC_SITE_ORIGIN, which exists under
+  // Vite but not in plain Node. An empty object lets its own fallback apply.
+  define: { "import.meta.env": "{}" },
 });
 
 try {

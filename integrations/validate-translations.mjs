@@ -101,6 +101,11 @@ export default function validateTranslations() {
         const sendAtByKey = new Map();
         // "posts:<key>" -> Map<lang, sorted theme slugs joined by ", ">
         const themesByKey = new Map();
+        // "issues:<key>" -> Map<lang, "true" | "false"> for `emailOnly`
+        const emailOnlyByKey = new Map();
+        // "issues:<key>" -> Map<lang, sorted tiers joined by ","> for
+        // `newsletterTiers` ("" when absent, meaning every tier)
+        const tiersByKey = new Map();
 
         for (const [collection, dir] of Object.entries(COLLECTION_DIRS)) {
           for (const file of walk(dir)) {
@@ -147,6 +152,24 @@ export default function validateTranslations() {
                 if (!sendAtByKey.has(id)) sendAtByKey.set(id, new Map());
                 sendAtByKey.get(id).set(lang, sendAt);
               }
+            }
+
+            // Audience and visibility are decided per pair too. A file that says
+            // `emailOnly: true` while its translation does not would publish a
+            // page for one language only; a file that names tiers while its
+            // translation does not would send one language to a different
+            // audience. Both are recorded so a mismatch fails the build.
+            if (collection === "issues" && lang) {
+              if (!emailOnlyByKey.has(id)) emailOnlyByKey.set(id, new Map());
+              emailOnlyByKey
+                .get(id)
+                .set(lang, frontmatterValue(source, "emailOnly") === "true" ? "true" : "false");
+
+              const tiers = frontmatterList(source, "newsletterTiers") ?? [];
+              if (!tiersByKey.has(id)) tiersByKey.set(id, new Map());
+              tiersByKey
+                .get(id)
+                .set(lang, [...new Set(tiers.map(Number))].sort((a, b) => a - b).join(","));
             }
 
             if (collection === "posts" && lang) {
@@ -227,6 +250,30 @@ export default function validateTranslations() {
               `  ${collection} translationKey "${key}" has conflicting ` +
                 `\`newsletterSendAt\` values (${shown}) — both files must ` +
                 `carry the same send time`,
+            );
+          }
+        }
+
+        for (const [id, byLang] of emailOnlyByKey) {
+          if (byLang.size === 2 && new Set(byLang.values()).size > 1) {
+            const key = id.slice("issues:".length);
+            const shown = [...byLang].map(([l, v]) => `${l}=${v}`).join(", ");
+            errors.push(
+              `  issues translationKey "${key}" has conflicting \`emailOnly\` ` +
+                `(${shown}) — both files must agree, or one language is ` +
+                `published on the site and the other is not`,
+            );
+          }
+        }
+
+        for (const [id, byLang] of tiersByKey) {
+          if (byLang.size === 2 && new Set(byLang.values()).size > 1) {
+            const key = id.slice("issues:".length);
+            const shown = [...byLang].map(([l, v]) => `${l}=[${v}]`).join(", ");
+            errors.push(
+              `  issues translationKey "${key}" has conflicting ` +
+                `\`newsletterTiers\` (${shown}) — both files must name the ` +
+                `same tiers, or neither`,
             );
           }
         }
