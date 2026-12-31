@@ -1,4 +1,5 @@
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
+import { tiersToColumn } from "./schedule";
 import {
   campaigns,
   checkupReports,
@@ -279,6 +280,7 @@ export interface CampaignScheduleRow {
   collection: "posts" | "issues";
   status: "draft" | "scheduled" | "sending" | "sent" | "canceled";
   scheduled_at: string | null;
+  target_tiers: string | null;
   source: "frontmatter" | "manual";
 }
 
@@ -300,6 +302,7 @@ export async function getCampaignSchedules(
       collection: campaigns.collection,
       status: campaigns.status,
       scheduled_at: campaigns.scheduled_at,
+      target_tiers: campaigns.target_tiers,
       source: campaigns.source,
     })
     .from(campaigns);
@@ -318,6 +321,8 @@ export async function createScheduledCampaign(
     translationKey: string;
     collection: "posts" | "issues";
     scheduledAt: string;
+    /** Warm-up tiers to send to; undefined means every tier. */
+    tiers?: number[];
   },
 ): Promise<void> {
   const now = new Date().toISOString();
@@ -327,6 +332,7 @@ export async function createScheduledCampaign(
     collection: input.collection,
     status: "scheduled",
     scheduled_at: input.scheduledAt,
+    target_tiers: tiersToColumn(input.tiers),
     source: "frontmatter",
     created_at: now,
     updated_at: now,
@@ -348,11 +354,19 @@ export async function rescheduleManagedCampaign(
   db: Db,
   id: string,
   scheduledAt: string,
+  tiers?: number[],
 ): Promise<boolean> {
   const now = new Date().toISOString();
   const rows = await db
     .update(campaigns)
-    .set({ status: "scheduled", scheduled_at: scheduledAt, updated_at: now })
+    .set({
+      status: "scheduled",
+      scheduled_at: scheduledAt,
+      // The audience moves with the time: a campaign whose tiers were edited
+      // must not keep sending to the old set.
+      target_tiers: tiersToColumn(tiers),
+      updated_at: now,
+    })
     .where(
       and(
         eq(campaigns.id, id),

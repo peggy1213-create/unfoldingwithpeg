@@ -17,8 +17,15 @@
 /** The build-time manifest, served as a static asset by the same build. */
 export const SCHEDULE_PATH = "/newsletter/email/schedule.json";
 
-/** Manifest shapes this Worker understands. */
-export const SCHEDULE_VERSION = 1;
+/**
+ * Manifest shapes this Worker understands.
+ *
+ * Version 2 added `tiers`. It was bumped, not extended in place, because a
+ * Worker that predates the field would read a tiered issue as "every tier" and
+ * email the whole list. A Worker that does not recognise the version changes
+ * nothing, which is the safe failure.
+ */
+export const SCHEDULE_VERSION = 2;
 
 /**
  * How far in the past a `newsletterSendAt` may be and still send.
@@ -38,6 +45,29 @@ export interface ManifestIssue {
   collection: "posts" | "issues";
   /** ISO 8601 UTC. */
   sendAt: string;
+  /** Warm-up tiers to send to, sorted. Absent means every tier. */
+  tiers?: number[];
+}
+
+/**
+ * A tier list as the `campaigns.target_tiers` column stores it: sorted,
+ * de-duplicated JSON, or null for "every tier".
+ */
+export function tiersToColumn(tiers: number[] | undefined): string | null {
+  if (!tiers || tiers.length === 0) return null;
+  return JSON.stringify([...new Set(tiers)].sort((a, b) => a - b));
+}
+
+/** Normalise a stored `target_tiers` value the same way, for comparison. */
+function normalizeColumn(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return raw;
+    return tiersToColumn(parsed.filter((n): n is number => typeof n === "number"));
+  } catch {
+    return raw;
+  }
 }
 
 /** The subset of a campaign row the planner reasons about. */
@@ -47,6 +77,7 @@ export interface CampaignState {
   collection: "posts" | "issues";
   status: "draft" | "scheduled" | "sending" | "sent" | "canceled";
   scheduled_at: string | null;
+  target_tiers: string | null;
   source: "frontmatter" | "manual";
 }
 
@@ -57,8 +88,15 @@ export type ScheduleAction =
       translationKey: string;
       collection: "posts" | "issues";
       scheduledAt: string;
+      tiers?: number[];
     }
-  | { kind: "move"; id: string; scheduledAt: string; from: string | null }
+  | {
+      kind: "move";
+      id: string;
+      scheduledAt: string;
+      from: string | null;
+      tiers?: number[];
+    }
   | { kind: "cancel"; id: string };
 
 export interface SchedulePlan {
@@ -108,10 +146,25 @@ export function parseScheduleManifest(payload: unknown): ManifestIssue[] | null 
       // another.
       continue;
     }
+    // A tier list that is present but unusable must drop the whole entry. The
+    // tempting fallback is "no tiers", which means every tier, and that turns
+    // a typo into an email to people the issue was never meant for.
+    let tiers: number[] | undefined;
+    if (i.tiers !== undefined) {
+      if (
+        !Array.isArray(i.tiers) ||
+        i.tiers.length === 0 ||
+        !i.tiers.every((n) => Number.isInteger(n) && n >= 1 && n <= 4)
+      ) {
+        continue;
+      }
+      tiers = [...new Set(i.tiers)].sort((a, b) => a - b);
+    }
     issues.push({
       translationKey: i.translationKey,
       collection: i.collection,
       sendAt: i.sendAt,
+      ...(tiers ? { tiers } : {}),
     });
   }
   return issues;
@@ -178,6 +231,7 @@ export function planScheduleReconcile(
         translationKey: issue.translationKey,
         collection: issue.collection,
         scheduledAt,
+        tiers: issue.tiers,
       });
       continue;
     }
@@ -190,7 +244,11 @@ export function planScheduleReconcile(
       skipped.push(`${key}: already ${current.status}`);
       continue;
     }
-    if (current.status === "scheduled" && current.scheduled_at === scheduledAt) {
+    if (
+      current.status === "scheduled" &&
+      current.scheduled_at === scheduledAt &&
+      normalizeColumn(current.target_tiers) === tiersToColumn(issue.tiers)
+    ) {
       continue; // already right
     }
 
@@ -199,6 +257,7 @@ export function planScheduleReconcile(
       id: current.id,
       scheduledAt,
       from: current.scheduled_at,
+      tiers: issue.tiers,
     });
   }
 

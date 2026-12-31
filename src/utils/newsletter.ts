@@ -49,7 +49,20 @@ export interface NewsletterEntry {
    * entry is published to the site but never sent.
    */
   sendAt?: Date;
-  /** Root-relative canonical path of the entry's own page. */
+  /**
+   * True for an issue that is emailed but never published: it has no page, no
+   * archive entry, no sitemap or feed entry. Only `issues` can be email-only.
+   */
+  emailOnly: boolean;
+  /**
+   * Warm-up tiers to send to, sorted and de-duplicated, or undefined for every
+   * tier. Written into `campaigns.target_tiers` by the schedule reconciler.
+   */
+  tiers?: number[];
+  /**
+   * Root-relative canonical path of the entry's own page. For an email-only
+   * issue no such page exists; the value is never linked or probed.
+   */
   href: string;
   /** Rendered Markdown, available at build time. */
   html: string;
@@ -128,6 +141,7 @@ export async function getNewsletterEntries(
       updatedAt: post.data.updatedAt,
       subject: post.data.newsletterSubject ?? post.data.title,
       sendAt: post.data.newsletterSendAt,
+      emailOnly: false,
       href: postHrefFor(slug, lang),
       html: post.rendered?.html ?? "",
     });
@@ -154,6 +168,10 @@ export async function getNewsletterEntries(
       updatedAt: issue.data.updatedAt,
       subject: issue.data.newsletterSubject ?? issue.data.title,
       sendAt: issue.data.newsletterSendAt,
+      emailOnly: issue.data.emailOnly,
+      tiers: issue.data.newsletterTiers
+        ? [...new Set(issue.data.newsletterTiers)].sort((a, b) => a - b)
+        : undefined,
       href: issueHref(slug, lang),
       html: issue.rendered?.html ?? "",
     });
@@ -164,11 +182,25 @@ export async function getNewsletterEntries(
   );
 }
 
+/**
+ * Entries that have a public page: everything except email-only issues.
+ *
+ * The archive, the homepage entry point, the sitemap and the feeds must use
+ * this, never getNewsletterEntries(): an email-only issue has no page, so
+ * listing it would publish a link to a 404 (and its title) on the public site.
+ */
+export async function getPublicNewsletterEntries(
+  lang: Lang,
+): Promise<NewsletterEntry[]> {
+  const all = await getNewsletterEntries(lang);
+  return all.filter((e) => !e.emailOnly);
+}
+
 /** Published entries from the `issues` collection alone, newest first. */
 export async function getIssueEntries(
   lang: Lang,
 ): Promise<NewsletterEntry[]> {
-  const all = await getNewsletterEntries(lang);
+  const all = await getPublicNewsletterEntries(lang);
   return all.filter((e) => e.collection === "issues");
 }
 
@@ -207,6 +239,8 @@ export interface ScheduledIssue {
   collection: "posts" | "issues";
   /** ISO 8601 UTC. */
   sendAt: string;
+  /** Warm-up tiers to send to. Absent means every tier. */
+  tiers?: number[];
   /** Languages that actually have a published body, for the log line. */
   langs: Lang[];
 }
@@ -248,11 +282,27 @@ export async function getNewsletterSchedule(): Promise<ScheduledIssue[]> {
             translationKey: entry.translationKey,
             collection: entry.collection,
             sendAt: iso,
+            ...(entry.tiers ? { tiers: entry.tiers } : {}),
             langs: [lang],
           },
           seen: [{ lang, iso }],
         });
         continue;
+      }
+
+      // The audience is as ambiguous as the time: a campaign sends the pair,
+      // so the two files must name the same tiers. A mismatch would otherwise
+      // quietly mean "everyone" or "a different set", and sending to the wrong
+      // people cannot be undone.
+      const tiersHere = (entry.tiers ?? []).join(",");
+      const tiersFirst = (existing.entry.tiers ?? []).join(",");
+      if (tiersHere !== tiersFirst) {
+        throw new Error(
+          `newsletterTiers disagrees between languages for ` +
+            `${entry.collection} "${entry.translationKey}" ` +
+            `(${existing.seen[0].lang}=[${tiersFirst}], ${lang}=[${tiersHere}]). ` +
+            `Both files must name the same tiers, or neither.`,
+        );
       }
 
       if (existing.entry.sendAt !== iso) {

@@ -60,7 +60,9 @@ export const GET: APIRoute = async ({ props }) => {
     text: buildIssueBodyText(entry),
     // The sender HEADs this before sending, so the email never links a page
     // that the latest build has not published.
-    path: entry.href,
+    // Null for an email-only issue, which has no page: the sender probes this
+    // path before sending and skips the probe when there is none.
+    path: entry.emailOnly ? null : entry.href,
     translationKey: entry.translationKey,
     lang: entry.lang,
     publishedAt: entry.publishedAt.toISOString(),

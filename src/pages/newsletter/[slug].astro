@@ -27,7 +27,7 @@ export async function getStaticPaths() {
   const issues = await getCollection(
     "issues",
     (entry: CollectionEntry<"issues">) =>
-      !entry.data.draft && entry.data.lang === "zh-TW",
+      !entry.data.draft && !entry.data.emailOnly && entry.data.lang === "zh-TW",
   );
 
   return issues.map((entry) => {

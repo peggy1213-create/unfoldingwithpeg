@@ -5,7 +5,7 @@ import PageToc from "../../components/PageToc.astro";
 import NewsletterForm from "../../components/NewsletterForm.astro";
 import { NEWSLETTER_PUBLIC } from "../../utils/flags";
 import { strings } from "../../lib/newsletter/strings";
-import { getNewsletterEntries } from "../../utils/newsletter";
+import { getPublicNewsletterEntries } from "../../utils/newsletter";
 
 // Copy comes from the newsletter string table rather than being written
 // inline here, so the homepage entry and /newsletter/ cannot drift apart.
@@ -14,7 +14,7 @@ const nl = strings("en");
 // The archive link is only offered once there is an archive: until the
 // first issue ships it would send someone to an empty "Past issues".
 const hasIssues =
-  NEWSLETTER_PUBLIC && (await getNewsletterEntries("en")).length > 0;
+  NEWSLETTER_PUBLIC && (await getPublicNewsletterEntries("en")).length > 0;
 ---
 
 <BaseLayout
