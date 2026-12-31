@@ -2,7 +2,7 @@
  * Turn a Substack subscriber export into SQL for the `subscribers` table.
  *
  *   node scripts/import-substack.mjs <export.csv> [--out scripts/import-subscribers.sql]
- *                                    [--tiers 50,150,400] [--dry-run]
+ *                                    [--tiers 50,150,400 | --tier N] [--dry-run]
  *
  * Then review the SQL and apply it the same way as the tracker seed:
  *
@@ -144,10 +144,14 @@ const COLUMN_CANDIDATES = {
     "subscribed_at",
     "subscription_date",
     "signup_date",
+    "start date",
     "date",
     "created",
   ],
   active: ["active_subscription", "is_active", "status", "subscribed"],
+  // Newer exports carry a cancel date instead of an active flag: a value means
+  // the person has left.
+  cancelledAt: ["cancel date", "cancelled_at", "canceled_at"],
 };
 
 function findColumns(header) {
@@ -272,6 +276,14 @@ for (const row of dataRows) {
     }
   }
 
+  if (
+    columns.cancelledAt !== undefined &&
+    (row[columns.cancelledAt] ?? "").trim() !== ""
+  ) {
+    skipped.unsubscribed++;
+    continue;
+  }
+
   const rawDate =
     columns.createdAt !== undefined ? (row[columns.createdAt] ?? "").trim() : "";
   const parsed = rawDate ? new Date(rawDate) : null;
@@ -309,7 +321,13 @@ for (const size of tierSizes) {
   boundaries.push(running);
 }
 
+// --tier N puts every row in one tier. Use a tier no form signup has (form
+// signups are tier 1), and a campaign with target_tiers "[N]" reaches the
+// Substack list only.
+const fixedTier = Number.parseInt(String(flag("tier", "")), 10);
+
 function tierFor(index) {
+  if (Number.isInteger(fixedTier) && fixedTier > 0) return fixedTier;
   for (let t = 0; t < boundaries.length; t++) {
     if (index < boundaries[t]) return t + 1;
   }
