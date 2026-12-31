@@ -29,13 +29,18 @@ export function buildIssueBodyHtml(entry: NewsletterEntry): string {
     { dateStyle: "long", timeZone: "Asia/Taipei" },
   ).format(entry.publishedAt);
 
+  // An email-only issue has no page, so there is nothing to link to. The link
+  // is left out rather than pointing at a 404.
+  const readOnlineLink = entry.emailOnly
+    ? ""
+    : `&nbsp;·&nbsp;<a href="${escapeHtml(readOnline)}" style="color:${LIGHT.subtle};text-decoration:underline;">${label} →</a>`;
+
   const header =
     `<h1 class="uwp-text" style="margin:0 0 ${SPACE[3]};font-family:${FONTS.display};` +
     `font-size:28px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;color:${LIGHT.text};">` +
     `${escapeHtml(entry.title)}</h1>` +
     `<p class="uwp-subtle" style="margin:0 0 ${SPACE[6]};font-size:13px;color:${LIGHT.subtle};">` +
-    `${escapeHtml(dateLabel)}&nbsp;·&nbsp;` +
-    `<a href="${escapeHtml(readOnline)}" style="color:${LIGHT.subtle};text-decoration:underline;">${label} →</a>` +
+    `${escapeHtml(dateLabel)}${readOnlineLink}` +
     `</p>`;
 
   // Mirrors .post__tldr on the site: a surface card with a hairline and the
@@ -78,7 +83,7 @@ export function buildIssueBodyText(entry: NewsletterEntry): string {
   ];
   if (entry.tldr) blocks.push(entry.tldr);
   blocks.push(htmlToText(entry.html));
-  blocks.push(`—\n${label}: ${readOnline}`);
+  if (!entry.emailOnly) blocks.push(`—\n${label}: ${readOnline}`);
   blocks.push(PLACEHOLDERS.footerText);
 
   return blocks.join("\n\n");

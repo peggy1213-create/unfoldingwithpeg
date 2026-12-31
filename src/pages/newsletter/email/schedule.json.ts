@@ -37,7 +37,7 @@ export const GET: APIRoute = async () => {
       // Bumped if the shape ever changes, so an old Worker reading a new
       // manifest (or the reverse, across a deploy) can refuse rather than
       // misread it.
-      version: 1,
+      version: 2,
       generatedAt: new Date().toISOString(),
       issues,
     }),

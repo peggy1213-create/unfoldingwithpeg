@@ -4,7 +4,7 @@ export const prerender = true;
 import { NEWSLETTER_PUBLIC } from "../../../utils/flags";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import NewsletterForm from "../../../components/NewsletterForm.astro";
-import { getNewsletterEntries } from "../../../utils/newsletter";
+import { getPublicNewsletterEntries } from "../../../utils/newsletter";
 import { ORIGIN } from "../../../lib/newsletter/strings";
 
 /**
@@ -18,7 +18,7 @@ import { ORIGIN } from "../../../lib/newsletter/strings";
  * publication rather than unrelated posts.
  */
 const lang = "en";
-const entries = await getNewsletterEntries(lang);
+const entries = await getPublicNewsletterEntries(lang);
 
 const title = "Newsletter — unfolding with Peg";
 const description =

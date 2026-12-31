@@ -75,8 +75,12 @@ interface EmailBody {
   subject: string;
   html: string;
   text: string;
-  /** Root-relative path of the issue's own page, for the liveness probe. */
-  path: string;
+  /**
+   * Root-relative path of the issue's own page, for the liveness probe. Null
+   * for an email-only issue, which has no page: there is nothing to probe and
+   * nothing in the email links to one.
+   */
+  path: string | null;
 }
 
 export interface TickResult {
@@ -344,6 +348,7 @@ export async function reconcileSchedule(
           translationKey: action.translationKey,
           collection: action.collection,
           scheduledAt: action.scheduledAt,
+          tiers: action.tiers,
         });
         result.created++;
         console.log(
@@ -353,7 +358,14 @@ export async function reconcileSchedule(
         // The UPDATE re-checks status and source, so a campaign that began
         // sending between the read above and this write is left alone rather
         // than yanked back to `scheduled` mid-send.
-        if (await rescheduleManagedCampaign(db, action.id, action.scheduledAt)) {
+        if (
+          await rescheduleManagedCampaign(
+            db,
+            action.id,
+            action.scheduledAt,
+            action.tiers,
+          )
+        ) {
           result.moved++;
           console.log(
             `[newsletter] reconcile: moved ${action.id} to ${action.scheduledAt} ` +

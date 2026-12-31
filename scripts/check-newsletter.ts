@@ -30,7 +30,7 @@ import { clientIpFrom, isValidIp } from "../src/lib/newsletter/client-ip.ts";
 import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styles.ts";
 import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENTS_PATH } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
-import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
+import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 
@@ -192,6 +192,7 @@ const row = (over: Partial<CampaignState> = {}): CampaignState => ({
   collection: "posts",
   status: "scheduled",
   scheduled_at: future,
+  target_tiers: null,
   source: "frontmatter",
   ...over,
 });
@@ -212,6 +213,31 @@ ok("manifest drops bad entries, keeps good", parseScheduleManifest({
     { translationKey: "c", collection: "posts", sendAt: future },
   ],
 })?.length === 1);
+
+// Tiers. Absent means every tier, which is the dangerous default, so each way
+// of getting it by accident has a test.
+ok("manifest keeps valid tiers, sorted and de-duplicated", (() => {
+  const m = parseScheduleManifest({ version: SCHEDULE_VERSION, issues: [{ translationKey: "a", collection: "issues", sendAt: future, tiers: [3, 2, 2] }] });
+  return JSON.stringify(m?.[0]?.tiers) === "[2,3]";
+})());
+for (const [label, bad] of [["empty", []], ["out of range", [5]], ["zero", [0]], ["non-integer", [1.5]], ["strings", ["2"]], ["not an array", 2]] as const) {
+  ok(`manifest drops an entry with ${label} tiers (never reads it as every tier)`,
+    parseScheduleManifest({ version: SCHEDULE_VERSION, issues: [{ translationKey: "a", collection: "issues", sendAt: future, tiers: bad }] })?.length === 0);
+}
+ok("version 1 manifest is refused (old Workers ignore tiers)", parseScheduleManifest({ version: 1, issues: [] }) === null);
+ok("tiersToColumn: none means every tier", tiersToColumn(undefined) === null && tiersToColumn([]) === null);
+ok("tiersToColumn: sorted JSON", tiersToColumn([3, 2, 2]) === "[2,3]");
+ok("create carries the tiers", (() => {
+  const a = plan([{ translationKey: "t", collection: "issues", sendAt: future, tiers: [2] }], []).actions[0];
+  return a?.kind === "create" && JSON.stringify(a.tiers) === "[2]";
+})());
+ok("unchanged tiers are a no-op", plan([{ translationKey: "k1", collection: "posts", sendAt: future, tiers: [2] }], [row({ target_tiers: "[2]" })]).actions.length === 0);
+ok("changed tiers move the campaign", plan([{ translationKey: "k1", collection: "posts", sendAt: future, tiers: [2] }], [row({ target_tiers: null })]).actions.some((a) => a.kind === "move"));
+ok("removed tiers move it back to every tier", (() => {
+  const a = plan(manifest(future), [row({ target_tiers: "[2]" })]).actions[0];
+  return a?.kind === "move" && a.tiers === undefined;
+})());
+ok("a sent campaign ignores a later tier edit", plan([{ translationKey: "k1", collection: "posts", sendAt: future, tiers: [1] }], [row({ status: "sent", target_tiers: "[2]" })]).actions.length === 0);
 
 // Creating.
 ok("new send time creates a campaign", plan(manifest(future), []).actions[0]?.kind === "create");
