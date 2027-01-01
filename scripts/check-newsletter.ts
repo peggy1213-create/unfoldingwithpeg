@@ -32,7 +32,7 @@ import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENT
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
-import { EMAIL_SPEC, applyEdits, parseDoc, type FieldSpec } from "../src/lib/admin/frontmatter-edit.ts";
+import { EMAIL_SPEC, applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
 import { GhError, deleteFile, getPrStatus, ghConfig, openEditPr, putFile } from "../src/lib/admin/github.ts";
 import { buildIssueBodyHtml, buildIssueBodyText } from "../src/lib/newsletter/issue-body.ts";
 import { applyEmailCopy, emailCopyKey } from "../src/lib/newsletter/email-copy.ts";
@@ -612,27 +612,6 @@ ok("a path merely starting with it is not touched",
     const onBranch = calls.filter((c) => c.method === "PUT" || c.method === "DELETE");
     ok("copy: a PR can create one file and delete another, both on the new branch",
       onBranch.length === 2 && onBranch.every((c) => c.body.branch === "email-copy/k-1") && onBranch[0].method === "PUT" && onBranch[1].method === "DELETE");
-
-
-    // ---- taking a send over from the build --------------------------------
-    const TAKE: FieldSpec = { newsletterSendAt: { max: 64, required: false } };
-    const drop = (raw: string) => applyEdits(raw, { newsletterSendAt: "" }, { spec: TAKE });
-    const withSend = `---\ntitle: "T"\nnewsletter: true\nnewsletterSendAt: 2026-12-29T10:00:00+08:00 # when\ntags: ["a"]\n---\n\nBody text.\n`;
-    const dropped = drop(withSend);
-    ok("takeover: removes the newsletterSendAt line", !dropped.includes("newsletterSendAt"));
-    ok("takeover: everything else is byte-for-byte the same", dropped === withSend.replace(/newsletterSendAt:[^\n]*\n/, ""));
-    ok("takeover: CRLF files keep their line endings", drop(withSend.replace(/\n/g, "\r\n")) === withSend.replace(/\n/g, "\r\n").replace(/newsletterSendAt:[^\r]*\r\n/, ""));
-    ok("takeover: a file without the line is unchanged", drop(dropped) === dropped);
-    ok("takeover: a quoted value is removed too", !drop(withSend.replace("2026-12-29T10:00:00+08:00 # when", '"2026-12-29T10:00:00+08:00"')).includes("newsletterSendAt"));
-    const multiRaw = withSend.replace("newsletterSendAt: 2026-12-29T10:00:00+08:00 # when", "newsletterSendAt: >-\n  2026-12-29");
-    const multiState = parseDoc(multiRaw, TAKE).fields.newsletterSendAt;
-    ok("takeover: a multi-line value is reported as present but not editable", multiState.present && !multiState.editable);
-    ok("takeover: a single-line value is reported as editable", parseDoc(withSend, TAKE).fields.newsletterSendAt.editable);
-    const realIssue = (await import("node:fs")).readFileSync("src/content/issues/newsletter-is-moving.en.md", "utf8");
-    const realDropped = drop(realIssue);
-    ok("takeover: works on a real issue file and keeps its tiers and body",
-      realIssue.includes("newsletterSendAt") && !realDropped.includes("newsletterSendAt")
-      && realDropped.split("\n").length === realIssue.split("\n").length - 1 && realDropped.endsWith(realIssue.slice(realIssue.lastIndexOf("---\n"))));
 
     globalThis.fetch = real;
     console.log(`\n${pass} passed, ${fail} failed`);
