@@ -1,0 +1,114 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TermsValue from "../../components/TermsValue.astro";
+import { TERMS, TERMS_READY } from "../../data/terms";
+
+/**
+ * English counterpart of /terms/. The prose is kept in step with the zh-TW
+ * version by hand; the facts come from src/data/terms.ts, shared by both.
+ *
+ * NOT legal advice. See the note in the zh-TW page.
+ */
+const lang = "en";
+const title = "Service terms and refunds — unfolding with Peg";
+const description =
+  "What to know before buying a service here: what you get, the price, cancellations and refunds, and how to reach me.";
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  noindex={!TERMS_READY}
+>
+  <article class="wrap prose-page prose">
+    <h1>Service terms and refunds</h1>
+    <p class="prose-page__lede">
+      These terms cover the paid services you buy on this site: what you get,
+      what it costs, how refunds work, and how to reach me. Please read them
+      before you pay.
+    </p>
+
+    {!TERMS_READY && (
+      <aside class="uwp-callout uwp-callout--warm">
+        <div class="uwp-callout__content">
+          <span class="uwp-callout__title">Draft</span>
+          <span class="uwp-callout__body">Anything marked "To be confirmed" is undecided, and these terms are not in effect yet.</span>
+        </div>
+      </aside>
+    )}
+
+    <h2 id="seller">Who provides the service</h2>
+    <ul>
+      <li>Name: Studio Unfolding (unfolding with Peg)</li>
+      <li>Responsible person: Peggy Pei-Chun Hsieh (謝佩君)</li>
+      <li>Email: <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a></li>
+      <li>Business details: <TermsValue lang={lang} value={TERMS.businessDetails} pending="business address, phone, and registration number if any" /></li>
+    </ul>
+
+    <h2 id="service">What you get</h2>
+    <p><TermsValue lang={lang} value={TERMS.service} pending="service name, length and format" /></p>
+    <p>Scheduling and delivery: <TermsValue lang={lang} value={TERMS.delivery} pending="how a time is arranged after payment, and how soon" /></p>
+
+    <h2 id="price">Price and payment</h2>
+    <p>Price: <TermsValue lang={lang} value={TERMS.price} pending="price in New Taiwan dollars, tax included" /></p>
+    <p>
+      Online payments are handled by PAYUNi (統一金流). You pay on PAYUNi's own
+      page, so your card number never passes through this site and I never see it.
+    </p>
+    <p>Proof of purchase: <TermsValue lang={lang} value={TERMS.receipt} pending="how an invoice or receipt is issued" /></p>
+
+    <h2 id="refund">Cancellations and refunds</h2>
+    <p>Cancellation and refund rule: <TermsValue lang={lang} value={TERMS.refundRule} pending="cancellation deadline and refund amount" /></p>
+    <p>Rescheduling and no-shows: <TermsValue lang={lang} value={TERMS.reschedule} pending="how late and how often you can reschedule, and what happens after a no-show" /></p>
+    <p>
+      <strong>If I can't provide the service</strong>, you can choose a new time
+      or a full refund.
+    </p>
+    <p>
+      <strong>How to ask:</strong> email
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>
+      with your order number and the name you used. You don't need to give a
+      reason. When a refund applies, I send it within 15 days, counted from the
+      day after I receive your request. Your bank or card issuer may take longer
+      to show it.
+    </p>
+    <p>
+      If you are a consumer, nothing here limits your rights under Taiwan's
+      Consumer Protection Act, including the seven-day right to cancel a
+      distance sale in Article 19 and the exceptions the law sets out.
+    </p>
+
+    <h2 id="contact">Questions and complaints</h2>
+    <p>
+      For anything about a service or a payment, email
+      <a href="mailto:hello@studiounfolding.cc">hello@studiounfolding.cc</a>
+      first. I reply within 5 working days. If that doesn't resolve it, you can
+      also call Taiwan's consumer service hotline, 1950.
+    </p>
+
+    <h2 id="privacy">Your data</h2>
+    <p>See <a href="/en/privacy/">Privacy</a> for what this site stores and how to have it deleted.</p>
+
+    <h2 id="changes">Changes to these terms</h2>
+    <p>
+      Any change is published on this page. Your order follows the version in
+      place when you paid. If the Chinese and English versions differ, the
+      Chinese version applies.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    padding-block: var(--uwp-space-10) var(--uwp-space-16);
+    max-width: 44rem;
+  }
+  .prose-page__lede {
+    color: var(--uwp-color-text-muted);
+    font-size: var(--uwp-text-lg);
+    line-height: 1.7;
+  }
+</style>

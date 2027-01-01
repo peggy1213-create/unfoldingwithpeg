@@ -9,6 +9,7 @@ import {
 } from "../utils/i18n";
 import { getIssueEntries } from "../utils/newsletter";
 import { NEWSLETTER_PUBLIC } from "../utils/flags";
+import { TERMS_READY } from "../data/terms";
 
 // Prerendered at build time so it ships as a static /sitemap.xml asset.
 export const prerender = true;
@@ -52,6 +53,8 @@ export const GET: APIRoute = async () => {
           ["/privacy/", "/en/privacy/"],
         ]
       : []),
+    // noindex until every fact in src/data/terms.ts is decided.
+    ...(TERMS_READY ? [["/terms/", "/en/terms/"] as [string, string]] : []),
   ];
   for (const [zh, en] of bilingualPairs) {
     const alternates = [

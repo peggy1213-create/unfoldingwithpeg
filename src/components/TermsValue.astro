@@ -1,0 +1,37 @@
+---
+import type { Lang } from "../utils/i18n";
+
+/**
+ * One value from src/data/terms.ts, or a visible marker while it is undecided,
+ * so a draft can never be mistaken for a decision.
+ */
+interface Props {
+  lang: Lang;
+  value: { "zh-TW": string; en: string } | number | null;
+  /** What is missing, in the page's language. */
+  pending: string;
+}
+
+const { lang, value, pending } = Astro.props;
+const text =
+  typeof value === "number"
+    ? `NT$${value.toLocaleString("en-US")}`
+    : value?.[lang];
+---
+
+{
+  text ?? (
+    <mark class="terms-pending">
+      {lang === "en" ? `[To be confirmed: ${pending}]` : `【待確認：${pending}】`}
+    </mark>
+  )
+}
+
+<style>
+  .terms-pending {
+    padding: 0 var(--uwp-space-1);
+    border-radius: var(--uwp-radius-sm);
+    background-color: var(--uwp-color-accent-soft);
+    color: var(--uwp-color-text);
+  }
+</style>
