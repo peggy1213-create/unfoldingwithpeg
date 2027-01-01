@@ -29,6 +29,9 @@ await esbuild.build({
   // strings.ts reads import.meta.env.PUBLIC_SITE_ORIGIN, which exists under
   // Vite but not in plain Node. An empty object lets its own fallback apply.
   define: { "import.meta.env": "{}" },
+  // Bundled as a Node built-in rather than resolved; the checks use it as an
+  // in-memory SQLite to run the real queries.
+  external: ["node:sqlite"],
 });
 
 try {

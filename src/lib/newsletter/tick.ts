@@ -1,6 +1,7 @@
 import { getNewsletterDb } from "../../db";
 import {
   cancelManagedCampaign,
+  countUnenqueued,
   cancelStaleQueued,
   claimDueCampaigns,
   countQueued,
@@ -176,13 +177,25 @@ export async function runNewsletterTick(
   // Materialise the ledger. Safe to repeat: the unique index on
   // (campaign_id, subscriber_id) makes a second enqueue a no-op.
   const tiers = parseTargetTiers(campaign.target_tiers);
+  let enqueueFailed = false;
   for (const lang of LANGS) {
     if (!bodies[lang]) continue; // no translation published — skip, never fall back
     try {
       await enqueueDeliveries(db, campaign.id, lang, tiers);
     } catch (err) {
       console.error(`[newsletter] enqueue failed (${lang})`, err);
+      enqueueFailed = true;
     }
+  }
+
+  // A failed enqueue must stop the campaign, not be stepped over. Carrying on
+  // sends to whoever did get a row and then finds nothing queued, which reads
+  // as "finished": that is how a whole language once went unmailed while the
+  // campaign was marked sent. Put it back so the next tick tries again.
+  if (enqueueFailed) {
+    await releaseCampaign(db, campaign.id);
+    result.deferred = 1;
+    return result;
   }
 
   // Drop anyone who unsubscribed, bounced or complained since enqueue.
@@ -226,6 +239,22 @@ export async function runNewsletterTick(
   // --- 4. Finish -----------------------------------------------------------
   const remaining = await countQueued(db, campaign.id);
   if (remaining === 0) {
+    // Nothing queued only means done if everyone who should be on the list is
+    // on it. If anyone is missing, stay in `sending`: the next tick enqueues
+    // them again.
+    let unenqueued = 0;
+    for (const lang of LANGS) {
+      if (!bodies[lang]) continue;
+      unenqueued += await countUnenqueued(db, campaign.id, lang, tiers);
+    }
+    if (unenqueued > 0) {
+      console.error(
+        `[newsletter] campaign ${campaign.id} not finished: ${unenqueued} ` +
+          `subscriber(s) have no delivery row`,
+      );
+      return result;
+    }
+
     const stats = await getCampaignStats(db, campaign.id);
     await markCampaignSent(db, campaign.id, stats);
     console.log(
