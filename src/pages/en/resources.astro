@@ -1,14 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { theories } from "../../data/theories";
-import { resourcesFor } from "../../data/resources";
-import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION, THEORIES_PUBLIC, NEWSLETTER_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
+import ResourcesIndex from "../../components/resources/ResourcesIndex.astro";
+import { THEORIES_PUBLIC, NEWSLETTER_PUBLIC, SIGN_IN_PUBLIC } from "../../utils/flags";
 
 if (!THEORIES_PUBLIC) return new Response("Not found", { status: 404 });
 
 const lang = "en";
-
-const resources = resourcesFor(lang);
 ---
 
 <BaseLayout
@@ -22,59 +19,7 @@ const resources = resourcesFor(lang);
       <p>Tools and resources for L&D and talent-development practitioners. More to come.</p>
     </header>
 
-    <div class:list={["resources-page__cols", SHOW_TOOLS_SECTION && "resources-page__cols--two"]}>
-    {SHOW_TOOLS_SECTION && (
-    <section class="resources-page__section">
-    <h2 class="resources-page__section-title">Tools</h2>
-    {
-      RESOURCES_PUBLIC ? (
-    <div class="resources-page__grid">
-      {
-        resources.map((r) => (
-          <a class="card-link" href={r.href}>
-            <article class="uwp-card uwp-card--outlined uwp-card--interactive">
-              <div class="uwp-card__body">
-                <span class="uwp-tag uwp-tag--blue">{r.tag}</span>
-                <h3 class="uwp-card__title">{r.title}</h3>
-                <p class="uwp-card__text">{r.text}</p>
-                <p class="resources-page__audience">{r.audience}</p>
-                {r.access === "members" && (
-                  <span class="uwp-tag">Subscribers</span>
-                )}
-              </div>
-              <div class="uwp-card__footer">
-                <span class="uwp-link uwp-link--standalone">
-                  Open <span class="uwp-link__arrow">→</span>
-                </span>
-              </div>
-            </article>
-          </a>
-        ))
-      }
-    </div>
-      ) : (
-        <p class="resources-page__soon">Coming soon</p>
-      )
-    }
-    </section>
-    )}
-
-    <section class="resources-page__section">
-      <h2 class="resources-page__section-title">Theories & Models</h2>
-      <ul class="resources-page__chips">
-        {
-          theories.map((th) => (
-            <li>
-              <a href={`/en/resources/theories/#${th.id}`}>{th.name["en"]}</a>
-            </li>
-          ))
-        }
-      </ul>
-      <a class="uwp-link uwp-link--standalone" href="/en/resources/theories/">
-        See full explanations <span class="uwp-link__arrow">→</span>
-      </a>
-    </section>
-    </div>
+    <ResourcesIndex lang={lang} />
     {NEWSLETTER_PUBLIC && (
       <aside class="resources-page__signup">
         <p>Want more? Subscribe to the newsletter, then sign in to access all resources.</p>
@@ -102,20 +47,6 @@ const resources = resourcesFor(lang);
     max-width: var(--uwp-measure);
     margin: 0 0 var(--uwp-space-10);
   }
-  .resources-page__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: var(--uwp-space-5);
-  }
-  .resources-page__grid .uwp-card__body { gap: var(--uwp-space-2); }
-  .resources-page__grid .uwp-tag { align-self: flex-start; }
-  .resources-page__grid .uwp-card__footer { justify-content: flex-end; }
-  .resources-page__audience {
-    font-size: var(--uwp-text-sm);
-    font-weight: var(--uwp-weight-semibold);
-    color: var(--uwp-color-accent-emphasis);
-    margin: 0;
-  }
   /* Kept for heading structure and screen readers, not shown. */
   .resources-page__title {
     position: absolute;
@@ -124,44 +55,6 @@ const resources = resourcesFor(lang);
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-  }
-  .resources-page__cols {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--uwp-space-12);
-    align-items: start;
-  }
-  @media (min-width: 48rem) {
-    .resources-page__cols--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--uwp-space-8); }
-  }
-  .resources-page__section-title {
-    font-size: var(--uwp-text-xl);
-    font-weight: var(--uwp-weight-heading);
-    margin: 0 0 var(--uwp-space-4);
-  }
-  .resources-page__chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--uwp-space-2);
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--uwp-space-4);
-  }
-  .resources-page__chips a {
-    display: block;
-    height: 100%;
-    padding: var(--uwp-space-2) var(--uwp-space-3);
-    border: 1px solid var(--uwp-color-border, currentColor);
-    border-radius: var(--uwp-radius-md, 0.75rem);
-    font-size: var(--uwp-text-sm);
-    text-decoration: none;
-  }
-  .resources-page__soon {
-    margin: 0;
-    padding: var(--uwp-space-6);
-    border: 1px dashed var(--uwp-color-border, currentColor);
-    border-radius: var(--uwp-radius-lg, 12px);
-    color: var(--uwp-color-text-muted);
   }
   .resources-page__signup {
     display: flex;

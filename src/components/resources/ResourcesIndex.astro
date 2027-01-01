@@ -1,0 +1,309 @@
+---
+import { theories } from "../../data/theories";
+import { resourcesFor } from "../../data/resources";
+import { RESOURCES_PUBLIC, SHOW_TOOLS_SECTION } from "../../utils/flags";
+import type { Lang } from "../../utils/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === "zh-TW";
+const base = zh ? "" : "/en";
+const resources = resourcesFor(lang);
+
+const areaKey = (en: string) => en.toLowerCase().replace(/[^a-z]+/g, "-");
+const areas: { key: string; label: string }[] = [];
+const counts: Record<string, number> = {};
+for (const th of theories) {
+  const key = areaKey(th.area.en);
+  counts[key] = (counts[key] ?? 0) + 1;
+  if (!areas.some((a) => a.key === key)) areas.push({ key, label: th.area[lang] });
+}
+const theorySearch = (th: (typeof theories)[number]) =>
+  [th.name["zh-TW"], th.name.en, th.area["zh-TW"], th.area.en, th.idea[lang]].join(" ").toLowerCase();
+const toolSearch = (r: (typeof resources)[number]) =>
+  [r.title, r.text, r.tag, r.audience].join(" ").toLowerCase();
+
+const t = {
+  all: zh ? "全部" : "All",
+  tools: zh ? "工具" : "Tools",
+  models: zh ? "理論與模型" : "Theories & Models",
+  areas: zh ? "理論類別" : "Theory areas",
+  search: zh ? "搜尋資源" : "Search resources",
+  placeholder: zh ? "搜尋工具、理論或關鍵字" : "Search tools, theories or keywords",
+  filter: zh ? "篩選資源" : "Filter resources",
+  filterBtn: zh ? "篩選" : "Filters",
+  soon: "Coming soon",
+  open: zh ? "查看" : "Open",
+  members: zh ? "訂閱者專屬" : "Subscribers",
+  full: zh ? "查看完整說明" : "See full explanations",
+  none: zh ? "找不到符合的資源。試試其他關鍵字，或" : "Nothing matches. Try another keyword, or ",
+  reset: zh ? "清除搜尋與篩選" : "clear the search and filters",
+};
+---
+
+<div class="rx">
+  <aside class="rside" aria-label={t.filter}>
+    <div>
+      <label class="rside__label" for="rx-search">{t.search}</label>
+      <input id="rx-search" class="rside__input" type="search" placeholder={t.placeholder} autocomplete="off" enterkeyhint="search" />
+    </div>
+    <button type="button" class="rside__toggle" id="rx-toggle" aria-expanded="false" aria-controls="rx-panel">{t.filterBtn}</button>
+    <div class="rside__panel" id="rx-panel">
+      <div class="rside__group" role="group" aria-label={t.filter}>
+        <button type="button" class="rbtn" data-view="all" aria-pressed="true">
+          <span>{t.all}</span>
+        </button>
+        {SHOW_TOOLS_SECTION && (
+          <button type="button" class="rbtn" data-view="tools" aria-pressed="false">
+            <span>{t.tools}</span><span class="rbtn__n">{resources.length}</span>
+          </button>
+        )}
+        <button type="button" class="rbtn" data-view="theories" aria-pressed="false">
+          <span>{t.models}</span><span class="rbtn__n">{theories.length}</span>
+        </button>
+      </div>
+      <h2 class="rside__heading">{t.areas}</h2>
+      <div class="rside__group" role="group" aria-label={t.areas}>
+        {areas.map((a) => (
+          <button type="button" class="rbtn" data-view={`area:${a.key}`} aria-pressed="false">
+            <span>{a.label}</span><span class="rbtn__n">{counts[a.key]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </aside>
+
+  <div class="rx__main">
+    {SHOW_TOOLS_SECTION && (
+      <section class="rx__section" data-section="tools">
+        <h2 class="rx__title">{t.tools}</h2>
+        {RESOURCES_PUBLIC ? (
+          <div class="rx__grid">
+            {resources.map((r) => (
+              <a class="card-link rx__item" href={r.href} data-search={toolSearch(r)}>
+                <article class="uwp-card uwp-card--outlined uwp-card--interactive">
+                  <div class="uwp-card__body">
+                    <span class="uwp-tag uwp-tag--blue">{r.tag}</span>
+                    <h3 class="uwp-card__title">{r.title}</h3>
+                    <p class="uwp-card__text">{r.text}</p>
+                    <p class="rx__audience">{r.audience}</p>
+                    {r.access === "members" && <span class="uwp-tag">{t.members}</span>}
+                  </div>
+                  <div class="uwp-card__footer">
+                    <span class="uwp-link uwp-link--standalone">
+                      {t.open} <span class="uwp-link__arrow">→</span>
+                    </span>
+                  </div>
+                </article>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="rx__soon">{t.soon}</p>
+        )}
+      </section>
+    )}
+
+    <section class="rx__section" data-section="theories">
+      <h2 class="rx__title">{t.models}</h2>
+      <ul class="rx__chips">
+        {theories.map((th) => (
+          <li class="rx__item" data-area={areaKey(th.area.en)} data-search={theorySearch(th)}>
+            <a href={`${base}/resources/theories/#${th.id}`}>{th.name[lang]}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="uwp-link uwp-link--standalone" href={`${base}/resources/theories/`}>
+        {t.full} <span class="uwp-link__arrow">→</span>
+      </a>
+    </section>
+
+    <p class="rx__none" id="rx-none" hidden>
+      {t.none}<button type="button" class="rx__reset" id="rx-reset">{t.reset}</button>
+    </p>
+  </div>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".rbtn");
+  const sections = document.querySelectorAll<HTMLElement>("[data-section]");
+  const input = document.getElementById("rx-search") as HTMLInputElement | null;
+  const none = document.getElementById("rx-none");
+  const toggle = document.getElementById("rx-toggle");
+  const panel = document.getElementById("rx-panel");
+  let view = "all";
+  let query = "";
+
+  const render = () => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const areaView = view.startsWith("area:") ? view.slice(5) : null;
+    let any = false;
+    sections.forEach((sec) => {
+      const kind = sec.dataset.section;
+      const viewOk =
+        view === "all" ||
+        (view === "tools" && kind === "tools") ||
+        (view !== "tools" && kind === "theories");
+      let shown = 0;
+      sec.querySelectorAll<HTMLElement>(".rx__item").forEach((el) => {
+        const ok =
+          viewOk &&
+          (!areaView || el.dataset.area === areaView) &&
+          words.every((w) => (el.dataset.search ?? "").includes(w));
+        el.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      // A section with no tool list (coming soon) stays while browsing, not searching.
+      const empty = !sec.querySelector(".rx__item");
+      sec.hidden = empty ? !(viewOk && words.length === 0) : shown === 0;
+      if (!sec.hidden && !empty) any = true;
+      if (!sec.hidden && empty) any = true;
+    });
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    if (none) none.hidden = any;
+  };
+
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      view = b.dataset.view ?? "all";
+      render();
+    }),
+  );
+  input?.addEventListener("input", () => {
+    query = input.value;
+    render();
+  });
+  document.getElementById("rx-reset")?.addEventListener("click", () => {
+    view = "all";
+    query = "";
+    if (input) input.value = "";
+    render();
+    input?.focus();
+  });
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    panel?.toggleAttribute("data-open", open);
+  });
+</script>
+
+<style>
+  .rx { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--uwp-space-6); align-items: start; }
+  .rx__main { min-width: 0; display: grid; gap: var(--uwp-space-12); }
+  .rx [hidden] { display: none !important; }
+  @media (min-width: 56rem) {
+    .rx { grid-template-columns: 15rem minmax(0, 1fr); gap: var(--uwp-space-10); }
+    .rside { position: sticky; top: var(--uwp-space-16); }
+    .rside__toggle { display: none; }
+    .rside__panel { display: block !important; margin-top: var(--uwp-space-6); }
+  }
+  .rside__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rside__input {
+    width: 100%;
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: inherit;
+    background: var(--uwp-color-surface);
+    padding: var(--uwp-space-3) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md);
+  }
+  .rside__input::placeholder { color: var(--uwp-color-text-muted); }
+  .rside__input:focus-visible { outline: none; border-color: var(--uwp-color-accent-emphasis); box-shadow: var(--uwp-shadow-focus); }
+  .rside__toggle {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: inherit;
+    background: transparent;
+    margin-top: var(--uwp-space-3);
+    padding: var(--uwp-space-2) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .rside__toggle[aria-expanded="true"] { border-color: var(--uwp-color-accent-emphasis); color: var(--uwp-color-accent-emphasis); }
+  .rside__panel { display: none; margin-top: var(--uwp-space-5); }
+  .rside__panel[data-open] { display: block; }
+  .rside__heading {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-text-muted);
+    margin: var(--uwp-space-6) 0 var(--uwp-space-2);
+  }
+  .rside__group { display: grid; gap: var(--uwp-space-1); }
+  .rbtn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--uwp-space-3);
+    width: 100%;
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    padding: var(--uwp-space-2) var(--uwp-space-3);
+    border: 0;
+    border-radius: var(--uwp-radius-md);
+    cursor: pointer;
+  }
+  .rbtn:hover { background: var(--uwp-color-accent-soft); }
+  .rbtn:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+  .rbtn__n { font-size: var(--uwp-text-xs, 0.75rem); color: var(--uwp-color-text-muted); }
+  .rbtn[aria-pressed="true"] {
+    background: var(--uwp-color-accent-emphasis);
+    color: var(--uwp-color-bg, #111);
+    font-weight: var(--uwp-weight-semibold);
+  }
+  .rbtn[aria-pressed="true"] .rbtn__n { color: inherit; }
+  .rx__title { font-size: var(--uwp-text-xl); font-weight: var(--uwp-weight-heading); margin: 0 0 var(--uwp-space-4); }
+  .rx__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--uwp-space-5); }
+  .rx__grid .uwp-card__body { gap: var(--uwp-space-2); }
+  .rx__grid .uwp-tag { align-self: flex-start; }
+  .rx__grid .uwp-card__footer { justify-content: flex-end; }
+  .rx__audience {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-accent-emphasis);
+    margin: 0;
+  }
+  .rx__chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--uwp-space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--uwp-space-4);
+  }
+  .rx__chips a {
+    display: block;
+    height: 100%;
+    padding: var(--uwp-space-2) var(--uwp-space-3);
+    border: 1px solid var(--uwp-color-border, currentColor);
+    border-radius: var(--uwp-radius-md, 0.75rem);
+    font-size: var(--uwp-text-sm);
+    text-decoration: none;
+  }
+  .rx__chips a:hover { border-color: var(--uwp-color-accent-emphasis); }
+  .rx__soon {
+    margin: 0;
+    padding: var(--uwp-space-6);
+    border: 1px dashed var(--uwp-color-border, currentColor);
+    border-radius: var(--uwp-radius-lg, 12px);
+    color: var(--uwp-color-text-muted);
+  }
+  .rx__none { margin: 0; color: var(--uwp-color-text-muted); }
+  .rx__reset {
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-accent-emphasis);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
