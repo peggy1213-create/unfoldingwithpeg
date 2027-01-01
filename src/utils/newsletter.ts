@@ -1,5 +1,8 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { postSlug, type Lang, type Post } from "./i18n";
+import { emailCopyKey, type EmailCopy } from "../lib/newsletter/email-copy";
+
+export { applyEmailCopy, emailCopyKey, type EmailCopy } from "../lib/newsletter/email-copy";
 
 /**
  * The newsletter's view over the content collections.
@@ -349,3 +352,57 @@ export async function getNewsletterSchedule(): Promise<ScheduledIssue[]> {
     .map((v) => v.entry)
     .sort((a, b) => a.sendAt.localeCompare(b.sendAt));
 }
+
+// ---------------------------------------------------------------------------
+// Email copies
+// ---------------------------------------------------------------------------
+
+/**
+ * Every email copy, keyed by {@link emailCopyKey}.
+ *
+ * Throws on a copy that points at nothing (a typo in `translationKey`, or the
+ * wrong `source`), because the alternative is silently emailing the blog's
+ * wording when the author believes the copy is in use. Checked against every
+ * non-draft post and issue regardless of date, so a copy written ahead of a
+ * scheduled article is fine.
+ */
+export async function getEmailCopies(): Promise<Map<string, EmailCopy>> {
+  const copies = new Map<string, EmailCopy>();
+  const rows = await getCollection("emails");
+  if (rows.length === 0) return copies;
+
+  const known = new Set<string>();
+  for (const p of await getCollection("posts", (x: Post) => !x.data.draft && x.data.newsletter)) {
+    if (p.data.translationKey) known.add(emailCopyKey("posts", p.data.translationKey, p.data.lang));
+  }
+  for (const i of await getCollection("issues", (x: Issue) => !x.data.draft)) {
+    known.add(emailCopyKey("issues", i.data.translationKey, i.data.lang));
+  }
+
+  for (const row of rows) {
+    const d = row.data;
+    const key = emailCopyKey(d.source, d.translationKey, d.lang);
+    if (!known.has(key)) {
+      throw new Error(
+        `Email copy "${row.id}" matches no ${d.source} entry with translationKey ` +
+          `"${d.translationKey}" in ${d.lang} (drafts, and posts without ` +
+          `newsletter: true, don't count). Fix the key or source, or delete the file.`,
+      );
+    }
+    if (copies.has(key)) {
+      throw new Error(`Two email copies for ${key}. Keep one.`);
+    }
+    copies.set(key, {
+      source: d.source,
+      translationKey: d.translationKey,
+      lang: d.lang,
+      subject: d.subject?.trim() || undefined,
+      title: d.title?.trim() || undefined,
+      description: d.description?.trim() || undefined,
+      tldr: d.tldr?.trim() || undefined,
+      html: row.body?.trim() ? (row.rendered?.html ?? undefined) : undefined,
+    });
+  }
+  return copies;
+}
+

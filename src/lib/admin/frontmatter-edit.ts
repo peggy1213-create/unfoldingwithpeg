@@ -15,16 +15,31 @@
  * testable without GitHub.
  */
 
-export const FIELDS = ["title", "description", "tldr", "newsletterSubject"] as const;
-export type Field = (typeof FIELDS)[number];
+export type Field = string;
+/** Which frontmatter keys an editor may change, and their limits. */
+export type FieldSpec = Record<string, { max: number; required: boolean }>;
 
-/** Mirrors the content schema in src/content.config.ts. */
-export const LIMITS: Record<Field, { max: number; required: boolean }> = {
+/** A blog post or issue. Mirrors the content schema in src/content.config.ts. */
+export const POST_SPEC: FieldSpec = {
   title: { max: 200, required: true },
   description: { max: 200, required: true },
   tldr: { max: 400, required: false },
   newsletterSubject: { max: 120, required: false },
 };
+
+/**
+ * An email copy (src/content/emails): every field is optional, and a blank one
+ * means "use the blog post's".
+ */
+export const EMAIL_SPEC: FieldSpec = {
+  subject: { max: 120, required: false },
+  title: { max: 200, required: false },
+  description: { max: 200, required: false },
+  tldr: { max: 400, required: false },
+};
+
+export const FIELDS = Object.keys(POST_SPEC);
+export const LIMITS = POST_SPEC;
 
 export interface FieldState {
   /** Current value, or "" when the key is absent. */
@@ -43,12 +58,12 @@ export interface ParsedDoc {
   rawBody: string;
   /** The body as the editor shows it: no leading blank lines, LF newlines. */
   body: string;
-  fields: Record<Field, FieldState>;
+  fields: Record<string, FieldState>;
 }
 
 export class EditError extends Error {}
 
-export function parseDoc(raw: string): ParsedDoc {
+export function parseDoc(raw: string, spec: FieldSpec = POST_SPEC): ParsedDoc {
   const bom = raw.charCodeAt(0) === 0xfeff;
   const text = bom ? raw.slice(1) : raw;
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
@@ -59,8 +74,8 @@ export function parseDoc(raw: string): ParsedDoc {
   const rawBody = text.slice(m[0].length);
   const body = rawBody.replace(/\r\n/g, "\n").replace(/^\n+/, "");
 
-  const fields = {} as Record<Field, FieldState>;
-  for (const f of FIELDS) fields[f] = readField(fmLines, f);
+  const fields: Record<string, FieldState> = {};
+  for (const f of Object.keys(spec)) fields[f] = readField(fmLines, f);
   return { eol, bom, fmLines, rawBody, body, fields };
 }
 
@@ -75,7 +90,7 @@ function continues(lines: string[], i: number): boolean {
   return next !== undefined && /^[ \t]+\S/.test(next) && !/^[ \t]*#/.test(next);
 }
 
-function readField(lines: string[], key: Field): FieldState {
+function readField(lines: string[], key: string): FieldState {
   const i = keyLine(lines, key);
   if (i === -1) return { value: "", editable: true, present: false };
 
@@ -117,19 +132,23 @@ function quote(value: string): string {
 }
 
 export interface Edits {
-  title?: string;
-  description?: string;
-  tldr?: string;
-  newsletterSubject?: string;
+  [field: string]: string | undefined;
   body?: string;
 }
 
+export interface ApplyOptions {
+  spec?: FieldSpec;
+  /** Whether an empty body is an error. False for an email copy, where it means "use the blog's". */
+  bodyRequired?: boolean;
+}
+
 /** Apply edits to the raw file text. Throws EditError on anything invalid. */
-export function applyEdits(raw: string, edits: Edits): string {
-  const doc = parseDoc(raw);
+export function applyEdits(raw: string, edits: Edits, opts: ApplyOptions = {}): string {
+  const spec = opts.spec ?? POST_SPEC;
+  const doc = parseDoc(raw, spec);
   const lines = [...doc.fmLines];
 
-  for (const f of FIELDS) {
+  for (const f of Object.keys(spec)) {
     const wanted = edits[f];
     if (wanted === undefined) continue;
     const value = wanted.replace(/\r?\n/g, " ").trim();
@@ -141,7 +160,7 @@ export function applyEdits(raw: string, edits: Edits): string {
         `"${f}" is written over several lines in the file, so it can't be edited here. Change it in the file itself.`,
       );
     }
-    const { max, required } = LIMITS[f];
+    const { max, required } = spec[f];
     if (required && value === "") throw new EditError(`"${f}" can't be empty.`);
     if (value.length > max) {
       throw new EditError(`"${f}" is ${value.length} characters; the limit is ${max}.`);
@@ -166,8 +185,12 @@ export function applyEdits(raw: string, edits: Edits): string {
     bodyText = doc.rawBody;
   } else {
     const b = edits.body.replace(/\r\n/g, "\n").replace(/^\n+/, "").replace(/\s+$/, "");
-    if (b === "") throw new EditError("The body can't be empty.");
-    bodyText = doc.eol + b.replace(/\n/g, doc.eol) + doc.eol;
+    if (b === "") {
+      if (opts.bodyRequired !== false) throw new EditError("The body can't be empty.");
+      bodyText = "";
+    } else {
+      bodyText = doc.eol + b.replace(/\n/g, doc.eol) + doc.eol;
+    }
   }
 
   return (

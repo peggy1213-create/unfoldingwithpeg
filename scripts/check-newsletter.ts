@@ -32,8 +32,9 @@ import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENT
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
-import { applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
-import { GhError, getPrStatus, ghConfig, openEditPr } from "../src/lib/admin/github.ts";
+import { EMAIL_SPEC, applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
+import { GhError, deleteFile, getPrStatus, ghConfig, openEditPr, putFile } from "../src/lib/admin/github.ts";
+import { applyEmailCopy, emailCopyKey } from "../src/lib/newsletter/email-copy.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
@@ -526,6 +527,76 @@ ok("a path merely starting with it is not touched",
     ok("pr: a closed-unmerged PR is 'closed'", (await getPrStatus(cfg, 8)).state === "closed");
     stub(() => ({ status: 200, json: { state: "open", merged: false, html_url: "u" } }));
     ok("pr: an open PR is 'open'", (await getPrStatus(cfg, 9)).state === "open");
+
+
+    // ---- email copies -----------------------------------------------------
+    const entry = {
+      collection: "posts", translationKey: "k", lang: "en", slug: "s", title: "Blog title",
+      description: "Blog desc", tldr: "Blog tldr", subject: "Blog subject", html: "<p>blog body</p>",
+      tags: [], publishedAt: new Date(0), updatedAt: new Date(0), href: "/x", emailOnly: false,
+    } as any;
+    ok("copy: no copy leaves the entry untouched", applyEmailCopy(entry, undefined) === entry);
+    const full = applyEmailCopy(entry, {
+      source: "posts", translationKey: "k", lang: "en",
+      subject: "S", title: "T", description: "D", tldr: "L", html: "<p>email body</p>",
+    });
+    ok("copy: every field is replaced",
+      full.subject === "S" && full.title === "T" && full.description === "D" && full.tldr === "L" && full.html === "<p>email body</p>");
+    ok("copy: the original entry is not mutated", entry.title === "Blog title" && entry.html === "<p>blog body</p>");
+    const partial = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", subject: "Only subject" });
+    ok("copy: blank fields fall back to the blog's",
+      partial.subject === "Only subject" && partial.title === "Blog title" && partial.html === "<p>blog body</p>" && partial.tldr === "Blog tldr");
+    const headline = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", title: "New headline" });
+    ok("copy: a new headline with no subject drives the subject", headline.subject === "New headline");
+    ok("copy: keys are namespaced by source and language",
+      emailCopyKey("posts", "k", "en") !== emailCopyKey("issues", "k", "en") && emailCopyKey("posts", "k", "en") !== emailCopyKey("posts", "k", "zh-TW"));
+
+    const fresh = `---\ntranslationKey: "k"\nlang: "en"\nsource: "posts"\n---\n`;
+    const written = applyEdits(fresh, { subject: "Hi", title: "", description: "", tldr: "", body: "" }, { spec: EMAIL_SPEC, bodyRequired: false });
+    ok("copy file: writes only the fields that are set", written.includes('subject: "Hi"') && !written.includes("title:") && !written.includes("tldr:"));
+    ok("copy file: an empty body is allowed", parseDoc(written, EMAIL_SPEC).body === "");
+    const body = applyEdits(written, { subject: "Hi", body: "Line one\n\nLine two" }, { spec: EMAIL_SPEC, bodyRequired: false });
+    ok("copy file: round-trips a body", parseDoc(body, EMAIL_SPEC).body.trim() === "Line one\n\nLine two");
+    ok("copy file: keeps translationKey, lang and source", body.includes('translationKey: "k"') && body.includes('lang: "en"') && body.includes('source: "posts"'));
+    let tooLong = "";
+    try { applyEdits(fresh, { subject: "x".repeat(121) }, { spec: EMAIL_SPEC, bodyRequired: false }); } catch (e: any) { tooLong = e.message; }
+    ok("copy file: an over-long subject is refused", tooLong.length > 0);
+    const cleared = applyEdits(body, { subject: "", body: "" }, { spec: EMAIL_SPEC, bodyRequired: false });
+    ok("copy file: blanking a field removes its line", !cleared.includes("subject:"));
+
+    calls.length = 0;
+    stub((m) => (m === "PUT" ? { status: 201, json: { commit: { sha: "c1" }, content: { sha: "b1" } } } : { status: 404, json: {} }));
+    await putFile(cfg, "src/content/emails/k.en.md", "x", undefined, "create");
+    ok("copy: creating a file sends no sha", calls[0].method === "PUT" && !("sha" in calls[0].body));
+    await putFile(cfg, "src/content/emails/k.en.md", "x", "abc", "update");
+    ok("copy: updating a file sends its sha", calls[1].body.sha === "abc");
+    calls.length = 0;
+    stub(() => ({ status: 200, json: { commit: { sha: "d1", html_url: "u" } } }));
+    const del = await deleteFile(cfg, "src/content/emails/k.en.md", "abc", "rm");
+    ok("copy: delete sends DELETE with the sha and returns the commit",
+      calls[0].method === "DELETE" && calls[0].body.sha === "abc" && del.commitSha === "d1");
+    stub(() => ({ status: 409, json: {} }));
+    let conflict = "";
+    try { await deleteFile(cfg, "p", "old", "rm"); } catch (e) { conflict = e instanceof GhError ? e.message : "other"; }
+    ok("copy: a stale delete says the file changed", conflict.includes("changed"));
+    calls.length = 0;
+    stub((m, path) => {
+      if (m === "GET") return { status: 200, json: { object: { sha: "base1" } } };
+      if (m === "POST" && path === "/git/refs") return { status: 201, json: {} };
+      if (m === "PUT") return { status: 201, json: { commit: { sha: "c" }, content: { sha: "b" } } };
+      if (m === "DELETE") return { status: 200, json: { commit: { sha: "d" } } };
+      return { status: 201, json: { number: 5, html_url: "https://x/pull/5" } };
+    });
+    await openEditPr(cfg, {
+      branchName: "email-copy/k-1", title: "T", body: "B",
+      files: [
+        { path: "src/content/emails/k.en.md", content: "new", message: "create" },
+        { path: "src/content/emails/k.zh-TW.md", content: "", sha: "s9", delete: true, message: "rm" },
+      ],
+    });
+    const onBranch = calls.filter((c) => c.method === "PUT" || c.method === "DELETE");
+    ok("copy: a PR can create one file and delete another, both on the new branch",
+      onBranch.length === 2 && onBranch.every((c) => c.body.branch === "email-copy/k-1") && onBranch[0].method === "PUT" && onBranch[1].method === "DELETE");
 
     globalThis.fetch = real;
     console.log(`\n${pass} passed, ${fail} failed`);

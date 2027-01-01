@@ -6,7 +6,7 @@ import { getNewsletterDb } from "../../../db";
 import { getCampaignsForKey } from "../../../lib/newsletter/queries";
 import { EditError, FIELDS, applyEdits, parseDoc, type Edits } from "../../../lib/admin/frontmatter-edit";
 import { GhError, getDeployStatus, getFile, getPrStatus, ghConfig, openEditPr, putFile } from "../../../lib/admin/github";
-import { getNewsletterEntries, type NewsletterEntry } from "../../../utils/newsletter";
+import { emailCopyKey, getEmailCopies, getNewsletterEntries, type NewsletterEntry } from "../../../utils/newsletter";
 import type { Lang } from "../../../utils/i18n";
 
 // Calls GitHub and reads D1 — must run server-side.
@@ -108,11 +108,13 @@ export const GET: APIRoute = async ({ url }) => {
           ? "scheduled"
           : null;
 
+    const copies = await getEmailCopies();
     return json(200, {
       ok: true,
       collection,
       translationKey: key,
       langs,
+      emailCopy: LANGS.filter((l) => copies.has(emailCopyKey(collection, key, l))),
       campaignStatus: status,
       canSave: Boolean(config.token) && status !== "sending",
       saveBlockedReason: !config.token

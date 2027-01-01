@@ -1,0 +1,419 @@
+---
+/**
+ * Edit the EMAIL COPY of an issue: wording used in the newsletter email instead
+ * of the blog post's, in a file of its own (src/content/emails/<key>.<lang>.md).
+ * The blog post is never touched — that is the point of this page; to change
+ * the article itself use /admin/newsletter/edit.
+ *
+ * Every field is optional and a blank one falls back to the blog's, so a copy
+ * can change just the subject, or just the body. Saving every field blank
+ * removes the copy.
+ *
+ * The preview applies the same rule the build does (src/lib/newsletter/
+ * email-copy.ts) over the same email layout. As with the post editor, a save is
+ * a commit (or a PR) and the email changes only after the deploy that follows.
+ *
+ * Same access control as every /admin page: Cloudflare Access at the edge and
+ * the password check in src/middleware.ts.
+ */
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Edit email copy · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+        <style is:global>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8; --ui-panel: #ffffff; --ui-border: #e6e4e2; --ui-text: #262524;
+        --ui-muted: #6b6763; --ui-accent: #385771; --ui-danger: #b5544c; --ui-success: #4f8a6b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918; --ui-panel: #262524; --ui-border: #3a3836; --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6; --ui-accent: #bcd3e4; --ui-danger: #e0948d; --ui-success: #8fc3a9;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--ui-bg); color: var(--ui-text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .top { display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--ui-border); background: var(--ui-panel); flex-wrap: wrap; position: sticky; top: 0; z-index: 2; }
+      .top a { color: var(--ui-muted); font-size: 13px; text-decoration: none; }
+      .top a:hover { color: var(--ui-text); }
+      .top h1 { margin: 0; font-size: 16px; }
+      .top .spacer { flex: 1; }
+      .switch { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; user-select: none; }
+      .switch input { width: 16px; height: 16px; accent-color: var(--ui-accent); }
+      .tabs { display: flex; gap: 4px; }
+      .tabs button { border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+      .tabs button[aria-selected="true"] { background: var(--ui-accent); color: var(--ui-panel); border-color: var(--ui-accent); }
+      .tabs .dot::after { content: " ●"; color: var(--ui-danger); font-size: 9px; vertical-align: middle; }
+      .split { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr); gap: 0; min-height: calc(100vh - 53px); }
+      @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+      .pane { padding: 18px 20px 40px; min-width: 0; }
+      .pane--preview { background: var(--ui-bg); border-left: 1px solid var(--ui-border); }
+      label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ui-muted); margin-bottom: 14px; }
+      .field .count { float: right; }
+      .field .count.over { color: var(--ui-danger); font-weight: 700; }
+      input[type="text"], input[type="email"], textarea {
+        font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--ui-border);
+        border-radius: 6px; background: var(--ui-panel); color: var(--ui-text); width: 100%;
+      }
+      input:disabled, textarea:disabled { opacity: 0.6; }
+      textarea { resize: vertical; }
+      textarea.body { min-height: 420px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+      textarea.short { min-height: 64px; }
+      .hint { font-size: 11px; color: var(--ui-muted); }
+      button, .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); cursor: pointer; }
+      button:hover { border-color: var(--ui-accent); }
+      button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-panel); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      .banner { margin: 0 0 14px; padding: 9px 12px; border-radius: 8px; font-size: 13px; border: 1px solid var(--ui-border); background: var(--ui-panel); }
+      .banner.warn { border-color: var(--ui-danger); color: var(--ui-danger); }
+      .banner.ok { border-color: var(--ui-success); color: var(--ui-success); }
+      .banner a { color: inherit; }
+      .preview-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--ui-muted); flex-wrap: wrap; }
+      .preview-bar strong { color: var(--ui-text); }
+      .frame-wrap { display: flex; justify-content: center; }
+      iframe { width: 100%; max-width: 680px; height: 78vh; border: 1px solid var(--ui-border); border-radius: 8px; background: #fff; transition: max-width 0.15s; }
+      iframe.mobile { max-width: 390px; }
+      .test { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ui-muted); }
+      .test input { width: 240px; }
+      .msg { font-size: 12px; min-height: 1em; margin-top: 6px; }
+      .msg.err { color: var(--ui-danger); } .msg.ok { color: var(--ui-success); }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .empty { padding: 40px; text-align: center; color: var(--ui-muted); }
+      .empty.err { color: var(--ui-danger); }
+      .preview-bar a { color: var(--ui-accent); margin-left: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <a href="/admin/newsletter">&larr; Schedule</a>
+      <h1 id="heading">Email copy</h1>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <span class="spacer"></span>
+      <label class="switch" title="Off: commit straight to main and deploy. On: open a pull request and deploy only when you merge it.">
+        <input type="checkbox" id="pr-mode"> Open a PR
+      </label>
+      <button id="reload" title="Discard edits and reload from GitHub">Reload</button>
+      <button id="save" class="primary" disabled>Save to git</button>
+    </div>
+
+    <div id="root"><div class="empty">Loading…</div></div>
+
+    <script>
+      import { marked } from "marked";
+      import { buildIssueBodyHtml, buildIssueBodyText } from "../../../lib/newsletter/issue-body";
+      import { personalize } from "../../../lib/newsletter/templates";
+      import { applyEmailCopy } from "../../../lib/newsletter/email-copy";
+      import { api, createWatcher, esc } from "../../../lib/admin/editor-client";
+      import type { NewsletterEntry } from "../../../utils/newsletter";
+
+      type Lang = "zh-TW" | "en";
+      type FieldKey = "subject" | "title" | "description" | "tldr";
+      interface FieldState { value: string; editable: boolean; present: boolean }
+      interface LangData {
+        blog: { title: string; description: string; tldr: string; subject: string; body: string };
+        copy: { exists: boolean; sha: string | null; fields: Record<FieldKey, FieldState> | null; body: string };
+        href: string; category: string | null; publishedAt: string; emailOnly: boolean; tags: string[];
+      }
+      interface Loaded {
+        collection: "posts" | "issues"; translationKey: string; langs: Partial<Record<Lang, LangData>>;
+        campaignStatus: string | null; canSave: boolean; saveBlockedReason: string | null;
+        repo: string; branch: string;
+      }
+      interface Draft extends Record<FieldKey, string> { body: string }
+
+      const LIMITS: Record<FieldKey, number> = { subject: 120, title: 200, description: 200, tldr: 400 };
+      const LABELS: Record<FieldKey, string> = {
+        subject: "Email subject", title: "Email headline (top of the email)",
+        description: "Preview line (shown in the inbox)", tldr: "TL;DR (summary box at top)",
+      };
+
+      const params = new URLSearchParams(location.search);
+      const collection = params.get("collection") ?? "";
+      const key = params.get("key") ?? "";
+      const root = document.getElementById("root")!;
+      const tabsEl = document.getElementById("tabs")!;
+      const saveBtn = document.getElementById("save") as HTMLButtonElement;
+      const TEST_KEY = "admin-newsletter-test-to";
+      const PR_KEY = "admin-newsletter-edit-pr";
+      const prToggle = document.getElementById("pr-mode") as HTMLInputElement;
+      prToggle.checked = localStorage.getItem(PR_KEY) === "1";
+      prToggle.addEventListener("change", () => { localStorage.setItem(PR_KEY, prToggle.checked ? "1" : "0"); updateSave(); });
+
+      let loaded: Loaded | null = null;
+      let drafts: Partial<Record<Lang, Draft>> = {};
+      let originals: Partial<Record<Lang, Draft>> = {};
+      let active: Lang = "zh-TW";
+      let mobile = false;
+      let openPr: { number: number; url: string } | null = null;
+
+      const langsPresent = () => (["zh-TW", "en"] as Lang[]).filter((l) => loaded?.langs[l]);
+      const isDirty = (l: Lang) => {
+        const a = drafts[l], b = originals[l];
+        return !!a && !!b && (Object.keys(a) as (keyof Draft)[]).some((k) => a[k] !== b[k]);
+      };
+      const anyDirty = () => langsPresent().some(isDirty);
+      const FIELDS = Object.keys(LIMITS) as FieldKey[];
+
+      function toDraft(d: LangData): Draft {
+        const f = d.copy.fields;
+        return {
+          subject: f?.subject.value ?? "", title: f?.title.value ?? "",
+          description: f?.description.value ?? "", tldr: f?.tldr.value ?? "", body: d.copy.body,
+        };
+      }
+
+      /** The email as it will look: the copy's wording over the blog's, as in the build. */
+      function entryFor(lang: Lang): NewsletterEntry {
+        const d = loaded!.langs[lang]!, dr = drafts[lang]!, b = d.blog;
+        const base = {
+          collection: loaded!.collection, translationKey: loaded!.translationKey, slug: "", lang,
+          title: b.title, description: b.description, tldr: b.tldr || undefined, tags: d.tags,
+          category: d.category ?? undefined, publishedAt: new Date(d.publishedAt), updatedAt: new Date(d.publishedAt),
+          subject: b.subject || b.title, emailOnly: d.emailOnly, href: d.href,
+          html: marked.parse(b.body, { gfm: true, async: false }) as string,
+        } as NewsletterEntry;
+        return applyEmailCopy(base, {
+          source: loaded!.collection, translationKey: loaded!.translationKey, lang,
+          subject: dr.subject.trim() || undefined, title: dr.title.trim() || undefined,
+          description: dr.description.trim() || undefined, tldr: dr.tldr.trim() || undefined,
+          html: dr.body.trim() ? (marked.parse(dr.body, { gfm: true, async: false }) as string) : undefined,
+        });
+      }
+
+      function render() {
+        if (!loaded) return;
+        const langs = langsPresent();
+        if (!langs.includes(active)) active = langs[0];
+        tabsEl.innerHTML = langs.map((l) =>
+          `<button role="tab" data-lang="${l}" aria-selected="${l === active}" class="${isDirty(l) ? "dot" : ""}">${l}</button>`).join("");
+        const d = loaded.langs[active]!, dr = drafts[active]!;
+
+        const field = (k: FieldKey, multi = false) => {
+          const over = dr[k].length > LIMITS[k];
+          const fallback = k === "subject" ? (d.blog.subject || d.blog.title) : d.blog[k];
+          const ph = `placeholder="${esc("Blog: " + (fallback || "(none)"))}"`;
+          return `<label class="field">
+            <span>${esc(LABELS[k])}<span class="count ${over ? "over" : ""}" data-count="${k}">${dr[k].length}/${LIMITS[k]}</span></span>
+            ${multi ? `<textarea class="short" data-field="${k}" ${ph}>${esc(dr[k])}</textarea>` : `<input type="text" data-field="${k}" ${ph} value="${esc(dr[k])}">`}
+          </label>`;
+        };
+
+        const banners = [
+          `<div class="banner">This is the <strong>email-only</strong> wording. The blog post is not changed. A blank field uses the blog's text (shown faded).</div>`,
+          loaded.saveBlockedReason ? `<div class="banner warn">${esc(loaded.saveBlockedReason)}</div>` : "",
+          loaded.campaignStatus === "scheduled" ? `<div class="banner">A send is scheduled. Edits reach the email only after the deploy finishes — make sure it finishes before the send time.</div>` : "",
+          loaded.campaignStatus === "sent" ? `<div class="banner warn">This issue was already sent. Edits don't change mail already delivered.</div>` : "",
+          `<div id="deploy"></div>`,
+        ].join("");
+
+        root.innerHTML = `<div class="split">
+          <div class="pane">${banners}
+            <div class="row">
+              <button id="from-blog" title="Fill the blank fields with the blog's text, as a starting point">Start from the blog post</button>
+              <button id="clear-copy" title="Blank everything: the email goes back to the blog's text">Use the blog's wording</button>
+            </div>
+            ${field("subject")}${field("title")}${field("description", true)}${field("tldr", true)}
+            <label class="field"><span>Body (Markdown) — blank uses the blog post's body</span>
+              <textarea class="body" data-field="body" spellcheck="true" placeholder="${esc("Blank: the blog post's body is used.")}">${esc(dr.body)}</textarea>
+            </label>
+            <div class="hint">Saving writes <code>src/content/emails/${esc(key)}.${esc(active)}.md</code> to <code>${esc(loaded.branch)}</code> on ${esc(loaded.repo)}. Saving with everything blank removes it.</div>
+          </div>
+          <div class="pane pane--preview">
+            <div class="preview-bar">
+              <strong>Email preview</strong> (${esc(active)}, unsaved draft)
+              <button id="toggle-width">${mobile ? "Desktop" : "Phone"} width</button>
+              <a id="open-preview" href="#" target="_blank" rel="noreferrer">Open in new tab</a>
+            </div>
+            <div class="frame-wrap"><iframe id="frame" title="Email preview" class="${mobile ? "mobile" : ""}"></iframe></div>
+            <div class="test">Send this draft to
+              <input type="email" id="test-to" placeholder="you@example.com">
+              <button id="send-test">Send test</button>
+            </div>
+            <div class="msg" id="msg" role="status"></div>
+          </div>
+        </div>`;
+        const saved = localStorage.getItem(TEST_KEY);
+        if (saved) (document.getElementById("test-to") as HTMLInputElement).value = saved;
+        updatePreview();
+        updateSave();
+      }
+
+      function updatePreview() {
+        const e = entryFor(active);
+        const built = personalize({ html: buildIssueBodyHtml(e), text: buildIssueBodyText(e) }, active, "preview");
+        const url = URL.createObjectURL(new Blob([built.html], { type: "text/html" }));
+        const frameEl = document.getElementById("frame") as HTMLIFrameElement;
+        const openEl = document.getElementById("open-preview") as HTMLAnchorElement | null;
+        const prev = frameEl.dataset.blob;
+        frameEl.src = url;
+        frameEl.dataset.blob = url;
+        if (openEl) openEl.href = url;
+        if (prev) setTimeout(() => URL.revokeObjectURL(prev), 2000);
+      }
+
+      function updateSave() {
+        const over = langsPresent().some((l) => FIELDS.some((k) => drafts[l]![k].length > LIMITS[k]));
+        saveBtn.disabled = !loaded?.canSave || !anyDirty() || over || openPr !== null;
+        saveBtn.textContent = openPr ? `PR #${openPr.number} open` : anyDirty() ? (prToggle.checked ? "Open PR" : "Save to git") : "Saved";
+      }
+
+      function setMsg(text: string, kind: "ok" | "err" | "") {
+        const el = document.getElementById("msg");
+        if (el) { el.textContent = text; el.className = `msg ${kind}`; }
+      }
+
+      function banner(html: string, kind: "ok" | "warn" | "") {
+        const el = document.getElementById("deploy");
+        if (el) el.innerHTML = `<div class="banner ${kind}">${html}</div>`;
+      }
+      const watcher = createWatcher("/admin/api/newsletter-email", banner);
+
+      let previewTimer: number | undefined;
+      root.addEventListener("input", (e) => {
+        const el = e.target as HTMLInputElement | HTMLTextAreaElement;
+        const f = el.dataset.field as keyof Draft | undefined;
+        if (!f || !drafts[active]) return;
+        drafts[active]![f] = el.value;
+        if (f !== "body") {
+          const c = root.querySelector<HTMLElement>(`[data-count="${f}"]`);
+          if (c) { c.textContent = `${el.value.length}/${LIMITS[f as FieldKey]}`; c.classList.toggle("over", el.value.length > LIMITS[f as FieldKey]); }
+        }
+        tabsEl.querySelector(`[data-lang="${active}"]`)?.classList.toggle("dot", isDirty(active));
+        updateSave();
+        clearTimeout(previewTimer);
+        previewTimer = window.setTimeout(updatePreview, 200);
+      });
+
+      root.addEventListener("click", async (e) => {
+        const t = e.target as HTMLElement;
+        if (t.id === "toggle-width") {
+          mobile = !mobile;
+          (document.getElementById("frame") as HTMLElement).classList.toggle("mobile", mobile);
+          t.textContent = `${mobile ? "Desktop" : "Phone"} width`;
+        } else if (t.id === "from-blog") {
+          const b = loaded!.langs[active]!.blog, dr = drafts[active]!;
+          if (!dr.subject) dr.subject = b.subject || b.title;
+          if (!dr.title) dr.title = b.title;
+          if (!dr.description) dr.description = b.description;
+          if (!dr.tldr) dr.tldr = b.tldr;
+          if (!dr.body) dr.body = b.body;
+          render();
+        } else if (t.id === "clear-copy") {
+          if (!confirm(`Blank every ${active} field, so the email uses the blog's wording?\n\nSaving then removes the email copy.`)) return;
+          drafts[active] = { subject: "", title: "", description: "", tldr: "", body: "" };
+          render();
+        } else if (t.id === "send-test") {
+          const to = (document.getElementById("test-to") as HTMLInputElement).value.trim();
+          if (!to) return setMsg("Enter an address for the test.", "err");
+          localStorage.setItem(TEST_KEY, to);
+          const en = entryFor(active);
+          (t as HTMLButtonElement).disabled = true;
+          const { ok, data } = await api("POST", "/admin/api/newsletter-test", {
+            collection, translationKey: key, lang: active, to,
+            draft: { subject: en.subject, html: buildIssueBodyHtml(en), text: buildIssueBodyText(en) },
+          });
+          (t as HTMLButtonElement).disabled = false;
+          setMsg(ok ? `Test (${active}) sent to ${to}.` : data.error ?? "Failed.", ok ? "ok" : "err");
+        }
+      });
+
+      tabsEl.addEventListener("click", (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>("[data-lang]");
+        if (b) { active = b.dataset.lang as Lang; render(); }
+      });
+
+      saveBtn.addEventListener("click", async () => {
+        if (!loaded) return;
+        const dirty = langsPresent().filter(isDirty);
+        const list = dirty.join(" + ");
+        const asPr = prToggle.checked;
+        const clearing = dirty.filter((l) => Object.values(drafts[l]!).every((v) => v.trim() === "") && loaded!.langs[l]!.copy.exists);
+        const note = clearing.length ? `\n\nThis removes the ${clearing.join(" + ")} email copy, so that email goes back to the blog's wording.` : "";
+        const ask = asPr
+          ? `Open a pull request with your ${list} email copy?\n\nNothing goes live until you merge it.${note}`
+          : `Commit your ${list} email copy to ${loaded.branch}?\n\nThe email changes after the next deploy. The blog post is not touched.${note}`;
+        if (!confirm(ask)) return;
+        saveBtn.disabled = true;
+
+        const langs: Record<string, unknown> = {};
+        for (const lang of dirty) {
+          const dr = drafts[lang]!;
+          langs[lang] = {
+            sha: loaded.langs[lang]!.copy.sha,
+            fields: { subject: dr.subject, title: dr.title, description: dr.description, tldr: dr.tldr },
+            body: dr.body,
+          };
+        }
+        const { ok, data } = await api("POST", "/admin/api/newsletter-email", {
+          collection, translationKey: key, mode: asPr ? "pr" : "main", langs,
+        });
+        if (!ok) {
+          banner(esc(data.error ?? "Save failed."), "warn");
+          updateSave();
+          return;
+        }
+        for (const lang of dirty) {
+          originals[lang] = { ...drafts[lang]! };
+          const r = data.results?.[lang];
+          if (!asPr && r) {
+            loaded.langs[lang]!.copy.sha = r.sha;
+            loaded.langs[lang]!.copy.exists = r.exists;
+          }
+        }
+        if (asPr) {
+          // The new versions live on the PR branch, so a further save from this
+          // page would be based on stale ones. Lock until it's resolved.
+          openPr = { number: data.prNumber, url: data.prUrl };
+          render();
+          watcher.watchPr(data.prNumber, data.prUrl, {
+            merged: () => { openPr = null; updateSave(); if (!anyDirty()) void loadQuiet(); },
+            closed: () => { openPr = null; updateSave(); },
+          });
+        } else {
+          render();
+          if (data.commitSha) watcher.watchDeploy(data.commitSha);
+          else banner("Nothing changed.", "");
+        }
+      });
+
+      /** Refresh the copies' file versions after a merge, without touching the drafts. */
+      async function loadQuiet() {
+        const { ok, data } = await api("GET", `/admin/api/newsletter-email?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`);
+        if (!ok || !loaded) return;
+        for (const l of langsPresent()) {
+          const c = data.langs?.[l]?.copy;
+          if (c) { loaded.langs[l]!.copy.sha = c.sha; loaded.langs[l]!.copy.exists = c.exists; }
+        }
+      }
+
+      async function load() {
+        if (!collection || !key) { root.innerHTML = `<div class="empty">Missing issue.</div>`; return; }
+        root.innerHTML = `<div class="empty">Loading from GitHub…</div>`;
+        const { ok, data } = await api("GET", `/admin/api/newsletter-email?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`);
+        if (!ok) { root.innerHTML = `<div class="empty err">${esc(data.error ?? "Could not load.")}</div>`; return; }
+        loaded = data as Loaded;
+        openPr = null;
+        drafts = {}; originals = {};
+        for (const l of langsPresent()) { originals[l] = toDraft(loaded.langs[l]!); drafts[l] = { ...originals[l]! }; }
+        const first = langsPresent()[0];
+        document.getElementById("heading")!.textContent = `Email copy · ${loaded.langs[first]!.blog.title || key}`;
+        render();
+      }
+
+      document.getElementById("reload")!.addEventListener("click", () => {
+        if (anyDirty() && !confirm("Discard your unsaved edits?")) return;
+        void load();
+      });
+      window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
+      void load();
+    </script>
+  </body>
+</html>

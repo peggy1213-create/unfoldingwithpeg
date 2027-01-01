@@ -1,5 +1,8 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import {
+  applyEmailCopy,
+  emailCopyKey,
+  getEmailCopies,
   getNewsletterEntries,
   type NewsletterEntry,
 } from "../../../utils/newsletter";
@@ -36,9 +39,15 @@ export const prerender = true;
 export const getStaticPaths: GetStaticPaths = async () => {
   const paths: { params: { slug: string }; props: { entry: NewsletterEntry } }[] =
     [];
+  // Email copies replace the post's wording here and nowhere else.
+  const copies = await getEmailCopies();
 
   for (const lang of ["zh-TW", "en"] as Lang[]) {
-    for (const entry of await getNewsletterEntries(lang)) {
+    for (const base of await getNewsletterEntries(lang)) {
+      const entry = applyEmailCopy(
+        base,
+        copies.get(emailCopyKey(base.collection, base.translationKey, lang)),
+      );
       // The filename carries both the campaign key and the language, matching
       // what the sender asks for in src/lib/newsletter/tick.ts.
       paths.push({

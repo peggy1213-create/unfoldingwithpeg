@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import { buildIssueBodyHtml, buildIssueBodyText } from "../../../lib/newsletter/issue-body";
 import { mailerFromEnv } from "../../../lib/newsletter/ses";
 import { personalize } from "../../../lib/newsletter/templates";
-import { getNewsletterEntries } from "../../../utils/newsletter";
+import { applyEmailCopy, emailCopyKey, getEmailCopies, getNewsletterEntries, type NewsletterEntry } from "../../../utils/newsletter";
 import type { Lang } from "../../../utils/i18n";
 
 // Calls out to SES — must run server-side.
@@ -30,6 +30,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Served with `Content-Security-Policy: sandbox` so nothing in the email can
  * run script or reach the admin's origin, whichever way it is opened.
  */
+/** The entry as its email will show it: an email copy's wording replaces the post's. */
+async function emailEntry(lang: Lang, collection: string, key: string): Promise<NewsletterEntry | null> {
+  const base = (await getNewsletterEntries(lang, { includeScheduled: true })).find(
+    (e) => e.collection === collection && e.translationKey === key,
+  );
+  if (!base) return null;
+  return applyEmailCopy(base, (await getEmailCopies()).get(emailCopyKey(base.collection, key, lang)));
+}
+
 export const GET: APIRoute = async ({ url }) => {
   const translationKey = url.searchParams.get("key") ?? "";
   const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "zh-TW" ? "zh-TW" : null;
@@ -37,9 +46,7 @@ export const GET: APIRoute = async ({ url }) => {
   if (!translationKey || !lang || (collection !== "posts" && collection !== "issues")) {
     return new Response("Missing issue or language.", { status: 400 });
   }
-  const entry = (await getNewsletterEntries(lang as Lang, { includeScheduled: true })).find(
-    (e) => e.collection === collection && e.translationKey === translationKey,
-  );
+  const entry = await emailEntry(lang as Lang, collection, translationKey);
   if (!entry) return new Response("No published version in that language.", { status: 404 });
 
   const { html } = personalize(
@@ -91,9 +98,7 @@ export const POST: APIRoute = async ({ request }) => {
     subject = draft.subject;
     base = { html: draft.html, text: draft.text };
   } else {
-    const entry = (await getNewsletterEntries(lang as Lang, { includeScheduled: true })).find(
-      (e) => e.collection === collection && e.translationKey === translationKey,
-    );
+    const entry = await emailEntry(lang as Lang, collection, translationKey);
     if (!entry) {
       return json(404, { ok: false, error: "That issue has no published version in that language." });
     }
