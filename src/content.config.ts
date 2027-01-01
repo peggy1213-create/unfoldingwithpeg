@@ -180,4 +180,35 @@ const issues = defineCollection({
     })),
 });
 
-export const collections = { posts, issues };
+/**
+ * Email copies: wording that goes in the newsletter email INSTEAD of the blog
+ * post's, so an email can differ from the article without touching it.
+ *   src/content/emails/<translationKey>.<lang>.md
+ *
+ * Every field is optional and a blank one falls back to the post, so a copy
+ * can change just the subject, or just the body. `source` says which
+ * collection the key belongs to. These files are never rendered as pages; they
+ * are read only when the email bodies are built (see applyEmailCopy() in
+ * src/utils/newsletter.ts). Edited from /admin/newsletter/email-copy.
+ *
+ * The body is the email body, in Markdown. Left empty, the post's body is used.
+ */
+const emails = defineCollection({
+  loader: glob({
+    // `_`-prefixed files (the template) are documentation, not copies.
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/emails",
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.object({
+    translationKey: z.string(),
+    lang: z.enum(["zh-TW", "en"]),
+    source: z.enum(["posts", "issues"]).default("posts"),
+    subject: z.string().max(120, "subject must be ≤ 120 characters").optional(),
+    title: z.string().max(200).optional(),
+    description: z.string().max(200, "description must be ≤ 200 characters").optional(),
+    tldr: z.string().max(400, "tldr must be ≤ 400 characters").optional(),
+  }),
+});
+
+export const collections = { posts, issues, emails };

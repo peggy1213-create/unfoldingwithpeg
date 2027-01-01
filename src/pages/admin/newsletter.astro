@@ -159,6 +159,7 @@ export const prerender = false;
         frontmatterTiers: number[] | null;
         publishedAt: string;
         langs: Partial<Record<Lang, { title: string; subject: string; href: string }>>;
+        emailCopy: Lang[];
         campaign: {
           id: string; source: "frontmatter" | "manual"; status: string;
           scheduled_at: string | null; sent_at: string | null; tiers: number[] | null;
@@ -236,6 +237,13 @@ export const prerender = false;
       const editHref = (i: IssueRow) =>
         `/admin/newsletter/edit?collection=${i.collection}&key=${encodeURIComponent(i.translationKey)}`;
 
+      const copyHref = (i: IssueRow) =>
+        `/admin/newsletter/email-copy?collection=${i.collection}&key=${encodeURIComponent(i.translationKey)}`;
+      /** Edit-text + email-copy links; flags the languages whose email already has its own wording. */
+      const editLinks = (i: IssueRow) =>
+        `<a class="btn" href="${editHref(i)}" title="Edit the blog post (and the email, unless it has its own copy)">Edit post</a>
+         <a class="btn" href="${copyHref(i)}" title="Word the email differently without touching the blog post">Email copy${i.emailCopy?.length ? ` (${i.emailCopy.join(" + ")})` : ""}</a>`;
+
       const previewButtons = (i: IssueRow) =>
         (Object.keys(i.langs) as Lang[]).map((l) => `<button data-act="preview" data-lang="${l}">Preview ${l}</button>`).join(" ");
 
@@ -269,7 +277,7 @@ export const prerender = false;
             <button class="primary" data-act="schedule">${c?.status === "scheduled" ? "Update send" : "Schedule send"}</button>
             ${c?.status === "scheduled" ? `<button class="danger" data-act="cancel">Cancel send</button>` : ""}
             ${previewButtons(i)}
-            <a class="btn" href="${editHref(i)}">Edit text</a>
+            ${editLinks(i)}
           </div>`;
         } else {
           const a = audienceFor(i, c?.tiers ?? i.frontmatterTiers);
@@ -277,7 +285,7 @@ export const prerender = false;
             ${c?.scheduled_at ? ` Send time: <strong>${esc(fmt(c.scheduled_at))}</strong>.` : i.frontmatterSendAt ? ` Send time: <strong>${esc(fmt(i.frontmatterSendAt))}</strong>.` : ""}
             ${c?.status === "scheduled" || i.frontmatterSendAt ? ` Reaches about <strong>${a.total}</strong> active subscribers.` : ""}
           </div>
-          <div class="actions">${previewButtons(i)} <a class="btn" href="${editHref(i)}">Edit text</a></div>`;
+          <div class="actions">${previewButtons(i)} ${editLinks(i)}</div>`;
         }
 
         body += `<div class="test-row">Test to

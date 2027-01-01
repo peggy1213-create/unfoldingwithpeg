@@ -116,7 +116,8 @@ export async function putFile(
   cfg: GhConfig,
   path: string,
   content: string,
-  sha: string,
+  /** The file's current blob sha; omit to create a new file. */
+  sha: string | undefined,
   message: string,
   /** Branch to commit to; defaults to the configured branch. */
   branch: string = cfg.branch,
@@ -124,7 +125,7 @@ export async function putFile(
   if (!cfg.token) throw new GhError("GITHUB_TOKEN is not set, so edits can't be saved.", 503);
   const res = await gh(cfg, `/contents/${encodePath(path)}`, {
     method: "PUT",
-    body: JSON.stringify({ message, content: toBase64(content), sha, branch }),
+    body: JSON.stringify({ message, content: toBase64(content), ...(sha ? { sha } : {}), branch }),
   });
   if (res.status === 409 || res.status === 422) {
     throw new GhError("The file changed on GitHub since you opened it. Reload and re-apply your edit.", 409);
@@ -142,6 +143,30 @@ export async function putFile(
     commitUrl: data.commit?.html_url ?? "",
     blobSha: data.content?.sha ?? "",
   };
+}
+
+/** Delete a file. `sha` must be the blob sha the decision was based on. */
+export async function deleteFile(
+  cfg: GhConfig,
+  path: string,
+  sha: string,
+  message: string,
+  branch: string = cfg.branch,
+): Promise<{ commitSha: string; commitUrl: string }> {
+  if (!cfg.token) throw new GhError("GITHUB_TOKEN is not set, so edits can't be saved.", 503);
+  const res = await gh(cfg, `/contents/${encodePath(path)}`, {
+    method: "DELETE",
+    body: JSON.stringify({ message, sha, branch }),
+  });
+  if (res.status === 409 || res.status === 422) {
+    throw new GhError("The file changed on GitHub since you opened it. Reload and re-apply your edit.", 409);
+  }
+  if (res.status === 401 || res.status === 403 || res.status === 404) {
+    throw new GhError("GitHub refused the delete. Check the token has Contents: write on this repository.", res.status);
+  }
+  if (!res.ok) throw new GhError(`GitHub delete failed (${res.status}).`, res.status);
+  const data = (await res.json()) as { commit?: { sha?: string; html_url?: string } };
+  return { commitSha: data.commit?.sha ?? "", commitUrl: data.commit?.html_url ?? "" };
 }
 
 export interface DeployStatus {
@@ -166,9 +191,12 @@ export async function getDeployStatus(cfg: GhConfig, sha: string): Promise<Deplo
 
 export interface PrFile {
   path: string;
+  /** New content. Ignored when `delete` is set. */
   content: string;
-  /** Blob sha of the file on the base branch. */
-  sha: string;
+  /** Blob sha of the file on the base branch; omit to create it. */
+  sha?: string;
+  /** Remove the file instead of writing it. Needs `sha`. */
+  delete?: boolean;
   message: string;
 }
 
@@ -210,8 +238,14 @@ export async function openEditPr(
 
   const blobShas: Record<string, string> = {};
   for (const f of input.files) {
-    const put = await putFile(cfg, f.path, f.content, f.sha, f.message, input.branchName);
-    blobShas[f.path] = put.blobSha;
+    if (f.delete) {
+      if (!f.sha) throw new GhError(`Can't delete ${f.path} without its version.`, 400);
+      await deleteFile(cfg, f.path, f.sha, f.message, input.branchName);
+      blobShas[f.path] = "";
+    } else {
+      const put = await putFile(cfg, f.path, f.content, f.sha, f.message, input.branchName);
+      blobShas[f.path] = put.blobSha;
+    }
   }
 
   const prRes = await gh(cfg, "/pulls", {

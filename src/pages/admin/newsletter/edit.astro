@@ -112,6 +112,7 @@ export const prerender = false;
       import { marked } from "marked";
       import { buildIssueBodyHtml, buildIssueBodyText } from "../../../lib/newsletter/issue-body";
       import { personalize } from "../../../lib/newsletter/templates";
+      import { api, createWatcher, esc } from "../../../lib/admin/editor-client";
       import type { NewsletterEntry } from "../../../utils/newsletter";
 
       type Lang = "zh-TW" | "en";
@@ -124,7 +125,7 @@ export const prerender = false;
       interface Loaded {
         collection: "posts" | "issues"; translationKey: string; langs: Partial<Record<Lang, LangData>>;
         campaignStatus: string | null; canSave: boolean; saveBlockedReason: string | null;
-        repo: string; branch: string;
+        repo: string; branch: string; emailCopy: Lang[];
       }
       interface Draft extends Record<FieldKey, string> { body: string }
 
@@ -147,7 +148,6 @@ export const prerender = false;
       let originals: Partial<Record<Lang, Draft>> = {};
       let active: Lang = "zh-TW";
       let mobile = false;
-      let deployTimer: number | undefined;
       /** Set after a PR-mode save: the PR that now holds the edits. */
       let openPr: { number: number; url: string } | null = null;
       const PR_KEY = "admin-newsletter-edit-pr";
@@ -155,7 +155,6 @@ export const prerender = false;
       prToggle.checked = localStorage.getItem(PR_KEY) === "1";
       prToggle.addEventListener("change", () => { localStorage.setItem(PR_KEY, prToggle.checked ? "1" : "0"); updateSave(); });
 
-      const esc = (s: string) => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
       const langsPresent = () => (["zh-TW", "en"] as Lang[]).filter((l) => loaded?.langs[l]);
       const isDirty = (l: Lang) => {
         const a = drafts[l], b = originals[l];
@@ -201,7 +200,12 @@ export const prerender = false;
           </label>`;
         };
 
+        const copyHref = `/admin/newsletter/email-copy?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`;
         const banners = [
+          `<div class="banner">This edits the <strong>blog post</strong>, and the email too unless it has its own copy. To word the email differently without touching the blog, <a href="${copyHref}">edit the email copy</a>.</div>`,
+          loaded.emailCopy?.includes(active)
+            ? `<div class="banner warn">The ${esc(active)} email uses an <a href="${copyHref}">email copy</a>, so the email does not show this text — only the blog does. The preview on the right shows the blog wording.</div>`
+            : "",
           loaded.saveBlockedReason ? `<div class="banner warn">${esc(loaded.saveBlockedReason)}</div>` : "",
           loaded.campaignStatus === "scheduled" ? `<div class="banner">A send is scheduled. Edits go live only after the deploy finishes — make sure it finishes before the send time.</div>` : "",
           loaded.campaignStatus === "sent" ? `<div class="banner warn">This issue was already sent. Edits change the website page but not mail already delivered.</div>` : "",
@@ -260,14 +264,6 @@ export const prerender = false;
       function setMsg(text: string, kind: "ok" | "err" | "") {
         const el = document.getElementById("msg");
         if (el) { el.textContent = text; el.className = `msg ${kind}`; }
-      }
-
-      async function api(method: "GET" | "POST", url: string, payload?: unknown) {
-        const res = await fetch(url, {
-          method, ...(payload ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } : {}),
-        });
-        const data = await res.json().catch(() => ({ ok: false, error: "Unexpected response." }));
-        return { ok: res.ok && data.ok !== false, data };
       }
 
       let previewTimer: number | undefined;
@@ -348,10 +344,13 @@ export const prerender = false;
           // this page would be based on stale content. Lock until it's resolved.
           openPr = { number: data.prNumber, url: data.prUrl };
           render();
-          watchPr(data.prNumber, data.prUrl);
+          watcher.watchPr(data.prNumber, data.prUrl, {
+            merged: () => { openPr = null; updateSave(); if (!anyDirty()) void loadQuiet(); },
+            closed: () => { openPr = null; updateSave(); },
+          });
         } else {
           render();
-          if (data.commitSha) watchDeploy(data.commitSha);
+          if (data.commitSha) watcher.watchDeploy(data.commitSha);
           else banner("Nothing changed.", "");
         }
       });
@@ -360,48 +359,7 @@ export const prerender = false;
         const el = document.getElementById("deploy");
         if (el) el.innerHTML = `<div class="banner ${kind}">${html}</div>`;
       }
-
-      /** Wait for the PR to be merged, then follow its deploy. */
-      function watchPr(number: number, url: string) {
-        clearInterval(deployTimer);
-        const link = `<a href="${esc(url)}" target="_blank" rel="noreferrer">PR #${number}</a>`;
-        banner(`Opened ${link}. Nothing goes live until you merge it. Editing is paused until then.`, "ok");
-        const poll = async () => {
-          const { ok, data } = await api("GET", `/admin/api/newsletter-edit?pr=${number}`);
-          if (!ok) return;
-          if (data.state === "merged") {
-            clearInterval(deployTimer);
-            openPr = null;
-            updateSave();
-            if (data.mergeSha) watchDeploy(data.mergeSha);
-            else banner(`${link} was merged.`, "ok");
-            if (!anyDirty()) void loadQuiet();
-          } else if (data.state === "closed") {
-            clearInterval(deployTimer);
-            openPr = null;
-            banner(`${link} was closed without merging, so the edit was not published. Reload to start again.`, "warn");
-            updateSave();
-          }
-        };
-        deployTimer = window.setInterval(poll, 15_000);
-      }
-
-      function watchDeploy(sha: string) {
-        clearInterval(deployTimer);
-        const started = Date.now();
-        banner("Saved. Waiting for the deploy to start…", "");
-        const poll = async () => {
-          const { ok, data } = await api("GET", `/admin/api/newsletter-edit?status=${sha}`);
-          if (!ok) return banner(esc(data.error ?? "Couldn't check the deploy."), "warn");
-          const link = data.url ? ` <a href="${esc(data.url)}" target="_blank" rel="noreferrer">View run</a>` : "";
-          if (data.state === "success") { clearInterval(deployTimer); banner(`Saved and deployed — the new text is now in the email.${link}`, "ok"); }
-          else if (data.state === "failed") { clearInterval(deployTimer); banner(`The deploy failed, so the site and email still have the OLD text. Check the run, then fix the file.${link}`, "warn"); }
-          else if (Date.now() - started > 15 * 60_000) { clearInterval(deployTimer); banner(`Still not deployed after 15 minutes.${link}`, "warn"); }
-          else banner(`Saved. ${data.state === "running" ? "Deploying…" : "Waiting for the deploy to start…"}${link}`, "");
-        };
-        deployTimer = window.setInterval(poll, 10_000);
-        void poll();
-      }
+      const watcher = createWatcher("/admin/api/newsletter-edit", banner);
 
       /** Refresh file versions after a merge without touching the banner. */
       async function loadQuiet() {

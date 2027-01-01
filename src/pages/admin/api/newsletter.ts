@@ -12,6 +12,8 @@ import {
 } from "../../../lib/newsletter/queries";
 import { validateScheduleInput } from "../../../lib/admin/newsletter-schedule";
 import {
+  emailCopyKey,
+  getEmailCopies,
   getNewsletterEntries,
   type NewsletterEntry,
 } from "../../../utils/newsletter";
@@ -75,6 +77,7 @@ export const GET: APIRoute = async () => {
     }
   }
 
+  const copies = await getEmailCopies();
   const allCampaigns = await db.select().from(campaigns);
   const audience = await countActiveAudience(db);
 
@@ -87,6 +90,10 @@ export const GET: APIRoute = async () => {
       const current = pickCurrent(mine);
       return {
         ...row,
+        // Languages whose email uses an email copy instead of the post's wording.
+        emailCopy: (["zh-TW", "en"] as Lang[]).filter((l) =>
+          copies.has(emailCopyKey(row.collection, row.translationKey, l)),
+        ),
         campaign: current
           ? {
               id: current.id,

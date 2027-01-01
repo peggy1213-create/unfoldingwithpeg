@@ -317,6 +317,41 @@ follows the PR through merge and deploy. Editing is paused while that PR is
 open, since the file versions on the page are then out of date. Saving both
 languages together opens one PR.
 
+### Email copy: wording for the email only
+
+**Edit text** changes the blog post, and the email with it. To word the email
+differently without touching the article, use **Email copy** on the card
+(`/admin/newsletter/email-copy`). It keeps the wording in a file of its own,
+`src/content/emails/<translationKey>.<lang>.md`:
+
+```markdown
+---
+translationKey: "why-ltem"
+lang: "en"
+source: "posts"        # or "issues"
+subject: "An email-only subject"
+title: "An email-only headline"
+description: "Inbox preview line."
+tldr: "Email-only summary."
+---
+
+Optional email-only body in Markdown.
+```
+
+Every field is optional and a blank one falls back to the blog post's, so a
+copy can change just the subject, or just the body. The build applies a copy
+only when it builds the email body (`/newsletter/email/*.json`); pages, the
+archive and feeds never read it, so it cannot change what the blog shows. A
+copy that points at no newsletter post or issue (a typo in the key, a draft,
+a post without `newsletter: true`) fails the build rather than silently
+emailing the blog's wording. The editor shows the live email preview, sends a
+test of the unsaved copy, and supports the same **Open a PR** switch. Saving
+every field blank removes the file. Like any edit, it reaches the email after
+the deploy that follows the save.
+
+The **Email subject** field in **Edit text** (`newsletterSubject`) still works
+and is the fallback when a copy sets no subject of its own.
+
 One-time setup, so saving works (previewing and test sends do not need it):
 
 ```bash
