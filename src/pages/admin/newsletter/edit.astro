@@ -49,6 +49,8 @@ export const prerender = false;
       .top a:hover { color: var(--ui-text); }
       .top h1 { margin: 0; font-size: 16px; }
       .top .spacer { flex: 1; }
+      .switch { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; user-select: none; }
+      .switch input { width: 16px; height: 16px; accent-color: var(--ui-accent); }
       .tabs { display: flex; gap: 4px; }
       .tabs button { border-radius: 999px; padding: 4px 12px; font-size: 12px; }
       .tabs button[aria-selected="true"] { background: var(--ui-accent); color: var(--ui-panel); border-color: var(--ui-accent); }
@@ -97,6 +99,9 @@ export const prerender = false;
       <h1 id="heading">Edit newsletter</h1>
       <div class="tabs" id="tabs" role="tablist"></div>
       <span class="spacer"></span>
+      <label class="switch" title="Off: commit straight to main and deploy. On: open a pull request and deploy only when you merge it.">
+        <input type="checkbox" id="pr-mode"> Open a PR
+      </label>
       <button id="reload" title="Discard edits and reload from GitHub">Reload</button>
       <button id="save" class="primary" disabled>Save to git</button>
     </div>
@@ -143,6 +148,12 @@ export const prerender = false;
       let active: Lang = "zh-TW";
       let mobile = false;
       let deployTimer: number | undefined;
+      /** Set after a PR-mode save: the PR that now holds the edits. */
+      let openPr: { number: number; url: string } | null = null;
+      const PR_KEY = "admin-newsletter-edit-pr";
+      const prToggle = document.getElementById("pr-mode") as HTMLInputElement;
+      prToggle.checked = localStorage.getItem(PR_KEY) === "1";
+      prToggle.addEventListener("change", () => { localStorage.setItem(PR_KEY, prToggle.checked ? "1" : "0"); updateSave(); });
 
       const esc = (s: string) => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
       const langsPresent = () => (["zh-TW", "en"] as Lang[]).filter((l) => loaded?.langs[l]);
@@ -242,8 +253,8 @@ export const prerender = false;
 
       function updateSave() {
         const over = langsPresent().some((l) => (Object.keys(LIMITS) as FieldKey[]).some((k) => drafts[l]![k].length > LIMITS[k]));
-        saveBtn.disabled = !loaded?.canSave || !anyDirty() || over;
-        saveBtn.textContent = anyDirty() ? "Save to git" : "Saved";
+        saveBtn.disabled = !loaded?.canSave || !anyDirty() || over || openPr !== null;
+        saveBtn.textContent = openPr ? `PR #${openPr.number} open` : anyDirty() ? (prToggle.checked ? "Open PR" : "Save to git") : "Saved";
       }
 
       function setMsg(text: string, kind: "ok" | "err" | "") {
@@ -305,32 +316,74 @@ export const prerender = false;
         if (!loaded) return;
         const dirty = langsPresent().filter(isDirty);
         const list = dirty.join(" + ");
-        if (!confirm(`Commit your ${list} edit${dirty.length > 1 ? "s" : ""} to ${loaded.branch}?\n\nThis publishes to the site on the next deploy.`)) return;
+        const asPr = prToggle.checked;
+        const ask = asPr
+          ? `Open a pull request with your ${list} edit${dirty.length > 1 ? "s" : ""}?\n\nNothing goes live until you merge it.`
+          : `Commit your ${list} edit${dirty.length > 1 ? "s" : ""} to ${loaded.branch}?\n\nThis publishes to the site on the next deploy.`;
+        if (!confirm(ask)) return;
         saveBtn.disabled = true;
-        let lastSha = "";
+
+        const langs: Record<string, { sha: string; edits: Partial<Draft> }> = {};
         for (const lang of dirty) {
           const cur = drafts[lang]!, orig = originals[lang]!;
           const edits: Partial<Draft> = {};
           (Object.keys(cur) as (keyof Draft)[]).forEach((k) => { if (cur[k] !== orig[k]) edits[k] = cur[k]; });
-          const { ok, data } = await api("POST", "/admin/api/newsletter-edit", {
-            collection, translationKey: key, lang, sha: loaded.langs[lang]!.sha, edits,
-          });
-          if (!ok) {
-            banner(`${lang}: ${data.error ?? "Save failed."}`, "warn");
-            updateSave();
-            return;
-          }
-          if (data.sha) loaded.langs[lang]!.sha = data.sha;
-          originals[lang] = { ...cur };
-          if (data.commitSha) lastSha = data.commitSha;
+          langs[lang] = { sha: loaded.langs[lang]!.sha, edits };
         }
-        render();
-        if (lastSha) watchDeploy(lastSha);
+        const { ok, data } = await api("POST", "/admin/api/newsletter-edit", {
+          collection, translationKey: key, mode: asPr ? "pr" : "main", langs,
+        });
+        if (!ok) {
+          banner(esc(data.error ?? "Save failed."), "warn");
+          updateSave();
+          return;
+        }
+        for (const lang of dirty) {
+          originals[lang] = { ...drafts[lang]! };
+          const r = data.results?.[lang];
+          if (!asPr && r?.sha) loaded.langs[lang]!.sha = r.sha;
+        }
+        if (asPr) {
+          // The new file versions live on the PR branch, so further saves from
+          // this page would be based on stale content. Lock until it's resolved.
+          openPr = { number: data.prNumber, url: data.prUrl };
+          render();
+          watchPr(data.prNumber, data.prUrl);
+        } else {
+          render();
+          if (data.commitSha) watchDeploy(data.commitSha);
+          else banner("Nothing changed.", "");
+        }
       });
 
       function banner(html: string, kind: "ok" | "warn" | "") {
         const el = document.getElementById("deploy");
         if (el) el.innerHTML = `<div class="banner ${kind}">${html}</div>`;
+      }
+
+      /** Wait for the PR to be merged, then follow its deploy. */
+      function watchPr(number: number, url: string) {
+        clearInterval(deployTimer);
+        const link = `<a href="${esc(url)}" target="_blank" rel="noreferrer">PR #${number}</a>`;
+        banner(`Opened ${link}. Nothing goes live until you merge it. Editing is paused until then.`, "ok");
+        const poll = async () => {
+          const { ok, data } = await api("GET", `/admin/api/newsletter-edit?pr=${number}`);
+          if (!ok) return;
+          if (data.state === "merged") {
+            clearInterval(deployTimer);
+            openPr = null;
+            updateSave();
+            if (data.mergeSha) watchDeploy(data.mergeSha);
+            else banner(`${link} was merged.`, "ok");
+            if (!anyDirty()) void loadQuiet();
+          } else if (data.state === "closed") {
+            clearInterval(deployTimer);
+            openPr = null;
+            banner(`${link} was closed without merging, so the edit was not published. Reload to start again.`, "warn");
+            updateSave();
+          }
+        };
+        deployTimer = window.setInterval(poll, 15_000);
       }
 
       function watchDeploy(sha: string) {
@@ -350,12 +403,20 @@ export const prerender = false;
         void poll();
       }
 
+      /** Refresh file versions after a merge without touching the banner. */
+      async function loadQuiet() {
+        const { ok, data } = await api("GET", `/admin/api/newsletter-edit?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`);
+        if (!ok || !loaded) return;
+        for (const l of langsPresent()) if (data.langs?.[l]) loaded.langs[l]!.sha = data.langs[l].sha;
+      }
+
       async function load() {
         if (!collection || !key) { root.innerHTML = `<div class="empty">Missing issue.</div>`; return; }
         root.innerHTML = `<div class="empty">Loading from GitHub…</div>`;
         const { ok, data } = await api("GET", `/admin/api/newsletter-edit?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`);
         if (!ok) { root.innerHTML = `<div class="empty err">${esc(data.error ?? "Could not load.")}</div>`; return; }
         loaded = data as Loaded;
+        openPr = null;
         drafts = {}; originals = {};
         for (const l of langsPresent()) { originals[l] = toDraft(loaded.langs[l]!); drafts[l] = { ...originals[l]! }; }
         const first = langsPresent()[0];

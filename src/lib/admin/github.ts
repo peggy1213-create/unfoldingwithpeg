@@ -118,11 +118,13 @@ export async function putFile(
   content: string,
   sha: string,
   message: string,
+  /** Branch to commit to; defaults to the configured branch. */
+  branch: string = cfg.branch,
 ): Promise<{ commitSha: string; commitUrl: string; blobSha: string }> {
   if (!cfg.token) throw new GhError("GITHUB_TOKEN is not set, so edits can't be saved.", 503);
   const res = await gh(cfg, `/contents/${encodePath(path)}`, {
     method: "PUT",
-    body: JSON.stringify({ message, content: toBase64(content), sha, branch: cfg.branch }),
+    body: JSON.stringify({ message, content: toBase64(content), sha, branch }),
   });
   if (res.status === 409 || res.status === 422) {
     throw new GhError("The file changed on GitHub since you opened it. Reload and re-apply your edit.", 409);
@@ -160,4 +162,86 @@ export async function getDeployStatus(cfg: GhConfig, sha: string): Promise<Deplo
     return { state: run.status === "queued" ? "pending" : "running", url: run.html_url ?? null };
   }
   return { state: run.conclusion === "success" ? "success" : "failed", url: run.html_url ?? null };
+}
+
+export interface PrFile {
+  path: string;
+  content: string;
+  /** Blob sha of the file on the base branch. */
+  sha: string;
+  message: string;
+}
+
+export interface OpenedPr {
+  prNumber: number;
+  prUrl: string;
+  branch: string;
+  /** New blob sha per path, on the PR branch. */
+  blobShas: Record<string, string>;
+}
+
+const needsPrScope =
+  "GitHub refused. To open pull requests the token needs Contents: read and write AND Pull requests: read and write on this repository.";
+
+/**
+ * Put edits on a new branch off the base branch and open a pull request.
+ *
+ * Nothing touches the base branch, so nothing deploys until the PR is merged.
+ * If a later step fails the new branch is left behind (it is harmless and named
+ * in the error) rather than deleted, since deleting is the riskier operation.
+ */
+export async function openEditPr(
+  cfg: GhConfig,
+  input: { branchName: string; files: PrFile[]; title: string; body: string },
+): Promise<OpenedPr> {
+  if (!cfg.token) throw new GhError("GITHUB_TOKEN is not set, so edits can't be saved.", 503);
+
+  const headRes = await gh(cfg, `/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+  if (!headRes.ok) throw new GhError(`Couldn't read branch "${cfg.branch}" (${headRes.status}).`, headRes.status);
+  const baseSha = ((await headRes.json()) as { object?: { sha?: string } }).object?.sha;
+  if (!baseSha) throw new GhError("GitHub returned an unexpected response for the branch.", 502);
+
+  const refRes = await gh(cfg, "/git/refs", {
+    method: "POST",
+    body: JSON.stringify({ ref: `refs/heads/${input.branchName}`, sha: baseSha }),
+  });
+  if (refRes.status === 401 || refRes.status === 403 || refRes.status === 404) throw new GhError(needsPrScope, refRes.status);
+  if (!refRes.ok) throw new GhError(`Couldn't create the branch (${refRes.status})${await ghMessage(refRes)}.`, refRes.status);
+
+  const blobShas: Record<string, string> = {};
+  for (const f of input.files) {
+    const put = await putFile(cfg, f.path, f.content, f.sha, f.message, input.branchName);
+    blobShas[f.path] = put.blobSha;
+  }
+
+  const prRes = await gh(cfg, "/pulls", {
+    method: "POST",
+    body: JSON.stringify({ title: input.title, head: input.branchName, base: cfg.branch, body: input.body }),
+  });
+  if (prRes.status === 401 || prRes.status === 403 || prRes.status === 404) {
+    throw new GhError(`${needsPrScope} The edit is on branch "${input.branchName}".`, prRes.status);
+  }
+  if (!prRes.ok) {
+    throw new GhError(`Couldn't open the PR (${prRes.status})${await ghMessage(prRes)}. The edit is on branch "${input.branchName}".`, prRes.status);
+  }
+  const pr = (await prRes.json()) as { number?: number; html_url?: string };
+  return { prNumber: pr.number ?? 0, prUrl: pr.html_url ?? "", branch: input.branchName, blobShas };
+}
+
+export interface PrStatus {
+  state: "open" | "merged" | "closed";
+  /** The merge commit, once merged — what the deploy runs on. */
+  mergeSha: string | null;
+  url: string | null;
+}
+
+export async function getPrStatus(cfg: GhConfig, number: number): Promise<PrStatus> {
+  const res = await gh(cfg, `/pulls/${number}`);
+  if (!res.ok) throw new GhError(`GitHub read failed (${res.status}).`, res.status);
+  const d = (await res.json()) as { state?: string; merged?: boolean; merge_commit_sha?: string | null; html_url?: string };
+  return {
+    state: d.merged ? "merged" : d.state === "closed" ? "closed" : "open",
+    mergeSha: d.merged ? (d.merge_commit_sha ?? null) : null,
+    url: d.html_url ?? null,
+  };
 }
