@@ -297,15 +297,6 @@ address, and preview the email. Issues with `newsletterSendAt` in their file
 are shown read-only (the build owns them), and sent or sending issues are
 locked. Results stay on `/admin/campaigns`.
 
-**Take over in admin.** An issue whose file has `newsletterSendAt` is scheduled
-by the build, so its card is read-only. **Take over in admin** removes that
-line from each language's file, by a commit to `main` or, with the **Open a
-PR** checkbox on, by a pull request. When the change deploys, the build cancels
-the send it had pending, and the card then shows the schedule form. Nothing is
-sent in between, but the old send time is gone, so schedule a new one. It is
-refused once the issue is sending or sent. Needs the same `GITHUB_TOKEN` as
-editing (below).
-
 ### Editing from the admin
 
 **Edit text** on a card opens `/admin/newsletter/edit`: title, email subject,

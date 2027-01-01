@@ -7,8 +7,7 @@
  * describes inserting by hand, so the frontmatter reconciler leaves it alone.
  * An issue whose file carries `newsletterSendAt` is shown read-only: the build
  * owns that send, and two owners for one issue is how a list gets emailed
- * twice. "Take over in admin" hands one over by removing that line from its
- * files (a commit or a PR); the build then cancels the send it had pending. Sent and sending issues are locked for the same reason — sent mail
+ * twice. Sent and sending issues are locked for the same reason — sent mail
  * cannot be unsent.
  *
  * Writing still happens in git: this page only picks among published issues.
@@ -115,11 +114,6 @@ export const prerender = false;
       .msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
       .msg.err { color: var(--ui-danger); }
       .msg.ok { color: var(--ui-success); }
-      .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ui-muted); cursor: pointer; }
-      #takeover-status .banner { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-panel); font-size: 13px; }
-      #takeover-status .banner.ok { border-color: var(--ui-success); }
-      #takeover-status .banner.warn { border-color: var(--ui-danger); }
-      #takeover-status a { color: var(--ui-accent); }
       .locked { margin-top: 10px; font-size: 12px; color: var(--ui-muted); }
       .test-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ui-border); font-size: 12px; color: var(--ui-muted); }
       .empty { color: var(--ui-muted); text-align: center; padding: 30px; }
@@ -141,17 +135,12 @@ export const prerender = false;
         and en are separate lists. Sent mail can't be unsent, so a send can be
         changed or canceled only until it starts. Issues whose file has
         <code>newsletterSendAt</code> are scheduled by the build and shown
-        read-only; <strong>Take over in admin</strong> removes that line so you
-        can schedule them here. Times are in your browser's time zone.
+        read-only. Times are in your browser's time zone.
       </p>
       <div class="toolbar">
         <input id="filter" type="text" placeholder="Filter by title or key…" />
-        <label class="switch" title="Used by Take over in admin. Off: commit straight to main and deploy. On: open a pull request and deploy only when you merge it.">
-          <input type="checkbox" id="pr-mode"> Open a PR
-        </label>
         <a href="/admin/campaigns">Results &rarr;</a>
       </div>
-      <div id="takeover-status"></div>
       <div id="list"><div class="empty">Loading…</div></div>
     </main>
 
@@ -161,7 +150,6 @@ export const prerender = false;
     </dialog>
 
     <script>
-      import { createWatcher } from "../../lib/admin/editor-client";
       type Lang = "zh-TW" | "en";
       interface IssueRow {
         collection: "posts" | "issues";
@@ -256,12 +244,6 @@ export const prerender = false;
         `<a class="btn" href="${editHref(i)}" title="Edit the blog post (and the email, unless it has its own copy)">Edit post</a>
          <a class="btn" href="${copyHref(i)}" title="Word the email differently without touching the blog post">Email copy${i.emailCopy?.length ? ` (${i.emailCopy.join(" + ")})` : ""}</a>`;
 
-      /** A build-scheduled issue that hasn't started sending can be handed over to this page. */
-      const takeOverButton = (i: IssueRow) =>
-        i.frontmatterSendAt && i.campaign?.status !== "sent" && i.campaign?.status !== "sending"
-          ? `<button class="primary" data-act="takeover" title="Remove newsletterSendAt from its file, so you can schedule it here">Take over in admin</button> `
-          : "";
-
       const previewButtons = (i: IssueRow) =>
         (Object.keys(i.langs) as Lang[]).map((l) => `<button data-act="preview" data-lang="${l}">Preview ${l}</button>`).join(" ");
 
@@ -303,7 +285,7 @@ export const prerender = false;
             ${c?.scheduled_at ? ` Send time: <strong>${esc(fmt(c.scheduled_at))}</strong>.` : i.frontmatterSendAt ? ` Send time: <strong>${esc(fmt(i.frontmatterSendAt))}</strong>.` : ""}
             ${c?.status === "scheduled" || i.frontmatterSendAt ? ` Reaches about <strong>${a.total}</strong> active subscribers.` : ""}
           </div>
-          <div class="actions">${takeOverButton(i)}${previewButtons(i)} ${editLinks(i)}</div>`;
+          <div class="actions">${previewButtons(i)} ${editLinks(i)}</div>`;
         }
 
         body += `<div class="test-row">Test to
@@ -398,21 +380,6 @@ export const prerender = false;
           await load();
           const fresh = listEl.querySelector<HTMLElement>(`.issue[data-id="${CSS.escape(card.dataset.id!)}"]`);
           if (fresh) setMsg(fresh, "Scheduled.", "ok");
-        } else if (act === "takeover") {
-          const asPr = prToggle.checked;
-          const name = Object.values(issue.langs)[0]!.title;
-          const pending = issue.campaign?.status === "scheduled" && issue.campaign.scheduled_at
-            ? `\n\nIts send on ${fmt(issue.campaign.scheduled_at)} will be CANCELED when the change deploys — schedule a new one here afterwards.`
-            : issue.frontmatterSendAt
-              ? `\n\nThe build's send for ${fmt(issue.frontmatterSendAt)} will be CANCELED when the change deploys — schedule a new one here afterwards.`
-              : "";
-          const how = asPr ? "Open a pull request that removes" : `Commit to main the removal of`;
-          if (!confirm(`${how} newsletterSendAt from "${name}"?${pending}\n\nNothing is sent in between.`)) return;
-          btn.disabled = true;
-          const { ok, data } = await post("/admin/api/newsletter-takeover", { ...ref, mode: asPr ? "pr" : "main" });
-          btn.disabled = false;
-          if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
-          watchTakeover(data, issue.translationKey);
         } else if (act === "cancel") {
           if (!confirm("Cancel this scheduled send?")) return;
           btn.disabled = true;
@@ -440,47 +407,6 @@ export const prerender = false;
             btn.disabled = false;
             setMsg(card, ok ? `Test (${lang}) sent to ${to}.` : data.error ?? "Failed.", ok ? "ok" : "err");
           }
-        }
-      }
-
-      const PR_KEY = "admin-newsletter-edit-pr";
-      const prToggle = document.getElementById("pr-mode") as HTMLInputElement;
-      prToggle.checked = localStorage.getItem(PR_KEY) === "1";
-      prToggle.addEventListener("change", () => localStorage.setItem(PR_KEY, prToggle.checked ? "1" : "0"));
-
-      const statusEl = document.getElementById("takeover-status")!;
-      const banner = (html: string, kind: "ok" | "warn" | "") => { statusEl.innerHTML = `<div class="banner ${kind}">${html}</div>`; };
-      let unlockTimer: number | undefined;
-      let takeoverKey = "";
-      const watcher = createWatcher("/admin/api/newsletter-edit", banner, {
-        onDeployed: () => { if (takeoverKey) watchUnlock(takeoverKey); },
-        prOpened: (link) => `Opened ${link}. Nothing changes until you merge it; then this page follows the deploy.`,
-        deployed: (link) => `Deployed.${link} The build cancels the send it had pending within a few minutes, and the schedule form then appears on the card. Checking…`,
-      });
-
-      /** After the deploy, reload the list until the issue unlocks (the build cancels its old send on a cron tick). */
-      function watchUnlock(key: string) {
-        clearInterval(unlockTimer);
-        let tries = 0;
-        unlockTimer = window.setInterval(async () => {
-          await load();
-          const row = issues.find((x) => x.translationKey === key);
-          if (row?.canSchedule) {
-            clearInterval(unlockTimer);
-            banner("Handed over. Pick a send time on the card below and schedule it.", "ok");
-          } else if (++tries >= 12) {
-            clearInterval(unlockTimer);
-            banner("Deployed, but the card hasn't unlocked yet. Reload the page in a minute.", "warn");
-          }
-        }, 20_000);
-      }
-
-      function watchTakeover(data: { mode: string; commitSha?: string; prNumber?: number; prUrl?: string }, key: string) {
-        takeoverKey = key;
-        if (data.mode === "pr" && data.prNumber) {
-          watcher.watchPr(data.prNumber, data.prUrl ?? "#", { merged: () => {}, closed: () => {} });
-        } else if (data.commitSha) {
-          watcher.watchDeploy(data.commitSha);
         }
       }
 
