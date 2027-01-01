@@ -33,6 +33,7 @@ import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
 import { applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
+import { GhError, getPrStatus, ghConfig, openEditPr } from "../src/lib/admin/github.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
@@ -461,5 +462,73 @@ ok("a path merely starting with it is not touched",
   }
 }
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+
+// Opening an edit as a pull request. GitHub is stubbed, so this checks the
+// sequence (base head -> branch -> commit on that branch -> PR) and that
+// nothing is ever written to the base branch.
+{
+  const real = globalThis.fetch;
+  const calls: { method: string; url: string; body: any }[] = [];
+  const stub = (handler: (method: string, path: string) => { status: number; json: unknown }) => {
+    globalThis.fetch = (async (input: any, init: any = {}) => {
+      const url = String(input);
+      const method = init.method ?? "GET";
+      calls.push({ method, url, body: init.body ? JSON.parse(init.body) : undefined });
+      const r = handler(method, url.replace("https://api.github.com/repos/o/r", ""));
+      return new Response(JSON.stringify(r.json), { status: r.status });
+    }) as typeof fetch;
+  };
+  const cfg = ghConfig({ GITHUB_TOKEN: "t", GITHUB_REPO: "o/r" });
+  const input = {
+    branchName: "newsletter-edit/k-abc",
+    title: "T", body: "B",
+    files: [{ path: "src/content/issues/a.en.md", content: "x", sha: "blob1", message: "m" }],
+  };
+
+  (async () => {
+    stub((m, path) => {
+      if (m === "GET" && path === "/git/ref/heads/main") return { status: 200, json: { object: { sha: "base123" } } };
+      if (m === "POST" && path === "/git/refs") return { status: 201, json: {} };
+      if (m === "PUT") return { status: 200, json: { commit: { sha: "c1" }, content: { sha: "blob2" } } };
+      if (m === "POST" && path === "/pulls") return { status: 201, json: { number: 7, html_url: "https://github.com/o/r/pull/7" } };
+      return { status: 500, json: {} };
+    });
+    const pr = await openEditPr(cfg, input);
+    ok("pr: returns the PR number and link", pr.prNumber === 7 && pr.prUrl.endsWith("/pull/7"));
+    ok("pr: the branch starts at the base head", calls.find((c) => c.url.endsWith("/git/refs"))?.body.sha === "base123");
+    ok("pr: commits go to the new branch, never the base",
+      calls.filter((c) => c.method === "PUT").every((c) => c.body.branch === "newsletter-edit/k-abc"));
+    ok("pr: the PR targets the base branch", calls.find((c) => c.url.endsWith("/pulls"))?.body.base === "main");
+    ok("pr: the new blob sha is reported", pr.blobShas["src/content/issues/a.en.md"] === "blob2");
+
+    calls.length = 0;
+    stub((m, path) => {
+      if (m === "GET") return { status: 200, json: { object: { sha: "base123" } } };
+      if (m === "POST" && path === "/git/refs") return { status: 201, json: {} };
+      if (m === "PUT") return { status: 200, json: { commit: { sha: "c1" }, content: { sha: "b" } } };
+      return { status: 403, json: { message: "Resource not accessible by personal access token" } };
+    });
+    let msg = "";
+    try { await openEditPr(cfg, input); } catch (e) { msg = e instanceof GhError ? e.message : "other"; }
+    ok("pr: a token without PR access says so and names the branch",
+      msg.includes("Pull requests") && msg.includes("newsletter-edit/k-abc"));
+
+    calls.length = 0;
+    stub(() => ({ status: 404, json: {} }));
+    let refused = false;
+    try { await openEditPr({ ...cfg, token: undefined }, input); } catch { refused = true; }
+    ok("pr: no token refuses before calling GitHub", refused && calls.length === 0);
+
+    stub(() => ({ status: 200, json: { state: "closed", merged: true, merge_commit_sha: "m1", html_url: "u" } }));
+    const merged = await getPrStatus(cfg, 7);
+    ok("pr: a merged PR reports its merge commit", merged.state === "merged" && merged.mergeSha === "m1");
+    stub(() => ({ status: 200, json: { state: "closed", merged: false, html_url: "u" } }));
+    ok("pr: a closed-unmerged PR is 'closed'", (await getPrStatus(cfg, 8)).state === "closed");
+    stub(() => ({ status: 200, json: { state: "open", merged: false, html_url: "u" } }));
+    ok("pr: an open PR is 'open'", (await getPrStatus(cfg, 9)).state === "open");
+
+    globalThis.fetch = real;
+    console.log(`\n${pass} passed, ${fail} failed`);
+    process.exit(fail ? 1 : 0);
+  })();
+}

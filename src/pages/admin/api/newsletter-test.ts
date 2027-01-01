@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ url }) => {
   if (!translationKey || !lang || (collection !== "posts" && collection !== "issues")) {
     return new Response("Missing issue or language.", { status: 400 });
   }
-  const entry = (await getNewsletterEntries(lang as Lang)).find(
+  const entry = (await getNewsletterEntries(lang as Lang, { includeScheduled: true })).find(
     (e) => e.collection === collection && e.translationKey === translationKey,
   );
   if (!entry) return new Response("No published version in that language.", { status: 404 });
@@ -91,7 +91,7 @@ export const POST: APIRoute = async ({ request }) => {
     subject = draft.subject;
     base = { html: draft.html, text: draft.text };
   } else {
-    const entry = (await getNewsletterEntries(lang as Lang)).find(
+    const entry = (await getNewsletterEntries(lang as Lang, { includeScheduled: true })).find(
       (e) => e.collection === collection && e.translationKey === translationKey,
     );
     if (!entry) {

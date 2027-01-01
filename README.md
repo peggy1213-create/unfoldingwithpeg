@@ -309,6 +309,14 @@ old text is what sends until it finishes. Editing a campaign that is mid-send
 is refused, and only the four fields above plus the body can be changed;
 everything else in the frontmatter is carried through byte for byte.
 
+The **Open a PR** switch in the editor's top bar (remembered per browser)
+changes what Save does. Off, it commits to `main` and deploys at once. On, it
+puts the edit on a new `newsletter-edit/...` branch and opens a pull request;
+nothing deploys until you merge it, the build check runs first, and the page
+follows the PR through merge and deploy. Editing is paused while that PR is
+open, since the file versions on the page are then out of date. Saving both
+languages together opens one PR.
+
 One-time setup, so saving works (previewing and test sends do not need it):
 
 ```bash
@@ -316,7 +324,8 @@ npx wrangler secret put GITHUB_TOKEN
 ```
 
 Use a fine-grained token limited to this repository with **Contents: read and
-write**. `NEWSLETTER_EDIT_BRANCH` (default `main`) and `GITHUB_REPO` (default
+write**, plus **Pull requests: read and write** if you use the Open a PR switch
+and **Actions: read** for deploy progress. `NEWSLETTER_EDIT_BRANCH` (default `main`) and `GITHUB_REPO` (default
 this repository) can be set as variables if needed.
 
 ### Sending one by hand

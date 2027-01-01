@@ -90,9 +90,20 @@ export const RESERVED_NEWSLETTER_SLUGS = new Set([
   "unsubscribed",
 ]);
 
-/** Whether an entry is published: not a draft, and its date has arrived. */
-function isLive(data: { draft: boolean; publishedAt: Date }): boolean {
+/**
+ * Whether an entry is published: not a draft, and its date has arrived.
+ *
+ * `includeScheduled` also admits a merged, non-draft entry whose date is still
+ * ahead. Only the admin asks for that, so a newsletter can be lined up before
+ * the article goes live. Everything that publishes or sends (pages, email
+ * bodies, the schedule manifest) keeps the default.
+ */
+function isLive(
+  data: { draft: boolean; publishedAt: Date },
+  includeScheduled = false,
+): boolean {
   if (data.draft) return false;
+  if (includeScheduled) return true;
   // Matches isLive() in i18n.ts: the dev server ignores the date so a
   // scheduled issue can be previewed without editing its frontmatter, and
   // Date.now() is read per call because workerd's clock does not advance in
@@ -118,15 +129,18 @@ function postHrefFor(slug: string, lang: Lang): string {
  */
 export async function getNewsletterEntries(
   lang: Lang,
+  opts: { includeScheduled?: boolean } = {},
 ): Promise<NewsletterEntry[]> {
+  const scheduled = opts.includeScheduled === true;
   const posts = await getCollection(
     "posts",
-    (p: Post) => isLive(p.data) && p.data.lang === lang && p.data.newsletter,
+    (p: Post) =>
+      isLive(p.data, scheduled) && p.data.lang === lang && p.data.newsletter,
   );
 
   const issues = await getCollection(
     "issues",
-    (i: Issue) => isLive(i.data) && i.data.lang === lang,
+    (i: Issue) => isLive(i.data, scheduled) && i.data.lang === lang,
   );
 
   const entries: NewsletterEntry[] = [];

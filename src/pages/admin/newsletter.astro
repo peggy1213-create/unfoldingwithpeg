@@ -94,6 +94,9 @@ export const prerender = false;
       .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ui-muted); }
       .tiers { display: flex; gap: 10px; align-items: center; color: var(--ui-text); padding: 6px 0; }
       .tiers label { display: flex; gap: 4px; align-items: center; }
+      .future { margin-top: 10px; padding: 8px 10px; font-size: 12px; border: 1px dashed var(--ui-accent); border-radius: 8px; color: var(--ui-muted); }
+      .future strong { color: var(--ui-text); }
+      .future button { padding: 2px 10px; font-size: 12px; margin-left: 6px; }
       .audience { font-size: 12px; color: var(--ui-muted); margin-top: 8px; }
       .audience strong { color: var(--ui-text); }
       .utc { font-size: 11px; color: var(--ui-muted); }
@@ -210,6 +213,26 @@ export const prerender = false;
         return `<span class="badge" data-tone="${tone}">${esc(c.status)}</span>`;
       }
 
+      /** The deploy workflow's cron slots (UTC), and a margin after each. */
+      const BUILD_SLOTS: [number, number][] = [[1, 17], [5, 17], [13, 17]];
+      const BUILD_MARGIN_MS = 20 * 60 * 1000;
+
+      /** Not live until a build runs at or after its publish time. */
+      const isFuture = (i: IssueRow) => new Date(i.publishedAt).getTime() > Date.now();
+
+      /** First build slot at/after the publish time, plus a margin. */
+      function earliestSafe(publishedIso: string): Date {
+        const t = new Date(publishedIso).getTime();
+        const base = new Date(publishedIso);
+        for (let day = 0; day < 3; day++) {
+          for (const [h, m] of BUILD_SLOTS) {
+            const cand = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + day, h, m);
+            if (cand >= t) return new Date(cand + BUILD_MARGIN_MS);
+          }
+        }
+        return new Date(t + BUILD_MARGIN_MS);
+      }
+
       const editHref = (i: IssueRow) =>
         `/admin/newsletter/edit?collection=${i.collection}&key=${encodeURIComponent(i.translationKey)}`;
 
@@ -238,6 +261,8 @@ export const prerender = false;
               </div>
             </div>
           </div>
+          ${isFuture(i) ? `<div class="future">Not published yet. It goes live at the first site build after <strong>${esc(fmt(i.publishedAt))}</strong>, and a send scheduled earlier waits for that. Earliest safe time: <strong>${esc(fmt(earliestSafe(i.publishedAt).toISOString()))}</strong>
+            <button data-act="earliest" type="button">Use it</button></div>` : ""}
           <div class="audience" data-role="audience"></div>
           <div class="utc" data-role="utc"></div>
           <div class="actions">
@@ -265,7 +290,7 @@ export const prerender = false;
           <div class="issue__head">
             <div>
               <div class="issue__title">${titles}</div>
-              <div class="issue__meta">${esc(i.collection)} · ${esc(i.translationKey)} · ${esc(langs)}${i.emailOnly ? " · email-only" : ""} · published ${esc(new Date(i.publishedAt).toLocaleDateString())}</div>
+              <div class="issue__meta">${esc(i.collection)} · ${esc(i.translationKey)} · ${esc(langs)}${i.emailOnly ? " · email-only" : ""} · ${isFuture(i) ? `<strong>publishes ${esc(fmt(i.publishedAt))}</strong>` : `published ${esc(new Date(i.publishedAt).toLocaleDateString())}`}</div>
             </div>
             ${statusBadge(i)}
           </div>
@@ -329,7 +354,11 @@ export const prerender = false;
         const ref = { collection: issue.collection, translationKey: issue.translationKey };
         setMsg(card, "", "");
 
-        if (act === "schedule") {
+        if (act === "earliest") {
+          const input = card.querySelector<HTMLInputElement>('[data-role="when"]')!;
+          input.value = toLocalInput(earliestSafe(issue.publishedAt).toISOString());
+          refreshCard(card);
+        } else if (act === "schedule") {
           const when = cardWhen(card);
           if (!when) return setMsg(card, "Pick a send time.", "err");
           const tiers = cardTiers(card);
