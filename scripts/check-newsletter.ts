@@ -32,7 +32,8 @@ import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENT
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
 import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
-import { existsSync } from "node:fs";
+import { applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 
 let pass = 0, fail = 0;
@@ -318,6 +319,81 @@ ok("a path merely starting with it is not touched",
   ok("admin: tier 5 is refused", v(at(3600_000), [5]).ok === false);
   ok("admin: a non-integer tier is refused", v(at(3600_000), [1.5]).ok === false);
   ok("admin: a string tier is refused", v(at(3600_000), ["1"]).ok === false);
+}
+
+// Editing a newsletter file from the admin. The file is then built and
+// published, so a wrongly rewritten frontmatter is a broken deploy.
+{
+  const doc = [
+    "---",
+    "title: Hello: a plain scalar with a colon-space? no",
+    "description: 'It''s single quoted'",
+    'tldr: "Already \\"quoted\\""',
+    "tags:",
+    "  - newsletter",
+    "publishedAt: 2027-01-01",
+    "lang: en",
+    "translationKey: k",
+    "# keep this comment",
+    "newsletterSendAt: 2027-01-01T11:00:00+08:00",
+    "---",
+    "",
+    "Body one.",
+    "",
+    "## Heading",
+    "",
+  ];
+  const lf = doc.join("\n");
+  const crlf = doc.join("\r\n");
+
+  const p = parseDoc(lf);
+  ok("edit: reads a plain scalar", p.fields.title.value.startsWith("Hello:") && p.fields.title.editable);
+  ok("edit: reads a single-quoted value", p.fields.description.value === "It's single quoted");
+  ok("edit: reads a double-quoted value", p.fields.tldr.value === 'Already "quoted"');
+  ok("edit: a missing key is present=false", p.fields.newsletterSubject.present === false);
+  ok("edit: body drops the leading blank line", p.body.startsWith("Body one."));
+
+  ok("edit: no change leaves the file byte-identical", (() => {
+    try { return applyEdits(lf, { description: "It's single quoted", body: p.body }) === lf; } catch { return false; }
+  })());
+
+  const changed = applyEdits(lf, { title: 'New: "title" & more', body: "Edited.\n" });
+  ok("edit: title is rewritten as a quoted string", changed.includes('title: "New: \\"title\\" & more"'));
+  ok("edit: other lines are untouched", changed.includes("# keep this comment") &&
+    changed.includes("newsletterSendAt: 2027-01-01T11:00:00+08:00") && changed.includes("  - newsletter"));
+  ok("edit: the body is replaced", changed.endsWith("---\n\nEdited.\n"));
+  ok("edit: the result parses back to the same title", parseDoc(changed).fields.title.value === 'New: "title" & more');
+
+  const added = applyEdits(lf, { newsletterSubject: "A subject" });
+  ok("edit: an absent optional key is added", parseDoc(added).fields.newsletterSubject.value === "A subject");
+  ok("edit: the added key stays inside the frontmatter", added.indexOf("newsletterSubject") < added.indexOf("\n---\n\nBody"));
+
+  const removed = applyEdits(lf, { tldr: "" });
+  ok("edit: clearing an optional key removes its line", !removed.includes("tldr:"));
+
+  const c = applyEdits(crlf, { title: "Changed", body: "a\nb\n" });
+  ok("edit: CRLF files stay CRLF", !/[^\r]\n/.test(c) && c.includes("a\r\nb\r\n"));
+
+  const throws = (fn: () => unknown) => { try { fn(); return false; } catch { return true; } };
+  ok("edit: empty title is refused", throws(() => applyEdits(lf, { title: "  " })));
+  ok("edit: over-long description is refused", throws(() => applyEdits(lf, { description: "x".repeat(201) })));
+  ok("edit: over-long subject is refused", throws(() => applyEdits(lf, { newsletterSubject: "x".repeat(121) })));
+  ok("edit: empty body is refused", throws(() => applyEdits(lf, { body: "\n\n" })));
+  ok("edit: a file with no frontmatter is refused", throws(() => parseDoc("just text")));
+
+  const folded = lf.replace("title: Hello: a plain scalar with a colon-space? no", "title: >-\n  A folded\n  title");
+  ok("edit: a multi-line field is reported not editable", parseDoc(folded).fields.title.editable === false);
+  ok("edit: editing a multi-line field is refused", throws(() => applyEdits(folded, { title: "x" })));
+  ok("edit: other fields of such a file still edit", applyEdits(folded, { description: "ok" }).includes('description: "ok"'));
+
+  // The real files in the repo must parse and survive a no-op edit unchanged.
+  const real = "src/content/issues/newsletter-is-moving.en.md";
+  if (existsSync(real)) {
+    const raw = readFileSync(real, "utf8");
+    const rp = parseDoc(raw);
+    ok("edit: a real issue file parses", rp.fields.title.editable && rp.fields.newsletterSubject.present);
+    ok("edit: a real issue file survives a no-op edit", applyEdits(raw, { body: rp.body }).replace(/\r\n/g, "\n") === raw.replace(/\r\n/g, "\n"));
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

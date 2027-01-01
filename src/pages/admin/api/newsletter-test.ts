@@ -38,21 +38,39 @@ export const POST: APIRoute = async ({ request }) => {
     return json(400, { ok: false, error: "Missing issue or language." });
   }
 
-  const entry = (await getNewsletterEntries(lang as Lang)).find(
-    (e) => e.collection === collection && e.translationKey === translationKey,
-  );
-  if (!entry) {
-    return json(404, { ok: false, error: "That issue has no published version in that language." });
+  // An unsaved draft from the editor arrives already rendered (by the same
+  // builders, in the browser), so the Worker only swaps the footer in. That
+  // keeps Markdown rendering and style inlining off the Worker's CPU budget.
+  const draft = body.draft as { subject?: unknown; html?: unknown; text?: unknown } | undefined;
+  let subject: string;
+  let base: { html: string; text: string };
+  if (draft) {
+    if (
+      typeof draft.subject !== "string" ||
+      typeof draft.html !== "string" ||
+      typeof draft.text !== "string" ||
+      draft.html.length > 400_000 ||
+      draft.text.length > 200_000
+    ) {
+      return json(400, { ok: false, error: "The draft is missing or too large." });
+    }
+    subject = draft.subject;
+    base = { html: draft.html, text: draft.text };
+  } else {
+    const entry = (await getNewsletterEntries(lang as Lang)).find(
+      (e) => e.collection === collection && e.translationKey === translationKey,
+    );
+    if (!entry) {
+      return json(404, { ok: false, error: "That issue has no published version in that language." });
+    }
+    subject = entry.subject;
+    base = { html: buildIssueBodyHtml(entry), text: buildIssueBodyText(entry) };
   }
 
-  const personalized = personalize(
-    { html: buildIssueBodyHtml(entry), text: buildIssueBodyText(entry) },
-    lang as Lang,
-    "test-preview-token",
-  );
+  const personalized = personalize(base, lang as Lang, "test-preview-token");
 
   if (body.preview === true) {
-    return json(200, { ok: true, subject: entry.subject, html: personalized.html });
+    return json(200, { ok: true, subject, html: personalized.html });
   }
 
   const to = typeof body.to === "string" ? body.to.trim() : "";
@@ -62,7 +80,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const result = await mailerFromEnv(env as unknown as Record<string, unknown>).send({
     to,
-    subject: `[TEST] ${entry.subject}`,
+    subject: `[TEST] ${subject}`,
     html: personalized.html,
     text: personalized.text,
   });

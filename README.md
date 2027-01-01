@@ -297,6 +297,28 @@ address, and preview the email. Issues with `newsletterSendAt` in their file
 are shown read-only (the build owns them), and sent or sending issues are
 locked. Results stay on `/admin/campaigns`.
 
+### Editing from the admin
+
+**Edit text** on a card opens `/admin/newsletter/edit`: title, email subject,
+description, TL;DR and body, with a live preview of the email (the real email
+layout, rendered in the browser) and **Send test** for the unsaved draft.
+**Save to git** commits the Markdown file to `main` through the GitHub API, so
+git stays the source of truth. The push triggers `deploy.yml`, and the page
+shows the deploy's progress. The email body is built by that deploy, so the
+old text is what sends until it finishes. Editing a campaign that is mid-send
+is refused, and only the four fields above plus the body can be changed;
+everything else in the frontmatter is carried through byte for byte.
+
+One-time setup, so saving works (previewing and test sends do not need it):
+
+```bash
+npx wrangler secret put GITHUB_TOKEN
+```
+
+Use a fine-grained token limited to this repository with **Contents: read and
+write**. `NEWSLETTER_EDIT_BRANCH` (default `main`) and `GITHUB_REPO` (default
+this repository) can be set as variables if needed.
+
 ### Sending one by hand
 
 Still supported, and still the way to send to a subset of warm-up tiers (which

@@ -102,6 +102,8 @@ export const prerender = false;
       }
       button:hover { border-color: var(--ui-accent); }
       button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-panel); }
+      a.btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); font-weight: 600; text-decoration: none; font-size: 13px; }
+      a.btn:hover { border-color: var(--ui-accent); }
       button.danger { color: var(--ui-danger); border-color: var(--ui-danger); }
       button:disabled { opacity: 0.5; cursor: default; }
       .msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
@@ -204,6 +206,9 @@ export const prerender = false;
         return `<span class="badge" data-tone="${tone}">${esc(c.status)}</span>`;
       }
 
+      const editHref = (i: IssueRow) =>
+        `/admin/newsletter/edit?collection=${i.collection}&key=${encodeURIComponent(i.translationKey)}`;
+
       function cardHtml(i: IssueRow): string {
         const id = idOf(i);
         const titles = (["zh-TW", "en"] as Lang[]).filter((l) => i.langs[l])
@@ -232,6 +237,7 @@ export const prerender = false;
             <button class="primary" data-act="schedule">${c?.status === "scheduled" ? "Update send" : "Schedule send"}</button>
             ${c?.status === "scheduled" ? `<button class="danger" data-act="cancel">Cancel send</button>` : ""}
             <button data-act="preview">Preview</button>
+            <a class="btn" href="${editHref(i)}">Edit text</a>
           </div>`;
         } else {
           const a = audienceFor(i, c?.tiers ?? i.frontmatterTiers);
@@ -239,7 +245,7 @@ export const prerender = false;
             ${c?.scheduled_at ? ` Send time: <strong>${esc(fmt(c.scheduled_at))}</strong>.` : i.frontmatterSendAt ? ` Send time: <strong>${esc(fmt(i.frontmatterSendAt))}</strong>.` : ""}
             ${c?.status === "scheduled" || i.frontmatterSendAt ? ` Reaches about <strong>${a.total}</strong> active subscribers.` : ""}
           </div>
-          <div class="actions"><button data-act="preview">Preview</button></div>`;
+          <div class="actions"><button data-act="preview">Preview</button> <a class="btn" href="${editHref(i)}">Edit text</a></div>`;
         }
 
         body += `<div class="test-row">Test to
