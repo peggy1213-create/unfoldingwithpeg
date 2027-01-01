@@ -29,7 +29,8 @@ export const prerender = false;
     <meta name="robots" content="noindex, nofollow" />
     <title>Edit newsletter · unfolding with Peg</title>
     <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
-    <style>
+    <!-- is:global: the editor is built by the script below; scoped styles would not reach it. -->
+    <style is:global>
       :root {
         color-scheme: light dark;
         --ui-bg: #faf9f8; --ui-panel: #ffffff; --ui-border: #e6e4e2; --ui-text: #262524;
@@ -86,6 +87,8 @@ export const prerender = false;
       .msg { font-size: 12px; min-height: 1em; margin-top: 6px; }
       .msg.err { color: var(--ui-danger); } .msg.ok { color: var(--ui-success); }
       .empty { padding: 40px; text-align: center; color: var(--ui-muted); }
+      .empty.err { color: var(--ui-danger); }
+      .preview-bar a { color: var(--ui-accent); margin-left: auto; }
     </style>
   </head>
   <body>
@@ -206,8 +209,9 @@ export const prerender = false;
             <div class="preview-bar">
               <strong>Email preview</strong> (${esc(active)}, unsaved draft)
               <button id="toggle-width">${mobile ? "Desktop" : "Phone"} width</button>
+              <a id="open-preview" href="#" target="_blank" rel="noreferrer">Open in new tab</a>
             </div>
-            <div class="frame-wrap"><iframe id="frame" title="Email preview" sandbox class="${mobile ? "mobile" : ""}"></iframe></div>
+            <div class="frame-wrap"><iframe id="frame" title="Email preview" class="${mobile ? "mobile" : ""}"></iframe></div>
             <div class="test">Send this draft to
               <input type="email" id="test-to" placeholder="you@example.com">
               <button id="send-test">Send test</button>
@@ -224,7 +228,16 @@ export const prerender = false;
       function updatePreview() {
         const e = entryFor(active);
         const built = personalize({ html: buildIssueBodyHtml(e), text: buildIssueBodyText(e) }, active, "preview");
-        (document.getElementById("frame") as HTMLIFrameElement).srcdoc = built.html;
+        // A blob: document rather than srcdoc, so it can also be opened in its
+        // own tab. The previous URL is released so drafts don't pile up.
+        const url = URL.createObjectURL(new Blob([built.html], { type: "text/html" }));
+        const frameEl = document.getElementById("frame") as HTMLIFrameElement;
+        const openEl = document.getElementById("open-preview") as HTMLAnchorElement | null;
+        const prev = frameEl.dataset.blob;
+        frameEl.src = url;
+        frameEl.dataset.blob = url;
+        if (openEl) openEl.href = url;
+        if (prev) setTimeout(() => URL.revokeObjectURL(prev), 2000);
       }
 
       function updateSave() {
@@ -341,7 +354,7 @@ export const prerender = false;
         if (!collection || !key) { root.innerHTML = `<div class="empty">Missing issue.</div>`; return; }
         root.innerHTML = `<div class="empty">Loading from GitHub…</div>`;
         const { ok, data } = await api("GET", `/admin/api/newsletter-edit?collection=${encodeURIComponent(collection)}&key=${encodeURIComponent(key)}`);
-        if (!ok) { root.innerHTML = `<div class="empty">${esc(data.error ?? "Could not load.")}</div>`; return; }
+        if (!ok) { root.innerHTML = `<div class="empty err">${esc(data.error ?? "Could not load.")}</div>`; return; }
         loaded = data as Loaded;
         drafts = {}; originals = {};
         for (const l of langsPresent()) { originals[l] = toDraft(loaded.langs[l]!); drafts[l] = { ...originals[l]! }; }

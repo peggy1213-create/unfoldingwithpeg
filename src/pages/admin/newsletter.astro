@@ -27,7 +27,9 @@ export const prerender = false;
     <meta name="robots" content="noindex, nofollow" />
     <title>Schedule newsletter · unfolding with Peg</title>
     <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
-    <style>
+    <!-- is:global: the cards are built by the script below, and Astro's scoped
+         styles only reach elements that are in this template. -->
+    <style is:global>
       :root {
         color-scheme: light dark;
         --ui-bg: #faf9f8;
@@ -112,10 +114,12 @@ export const prerender = false;
       .locked { margin-top: 10px; font-size: 12px; color: var(--ui-muted); }
       .test-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ui-border); font-size: 12px; color: var(--ui-muted); }
       .empty { color: var(--ui-muted); text-align: center; padding: 30px; }
-      dialog { width: min(720px, 94vw); height: 80vh; padding: 0; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); }
+      dialog { width: min(720px, 94vw); height: 80vh; padding: 0; overflow: hidden; flex-direction: column; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); }
+      dialog[open] { display: flex; }
       dialog::backdrop { background: rgb(0 0 0 / 0.4); }
       dialog header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--ui-border); font-weight: 600; }
-      dialog iframe { width: 100%; height: calc(100% - 46px); border: 0; background: #fff; }
+      dialog iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
+      dialog header a { font-size: 12px; margin-left: auto; margin-right: 10px; color: var(--ui-accent); font-weight: 400; }
     </style>
   </head>
   <body>
@@ -138,8 +142,8 @@ export const prerender = false;
     </main>
 
     <dialog id="preview">
-      <header><span id="preview-title">Preview</span><button id="preview-close">Close</button></header>
-      <iframe id="preview-frame" sandbox title="Email preview"></iframe>
+      <header><span id="preview-title">Preview</span><a id="preview-open" href="#" target="_blank" rel="noreferrer">Open in new tab</a><button id="preview-close">Close</button></header>
+      <iframe id="preview-frame" title="Email preview"></iframe>
     </dialog>
 
     <script>
@@ -209,6 +213,9 @@ export const prerender = false;
       const editHref = (i: IssueRow) =>
         `/admin/newsletter/edit?collection=${i.collection}&key=${encodeURIComponent(i.translationKey)}`;
 
+      const previewButtons = (i: IssueRow) =>
+        (Object.keys(i.langs) as Lang[]).map((l) => `<button data-act="preview" data-lang="${l}">Preview ${l}</button>`).join(" ");
+
       function cardHtml(i: IssueRow): string {
         const id = idOf(i);
         const titles = (["zh-TW", "en"] as Lang[]).filter((l) => i.langs[l])
@@ -236,7 +243,7 @@ export const prerender = false;
           <div class="actions">
             <button class="primary" data-act="schedule">${c?.status === "scheduled" ? "Update send" : "Schedule send"}</button>
             ${c?.status === "scheduled" ? `<button class="danger" data-act="cancel">Cancel send</button>` : ""}
-            <button data-act="preview">Preview</button>
+            ${previewButtons(i)}
             <a class="btn" href="${editHref(i)}">Edit text</a>
           </div>`;
         } else {
@@ -245,7 +252,7 @@ export const prerender = false;
             ${c?.scheduled_at ? ` Send time: <strong>${esc(fmt(c.scheduled_at))}</strong>.` : i.frontmatterSendAt ? ` Send time: <strong>${esc(fmt(i.frontmatterSendAt))}</strong>.` : ""}
             ${c?.status === "scheduled" || i.frontmatterSendAt ? ` Reaches about <strong>${a.total}</strong> active subscribers.` : ""}
           </div>
-          <div class="actions"><button data-act="preview">Preview</button> <a class="btn" href="${editHref(i)}">Edit text</a></div>`;
+          <div class="actions">${previewButtons(i)} <a class="btn" href="${editHref(i)}">Edit text</a></div>`;
         }
 
         body += `<div class="test-row">Test to
@@ -344,14 +351,15 @@ export const prerender = false;
           if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
           await load();
         } else if (act === "preview" || act === "test") {
-          const lang = (act === "test" ? btn.dataset.lang : (Object.keys(issue.langs) as Lang[])[0]) as Lang;
+          const lang = btn.dataset.lang as Lang;
           if (act === "preview") {
-            btn.disabled = true;
-            const { ok, data } = await post("/admin/api/newsletter-test", { ...ref, lang, preview: true });
-            btn.disabled = false;
-            if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
-            document.getElementById("preview-title")!.textContent = data.subject;
-            frame.srcdoc = data.html;
+            // A real document in the iframe, served with a sandbox CSP, rather
+            // than srcdoc: it also gives an "open in new tab" link for free.
+            const qs = new URLSearchParams({ collection: issue.collection, key: issue.translationKey, lang });
+            const url = `/admin/api/newsletter-test?${qs}`;
+            document.getElementById("preview-title")!.textContent = issue.langs[lang]!.subject || issue.langs[lang]!.title;
+            (document.getElementById("preview-open") as HTMLAnchorElement).href = url;
+            frame.src = url;
             dialog.showModal();
           } else {
             const to = card.querySelector<HTMLInputElement>('[data-role="test-to"]')!.value.trim();
