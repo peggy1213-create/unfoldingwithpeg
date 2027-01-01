@@ -66,6 +66,13 @@ export interface NewsletterEntry {
   href: string;
   /** Rendered Markdown, available at build time. */
   html: string;
+  /**
+   * Repo-relative path of the Markdown file this entry was read from, e.g.
+   * `src/content/issues/newsletter-is-moving.en.md`. Used by the admin editor
+   * to commit an edit back to it. Always computed here from the collection's
+   * own entry id, never taken from a request.
+   */
+  sourcePath?: string;
 }
 
 /**
@@ -144,6 +151,7 @@ export async function getNewsletterEntries(
       emailOnly: false,
       href: postHrefFor(slug, lang),
       html: post.rendered?.html ?? "",
+      sourcePath: `src/content/posts/${post.id}.md`,
     });
   }
 
@@ -174,6 +182,7 @@ export async function getNewsletterEntries(
         : undefined,
       href: issueHref(slug, lang),
       html: issue.rendered?.html ?? "",
+      sourcePath: `src/content/issues/${issue.id}.md`,
     });
   }
 
