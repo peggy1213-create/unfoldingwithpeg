@@ -31,6 +31,7 @@ import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styl
 import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENTS_PATH } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
+import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
 import { existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 
@@ -297,6 +298,27 @@ ok("GET is left alone", !relabel("text/plain", SES_EVENTS_PATH, "GET"));
 ok("no other route is touched", !relabel("text/plain", "/api/newsletter/subscribe"));
 ok("a path merely starting with it is not touched",
   !relabel("text/plain", `${SES_EVENTS_PATH}-other`));
+
+// Admin scheduling input (/admin/newsletter). These rules are what stand
+// between a mistyped form and an email to the whole list.
+{
+  const now = Date.parse("2027-01-10T00:00:00Z");
+  const at = (ms: number) => new Date(now + ms).toISOString();
+  const v = (scheduledAt: unknown, tiers?: unknown) => validateScheduleInput({ scheduledAt, tiers }, now);
+  ok("admin: a time well ahead is accepted", v(at(3600_000)).ok === true);
+  ok("admin: a missing time is refused", v(undefined).ok === false);
+  ok("admin: garbage is refused", v("tomorrow-ish").ok === false);
+  ok("admin: a past time is refused", v(at(-3600_000)).ok === false);
+  ok("admin: under the minimum lead is refused", v(at(MIN_LEAD_MS - 1000)).ok === false);
+  ok("admin: over a year away is refused", v(at(400 * 86400_000)).ok === false);
+  const sorted = v(at(3600_000), [3, 1, 3]);
+  ok("admin: tiers are sorted and de-duplicated",
+    sorted.ok && JSON.stringify(sorted.tiers) === "[1,3]");
+  ok("admin: empty tiers mean every tier", (() => { const r = v(at(3600_000), []); return r.ok && r.tiers === undefined; })());
+  ok("admin: tier 5 is refused", v(at(3600_000), [5]).ok === false);
+  ok("admin: a non-integer tier is refused", v(at(3600_000), [1.5]).ok === false);
+  ok("admin: a string tier is refused", v(at(3600_000), ["1"]).ok === false);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

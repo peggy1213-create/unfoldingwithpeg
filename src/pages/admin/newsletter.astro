@@ -1,0 +1,388 @@
+---
+/**
+ * Schedule a newsletter send from the admin: pick a published issue, choose a
+ * time and warm-up tiers, and it goes out on the Worker's cron tick.
+ *
+ * It writes a `campaigns` row with `source: "manual"`, the same kind the README
+ * describes inserting by hand, so the frontmatter reconciler leaves it alone.
+ * An issue whose file carries `newsletterSendAt` is shown read-only: the build
+ * owns that send, and two owners for one issue is how a list gets emailed
+ * twice. Sent and sending issues are locked for the same reason — sent mail
+ * cannot be unsent.
+ *
+ * Writing still happens in git: this page only picks among published issues.
+ * Results and engagement live on /admin/campaigns.
+ *
+ * Same access control as every /admin page: Cloudflare Access at the edge and
+ * the password check in src/middleware.ts.
+ */
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Schedule newsletter · unfolding with Peg</title>
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ui-bg: #faf9f8;
+        --ui-panel: #ffffff;
+        --ui-border: #e6e4e2;
+        --ui-text: #262524;
+        --ui-muted: #6b6763;
+        --ui-accent: #385771;
+        --ui-danger: #b5544c;
+        --ui-success: #4f8a6b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ui-bg: #1a1918;
+          --ui-panel: #262524;
+          --ui-border: #3a3836;
+          --ui-text: #f2f2f2;
+          --ui-muted: #b0aba6;
+          --ui-accent: #bcd3e4;
+          --ui-danger: #e0948d;
+          --ui-success: #8fc3a9;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 32px 24px 60px;
+      }
+      main { width: 100%; max-width: 860px; margin: 0 auto; }
+      .back { display: inline-block; margin-bottom: 12px; color: var(--ui-muted); font-size: 13px; text-decoration: none; }
+      .back:hover { color: var(--ui-text); }
+      h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.01em; }
+      .note { margin: 0 0 20px; color: var(--ui-muted); font-size: 13px; max-width: 700px; }
+      .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+      .toolbar input[type="text"] { flex: 1 1 240px; max-width: 320px; }
+      .toolbar a { margin-left: auto; font-size: 13px; color: var(--ui-accent); }
+      input, button, select { font: inherit; font-size: 13px; }
+      input[type="text"], input[type="email"], input[type="datetime-local"] {
+        padding: 7px 10px; border: 1px solid var(--ui-border); border-radius: 6px;
+        background: var(--ui-panel); color: var(--ui-text);
+      }
+      .issue {
+        background: var(--ui-panel); border: 1px solid var(--ui-border);
+        border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+      }
+      .issue__head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+      .issue__title { font-weight: 600; font-size: 15px; }
+      .issue__meta { color: var(--ui-muted); font-size: 12px; margin-top: 2px; }
+      .badge {
+        display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.03em; padding: 2px 8px; border-radius: 999px;
+        border: 1px solid var(--ui-border); color: var(--ui-muted); white-space: nowrap;
+      }
+      .badge[data-tone="ok"] { color: var(--ui-success); border-color: var(--ui-success); }
+      .badge[data-tone="live"] { color: var(--ui-accent); border-color: var(--ui-accent); }
+      .badge[data-tone="bad"] { color: var(--ui-danger); border-color: var(--ui-danger); }
+      .form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-top: 14px; }
+      .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ui-muted); }
+      .tiers { display: flex; gap: 10px; align-items: center; color: var(--ui-text); padding: 6px 0; }
+      .tiers label { display: flex; gap: 4px; align-items: center; }
+      .audience { font-size: 12px; color: var(--ui-muted); margin-top: 8px; }
+      .audience strong { color: var(--ui-text); }
+      .utc { font-size: 11px; color: var(--ui-muted); }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      button {
+        padding: 7px 14px; border-radius: 6px; border: 1px solid var(--ui-border);
+        background: var(--ui-panel); color: var(--ui-text); cursor: pointer; font-weight: 600;
+      }
+      button:hover { border-color: var(--ui-accent); }
+      button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-panel); }
+      button.danger { color: var(--ui-danger); border-color: var(--ui-danger); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      .msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
+      .msg.err { color: var(--ui-danger); }
+      .msg.ok { color: var(--ui-success); }
+      .locked { margin-top: 10px; font-size: 12px; color: var(--ui-muted); }
+      .test-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ui-border); font-size: 12px; color: var(--ui-muted); }
+      .empty { color: var(--ui-muted); text-align: center; padding: 30px; }
+      dialog { width: min(720px, 94vw); height: 80vh; padding: 0; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); }
+      dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+      dialog header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--ui-border); font-weight: 600; }
+      dialog iframe { width: 100%; height: calc(100% - 46px); border: 0; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/admin">&larr; Admin</a>
+      <h1>Schedule newsletter</h1>
+      <p class="note">
+        Pick a published issue, set a time and who gets it. The Worker's
+        every-minute cron sends it, in each subscriber's own language — zh-TW
+        and en are separate lists. Sent mail can't be unsent, so a send can be
+        changed or canceled only until it starts. Issues whose file has
+        <code>newsletterSendAt</code> are scheduled by the build and shown
+        read-only. Times are in your browser's time zone.
+      </p>
+      <div class="toolbar">
+        <input id="filter" type="text" placeholder="Filter by title or key…" />
+        <a href="/admin/campaigns">Results &rarr;</a>
+      </div>
+      <div id="list"><div class="empty">Loading…</div></div>
+    </main>
+
+    <dialog id="preview">
+      <header><span id="preview-title">Preview</span><button id="preview-close">Close</button></header>
+      <iframe id="preview-frame" sandbox title="Email preview"></iframe>
+    </dialog>
+
+    <script>
+      type Lang = "zh-TW" | "en";
+      interface IssueRow {
+        collection: "posts" | "issues";
+        translationKey: string;
+        emailOnly: boolean;
+        frontmatterSendAt: string | null;
+        frontmatterTiers: number[] | null;
+        publishedAt: string;
+        langs: Partial<Record<Lang, { title: string; subject: string; href: string }>>;
+        campaign: {
+          id: string; source: "frontmatter" | "manual"; status: string;
+          scheduled_at: string | null; sent_at: string | null; tiers: number[] | null;
+        } | null;
+        canSchedule: boolean;
+        reason: string | null;
+      }
+      interface Audience { lang: Lang; tier: number; count: number }
+
+      const listEl = document.getElementById("list")!;
+      const filterEl = document.getElementById("filter") as HTMLInputElement;
+      const dialog = document.getElementById("preview") as HTMLDialogElement;
+      const frame = document.getElementById("preview-frame") as HTMLIFrameElement;
+      let issues: IssueRow[] = [];
+      let audience: Audience[] = [];
+      const TEST_KEY = "admin-newsletter-test-to";
+
+      const esc = (s: string) => {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      };
+      const idOf = (i: IssueRow) => `${i.collection}:${i.translationKey}`;
+      const fmt = (iso: string | null) =>
+        iso ? new Date(iso).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "—";
+
+      /** Value for <input type="datetime-local">: the local wall-clock time. */
+      function toLocalInput(iso: string): string {
+        const d = new Date(iso);
+        const p = (n: number) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function audienceFor(issue: IssueRow, tiers: number[] | null) {
+        const langs = Object.keys(issue.langs) as Lang[];
+        const by: Record<string, number> = {};
+        let total = 0;
+        for (const a of audience) {
+          if (!langs.includes(a.lang)) continue;
+          if (tiers && tiers.length && !tiers.includes(a.tier)) continue;
+          by[a.lang] = (by[a.lang] ?? 0) + a.count;
+          total += a.count;
+        }
+        return { total, by };
+      }
+
+      function statusBadge(i: IssueRow): string {
+        const c = i.campaign;
+        if (i.frontmatterSendAt && !c) return `<span class="badge" data-tone="live">build-scheduled</span>`;
+        if (!c) return `<span class="badge">not scheduled</span>`;
+        const tone = c.status === "sent" ? "ok" : c.status === "canceled" ? "bad" : "live";
+        return `<span class="badge" data-tone="${tone}">${esc(c.status)}</span>`;
+      }
+
+      function cardHtml(i: IssueRow): string {
+        const id = idOf(i);
+        const titles = (["zh-TW", "en"] as Lang[]).filter((l) => i.langs[l])
+          .map((l) => `${l}: ${esc(i.langs[l]!.title)}`).join("<br>");
+        const langs = Object.keys(i.langs).join(" + ");
+        const c = i.campaign;
+        const editable = i.canSchedule;
+        const tiers = c?.tiers ?? i.frontmatterTiers ?? [];
+
+        let body = "";
+        if (editable) {
+          const defaultWhen = c?.status === "scheduled" && c.scheduled_at ? toLocalInput(c.scheduled_at) : "";
+          body += `<div class="form">
+            <label class="field">Send at
+              <input type="datetime-local" data-role="when" value="${defaultWhen}">
+            </label>
+            <div class="field">Tiers (none = everyone)
+              <div class="tiers">${[1, 2, 3, 4].map((t) =>
+                `<label><input type="checkbox" data-role="tier" value="${t}" ${tiers.includes(t) ? "checked" : ""}>${t}</label>`).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="audience" data-role="audience"></div>
+          <div class="utc" data-role="utc"></div>
+          <div class="actions">
+            <button class="primary" data-act="schedule">${c?.status === "scheduled" ? "Update send" : "Schedule send"}</button>
+            ${c?.status === "scheduled" ? `<button class="danger" data-act="cancel">Cancel send</button>` : ""}
+            <button data-act="preview">Preview</button>
+          </div>`;
+        } else {
+          const a = audienceFor(i, c?.tiers ?? i.frontmatterTiers);
+          body += `<div class="locked">${esc(i.reason ?? "")}
+            ${c?.scheduled_at ? ` Send time: <strong>${esc(fmt(c.scheduled_at))}</strong>.` : i.frontmatterSendAt ? ` Send time: <strong>${esc(fmt(i.frontmatterSendAt))}</strong>.` : ""}
+            ${c?.status === "scheduled" || i.frontmatterSendAt ? ` Reaches about <strong>${a.total}</strong> active subscribers.` : ""}
+          </div>
+          <div class="actions"><button data-act="preview">Preview</button></div>`;
+        }
+
+        body += `<div class="test-row">Test to
+          <input type="email" data-role="test-to" placeholder="you@example.com" size="24">
+          ${(Object.keys(i.langs) as Lang[]).map((l) => `<button data-act="test" data-lang="${l}">Send ${l}</button>`).join("")}
+        </div>
+        <div class="msg" data-role="msg" role="status"></div>`;
+
+        return `<section class="issue" data-id="${esc(id)}">
+          <div class="issue__head">
+            <div>
+              <div class="issue__title">${titles}</div>
+              <div class="issue__meta">${esc(i.collection)} · ${esc(i.translationKey)} · ${esc(langs)}${i.emailOnly ? " · email-only" : ""} · published ${esc(new Date(i.publishedAt).toLocaleDateString())}</div>
+            </div>
+            ${statusBadge(i)}
+          </div>
+          ${body}
+        </section>`;
+      }
+
+      function render() {
+        const q = filterEl.value.trim().toLowerCase();
+        const rows = q
+          ? issues.filter((i) =>
+              i.translationKey.toLowerCase().includes(q) ||
+              Object.values(i.langs).some((l) => l!.title.toLowerCase().includes(q)))
+          : issues;
+        listEl.innerHTML = rows.length
+          ? rows.map(cardHtml).join("")
+          : `<div class="empty">No issues match.</div>`;
+        listEl.querySelectorAll<HTMLElement>(".issue").forEach(refreshCard);
+        const saved = localStorage.getItem(TEST_KEY);
+        if (saved) listEl.querySelectorAll<HTMLInputElement>('[data-role="test-to"]').forEach((el) => (el.value = saved));
+      }
+
+      function cardIssue(card: HTMLElement): IssueRow {
+        return issues.find((i) => idOf(i) === card.dataset.id)!;
+      }
+      function cardTiers(card: HTMLElement): number[] {
+        return Array.from(card.querySelectorAll<HTMLInputElement>('[data-role="tier"]:checked')).map((e) => Number(e.value));
+      }
+      function cardWhen(card: HTMLElement): string | null {
+        const v = (card.querySelector('[data-role="when"]') as HTMLInputElement | null)?.value;
+        return v ? new Date(v).toISOString() : null;
+      }
+
+      function refreshCard(card: HTMLElement) {
+        const aud = card.querySelector<HTMLElement>('[data-role="audience"]');
+        if (!aud) return;
+        const issue = cardIssue(card);
+        const a = audienceFor(issue, cardTiers(card));
+        const parts = Object.entries(a.by).map(([l, n]) => `${l}: ${n}`).join(", ");
+        aud.innerHTML = `Reaches about <strong>${a.total}</strong> active subscribers${parts ? ` (${esc(parts)})` : ""}.`;
+        const when = cardWhen(card);
+        card.querySelector<HTMLElement>('[data-role="utc"]')!.textContent = when ? `= ${when} (UTC)` : "";
+      }
+
+      function setMsg(card: HTMLElement, text: string, kind: "ok" | "err" | "") {
+        const el = card.querySelector<HTMLElement>('[data-role="msg"]')!;
+        el.textContent = text;
+        el.className = `msg ${kind}`;
+      }
+
+      async function post(url: string, payload: unknown) {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json().catch(() => ({ ok: false, error: "Unexpected response." }));
+        return { ok: res.ok && data.ok !== false, data };
+      }
+
+      async function onAction(btn: HTMLButtonElement) {
+        const card = btn.closest<HTMLElement>(".issue")!;
+        const issue = cardIssue(card);
+        const act = btn.dataset.act;
+        const ref = { collection: issue.collection, translationKey: issue.translationKey };
+        setMsg(card, "", "");
+
+        if (act === "schedule") {
+          const when = cardWhen(card);
+          if (!when) return setMsg(card, "Pick a send time.", "err");
+          const tiers = cardTiers(card);
+          const a = audienceFor(issue, tiers);
+          if (a.total === 0 && !confirm("No active subscribers match — it would send to nobody. Schedule anyway?")) return;
+          if (!confirm(`Send "${Object.values(issue.langs)[0]!.title}" to about ${a.total} subscribers on ${fmt(when)}?\n\nIt can be changed or canceled only until the send starts.`)) return;
+          btn.disabled = true;
+          const { ok, data } = await post("/admin/api/newsletter", { action: "schedule", ...ref, scheduledAt: when, tiers });
+          btn.disabled = false;
+          if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
+          await load();
+          const fresh = listEl.querySelector<HTMLElement>(`.issue[data-id="${CSS.escape(card.dataset.id!)}"]`);
+          if (fresh) setMsg(fresh, "Scheduled.", "ok");
+        } else if (act === "cancel") {
+          if (!confirm("Cancel this scheduled send?")) return;
+          btn.disabled = true;
+          const { ok, data } = await post("/admin/api/newsletter", { action: "cancel", ...ref });
+          btn.disabled = false;
+          if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
+          await load();
+        } else if (act === "preview" || act === "test") {
+          const lang = (act === "test" ? btn.dataset.lang : (Object.keys(issue.langs) as Lang[])[0]) as Lang;
+          if (act === "preview") {
+            btn.disabled = true;
+            const { ok, data } = await post("/admin/api/newsletter-test", { ...ref, lang, preview: true });
+            btn.disabled = false;
+            if (!ok) return setMsg(card, data.error ?? "Failed.", "err");
+            document.getElementById("preview-title")!.textContent = data.subject;
+            frame.srcdoc = data.html;
+            dialog.showModal();
+          } else {
+            const to = card.querySelector<HTMLInputElement>('[data-role="test-to"]')!.value.trim();
+            if (!to) return setMsg(card, "Enter an address for the test.", "err");
+            localStorage.setItem(TEST_KEY, to);
+            btn.disabled = true;
+            const { ok, data } = await post("/admin/api/newsletter-test", { ...ref, lang, to });
+            btn.disabled = false;
+            setMsg(card, ok ? `Test (${lang}) sent to ${to}.` : data.error ?? "Failed.", ok ? "ok" : "err");
+          }
+        }
+      }
+
+      listEl.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-act]");
+        if (btn) void onAction(btn);
+      });
+      listEl.addEventListener("input", (e) => {
+        const card = (e.target as HTMLElement).closest<HTMLElement>(".issue");
+        if (card) refreshCard(card);
+      });
+      filterEl.addEventListener("input", render);
+      document.getElementById("preview-close")!.addEventListener("click", () => dialog.close());
+
+      async function load() {
+        try {
+          const res = await fetch("/admin/api/newsletter");
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          issues = data.issues;
+          audience = data.audience;
+          render();
+        } catch {
+          listEl.innerHTML = `<div class="empty">Could not load issues.</div>`;
+        }
+      }
+      void load();
+    </script>
+  </body>
+</html>

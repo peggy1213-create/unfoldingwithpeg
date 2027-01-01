@@ -813,3 +813,125 @@ export async function getCheckupReportByToken(db: Db, token: string) {
     .where(eq(checkupReports.token, token))
     .then((r) => r[0] ?? null);
 }
+
+// ---------------------------------------------------------------------------
+// Admin-scheduled campaigns (source = "manual")
+// ---------------------------------------------------------------------------
+//
+// Written by /admin/newsletter. Every row here is `source: "manual"`, which is
+// what keeps the frontmatter reconciler off it (see planScheduleReconcile).
+// The same guard logic as the managed variants above applies: the UPDATE's
+// WHERE clause re-checks status, so a campaign the tick claimed between the
+// page load and the click is never yanked back.
+
+/** Deterministic id, so a second "schedule" for one issue collides instead of double-sending. */
+export function manualCampaignId(
+  collection: "posts" | "issues",
+  translationKey: string,
+): string {
+  return `manual:${collection}:${translationKey}`;
+}
+
+/** Every campaign row for one issue, any source, any status. */
+export async function getCampaignsForKey(
+  db: Db,
+  collection: "posts" | "issues",
+  translationKey: string,
+) {
+  return db
+    .select()
+    .from(campaigns)
+    .where(
+      and(
+        eq(campaigns.collection, collection),
+        eq(campaigns.translation_key, translationKey),
+      ),
+    );
+}
+
+/** Insert a manual campaign. Throws on an id collision (caller revives instead). */
+export async function createManualCampaign(
+  db: Db,
+  input: {
+    collection: "posts" | "issues";
+    translationKey: string;
+    scheduledAt: string;
+    tiers?: number[];
+  },
+): Promise<string> {
+  const id = manualCampaignId(input.collection, input.translationKey);
+  const now = new Date().toISOString();
+  await db.insert(campaigns).values({
+    id,
+    translation_key: input.translationKey,
+    collection: input.collection,
+    status: "scheduled",
+    scheduled_at: input.scheduledAt,
+    target_tiers: tiersToColumn(input.tiers),
+    source: "manual",
+    created_at: now,
+    updated_at: now,
+  });
+  return id;
+}
+
+/** Move (or revive) a manual campaign that has not started sending. */
+export async function rescheduleManualCampaign(
+  db: Db,
+  id: string,
+  scheduledAt: string,
+  tiers?: number[],
+): Promise<boolean> {
+  const rows = await db
+    .update(campaigns)
+    .set({
+      status: "scheduled",
+      scheduled_at: scheduledAt,
+      target_tiers: tiersToColumn(tiers),
+      updated_at: new Date().toISOString(),
+    })
+    .where(
+      and(
+        eq(campaigns.id, id),
+        eq(campaigns.source, "manual"),
+        inArray(campaigns.status, ["draft", "scheduled", "canceled"]),
+      ),
+    )
+    .returning({ id: campaigns.id });
+  return rows.length > 0;
+}
+
+/** Cancel a manual campaign that has not started sending. */
+export async function cancelManualCampaign(db: Db, id: string): Promise<boolean> {
+  const rows = await db
+    .update(campaigns)
+    .set({ status: "canceled", updated_at: new Date().toISOString() })
+    .where(
+      and(
+        eq(campaigns.id, id),
+        eq(campaigns.source, "manual"),
+        inArray(campaigns.status, ["draft", "scheduled"]),
+      ),
+    )
+    .returning({ id: campaigns.id });
+  return rows.length > 0;
+}
+
+/**
+ * Active subscribers per (language, tier) — the audience a send would reach.
+ * Same eligibility as enqueueDeliveries: status "active" only.
+ */
+export async function countActiveAudience(
+  db: Db,
+): Promise<{ lang: Lang; tier: number; count: number }[]> {
+  const rows = await db
+    .select({
+      lang: subscribers.lang,
+      tier: subscribers.warmup_tier,
+      count: sql<number>`count(*)`,
+    })
+    .from(subscribers)
+    .where(eq(subscribers.status, "active"))
+    .groupBy(subscribers.lang, subscribers.warmup_tier);
+  return rows.map((r) => ({ lang: r.lang, tier: r.tier, count: Number(r.count) }));
+}

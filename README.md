@@ -287,6 +287,16 @@ Wed 03:00 UTC  (11:00 Taipei)  newsletterSendAt -> tick sends
 
 Cron is UTC-only. Taiwan has no DST, so these stay correct year-round.
 
+### Scheduling from the admin
+
+`/admin/newsletter` lists every published issue. Set a time and (optionally)
+warm-up tiers, and it writes a `source: "manual"` campaign row — the same kind
+as the hand-written insert below, so the reconciler leaves it alone. You can
+move or cancel it until the tick claims it, send a `[TEST]` copy to one
+address, and preview the email. Issues with `newsletterSendAt` in their file
+are shown read-only (the build owns them), and sent or sending issues are
+locked. Results stay on `/admin/campaigns`.
+
 ### Sending one by hand
 
 Still supported, and still the way to send to a subset of warm-up tiers (which
