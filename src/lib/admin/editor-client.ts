@@ -31,9 +31,19 @@ export type BannerKind = "ok" | "warn" | "";
  * Follow a save to the end. `banner` paints the status line; the watcher owns
  * one timer, so starting a new watch stops the previous one.
  */
+export interface WatcherText {
+  /** Shown when the deploy succeeds; `link` is the "View run" anchor (or ""). */
+  deployed?: (link: string) => string;
+  /** Shown when a PR is opened; `link` is the anchor to it. */
+  prOpened?: (link: string) => string;
+  /** Called once, when a deploy that this watcher followed has succeeded. */
+  onDeployed?: () => void;
+}
+
 export function createWatcher(
   editUrl: string,
   banner: (html: string, kind: BannerKind) => void,
+  text: WatcherText = {},
 ) {
   let timer: number | undefined;
   const stop = () => clearInterval(timer);
@@ -48,7 +58,8 @@ export function createWatcher(
       const link = data.url ? ` <a href="${esc(data.url)}" target="_blank" rel="noreferrer">View run</a>` : "";
       if (data.state === "success") {
         stop();
-        banner(`Saved and deployed — the new text is now in the email.${link}`, "ok");
+        text.onDeployed?.();
+        banner(text.deployed ? text.deployed(link) : `Saved and deployed — the new text is now in the email.${link}`, "ok");
       } else if (data.state === "failed") {
         stop();
         banner(`The deploy failed, so the site and email still have the OLD text. Check the run, then fix the file.${link}`, "warn");
@@ -71,7 +82,7 @@ export function createWatcher(
   ) {
     stop();
     const link = `<a href="${esc(url)}" target="_blank" rel="noreferrer">PR #${number}</a>`;
-    banner(`Opened ${link}. Nothing goes live until you merge it. Editing is paused until then.`, "ok");
+    banner(text.prOpened ? text.prOpened(link) : `Opened ${link}. Nothing goes live until you merge it. Editing is paused until then.`, "ok");
     const poll = async () => {
       const { ok, data } = await api("GET", `${editUrl}?pr=${number}`);
       if (!ok) return;
