@@ -34,6 +34,7 @@ import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersT
 import { validateScheduleInput, MIN_LEAD_MS } from "../src/lib/admin/newsletter-schedule.ts";
 import { EMAIL_SPEC, applyEdits, parseDoc } from "../src/lib/admin/frontmatter-edit.ts";
 import { GhError, deleteFile, getPrStatus, ghConfig, openEditPr, putFile } from "../src/lib/admin/github.ts";
+import { buildIssueBodyHtml, buildIssueBodyText } from "../src/lib/newsletter/issue-body.ts";
 import { applyEmailCopy, emailCopyKey } from "../src/lib/newsletter/email-copy.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -542,13 +543,24 @@ ok("a path merely starting with it is not touched",
     });
     ok("copy: subject, headline, description and TL;DR are replaced",
       full.subject === "S" && full.title === "T" && full.description === "D" && full.tldr === "L");
-    ok("copy: the body is an intro above the whole post, divided by a rule",
-      full.html.startsWith("<p>email body</p>") && full.html.includes("<hr>") && full.html.endsWith("<p>blog body</p>")
-      && full.html.indexOf("<hr>") < full.html.indexOf("<p>blog body</p>"));
+    ok("copy: the body becomes an intro, and the post's own html is untouched",
+      full.intro === "<p>email body</p>" && full.html === "<p>blog body</p>");
+    const fullHtml = buildIssueBodyHtml(full);
+    const at = (needle: string) => fullHtml.indexOf(needle);
+    ok("email: headline, intro, rule, TL;DR, then the post",
+      at(">T</h1>") > -1 && at("email body") > at(">T</h1>") && at("<hr") > at("email body")
+      && at("L</p>") > at("<hr") && at("blog body") > at("L</p>"));
+    ok("email: the rule after the intro is the light grey one", /<hr style="[^"]*border-top:1px solid #e6e4e2/.test(fullHtml));
+    const fullText = buildIssueBodyText(full);
+    ok("email text: headline, intro, ---, TL;DR, post",
+      fullText.indexOf("email body") > fullText.indexOf("T\n") && fullText.indexOf("---") > fullText.indexOf("email body")
+      && fullText.indexOf("L\n") > fullText.indexOf("---") && fullText.indexOf("blog body") > fullText.indexOf("L\n"));
+    ok("email: no intro means no extra rule",
+      !buildIssueBodyHtml(entry).includes("<hr") && !buildIssueBodyText(entry).includes("---\n\n" + "Blog tldr"));
     ok("copy: the original entry is not mutated", entry.title === "Blog title" && entry.html === "<p>blog body</p>");
     const partial = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", subject: "Only subject" });
     ok("copy: blank fields fall back to the blog's",
-      partial.subject === "Only subject" && partial.title === "Blog title" && partial.html === "<p>blog body</p>" && !partial.html.includes("<hr>") && partial.tldr === "Blog tldr");
+      partial.subject === "Only subject" && partial.title === "Blog title" && partial.html === "<p>blog body</p>" && partial.intro === undefined && partial.tldr === "Blog tldr");
     const headline = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", title: "New headline" });
     ok("copy: a new headline with no subject drives the subject", headline.subject === "New headline");
     ok("copy: keys are namespaced by source and language",

@@ -13,5 +13,5 @@ description: The one-line preview text shown in the inbox.
 tldr: The summary box at the top of the email.
 ---
 
-Optional intro, shown above the post with a light grey divider, then the whole
-post follows. Leave empty for no intro.
+Optional intro, shown under the headline, then a light grey divider, the TL;DR
+and the whole post. Leave empty for no intro.

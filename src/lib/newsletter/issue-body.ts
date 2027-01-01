@@ -55,6 +55,12 @@ export function buildIssueBodyHtml(entry: NewsletterEntry): string {
 
   const content = inlineEmailStyles(entry.html, accent);
 
+  // An email copy's intro sits under the headline, followed by the same light
+  // grey rule the article's own <hr> gets, and then the TL;DR and the post.
+  const intro = entry.intro
+    ? inlineEmailStyles(`${entry.intro}\n<hr>`, accent)
+    : "";
+
   return emailShell({
     lang: entry.lang,
     // The inbox preview line. `description` is written as the SEO subtitle, so
@@ -64,7 +70,7 @@ export function buildIssueBodyHtml(entry: NewsletterEntry): string {
     // site's post header.
     eyebrow: entry.category,
     accent,
-    bodyHtml: `${header}${tldr}${content}`,
+    bodyHtml: `${header}${intro}${tldr}${content}`,
     footerHtml: PLACEHOLDERS.footerHtml,
   });
 }
@@ -81,6 +87,7 @@ export function buildIssueBodyText(entry: NewsletterEntry): string {
   const blocks: string[] = [
     `${entry.title}\n${"=".repeat(Math.min(entry.title.length * 2, 60))}`,
   ];
+  if (entry.intro) blocks.push(htmlToText(entry.intro), "---");
   if (entry.tldr) blocks.push(entry.tldr);
   blocks.push(htmlToText(entry.html));
   if (!entry.emailOnly) blocks.push(`—\n${label}: ${readOnline}`);
