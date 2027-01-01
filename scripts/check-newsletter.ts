@@ -540,12 +540,15 @@ ok("a path merely starting with it is not touched",
       source: "posts", translationKey: "k", lang: "en",
       subject: "S", title: "T", description: "D", tldr: "L", html: "<p>email body</p>",
     });
-    ok("copy: every field is replaced",
-      full.subject === "S" && full.title === "T" && full.description === "D" && full.tldr === "L" && full.html === "<p>email body</p>");
+    ok("copy: subject, headline, description and TL;DR are replaced",
+      full.subject === "S" && full.title === "T" && full.description === "D" && full.tldr === "L");
+    ok("copy: the body is an intro above the whole post, divided by a rule",
+      full.html.startsWith("<p>email body</p>") && full.html.includes("<hr>") && full.html.endsWith("<p>blog body</p>")
+      && full.html.indexOf("<hr>") < full.html.indexOf("<p>blog body</p>"));
     ok("copy: the original entry is not mutated", entry.title === "Blog title" && entry.html === "<p>blog body</p>");
     const partial = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", subject: "Only subject" });
     ok("copy: blank fields fall back to the blog's",
-      partial.subject === "Only subject" && partial.title === "Blog title" && partial.html === "<p>blog body</p>" && partial.tldr === "Blog tldr");
+      partial.subject === "Only subject" && partial.title === "Blog title" && partial.html === "<p>blog body</p>" && !partial.html.includes("<hr>") && partial.tldr === "Blog tldr");
     const headline = applyEmailCopy(entry, { source: "posts", translationKey: "k", lang: "en", title: "New headline" });
     ok("copy: a new headline with no subject drives the subject", headline.subject === "New headline");
     ok("copy: keys are namespaced by source and language",

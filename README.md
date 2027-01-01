@@ -335,11 +335,13 @@ description: "Inbox preview line."
 tldr: "Email-only summary."
 ---
 
-Optional email-only body in Markdown.
+Optional intro in Markdown, shown above the post.
 ```
 
 Every field is optional and a blank one falls back to the blog post's, so a
-copy can change just the subject, or just the body. The build applies a copy
+copy can change just the subject, or just add an intro. The body is an
+**intro**: it goes above the post, followed by a light grey divider and then the
+whole post. It never replaces the article. The build applies a copy
 only when it builds the email body (`/newsletter/email/*.json`); pages, the
 archive and feeds never read it, so it cannot change what the blog shows. A
 copy that points at no newsletter post or issue (a typo in the key, a draft,

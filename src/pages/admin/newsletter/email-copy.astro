@@ -207,7 +207,7 @@ export const prerender = false;
         };
 
         const banners = [
-          `<div class="banner">This is the <strong>email-only</strong> wording. The blog post is not changed. A blank field uses the blog's text (shown faded).</div>`,
+          `<div class="banner">This is the <strong>email-only</strong> wording. The blog post is not changed. A blank field uses the blog's text (shown faded). The intro goes above the post, which is always included in full.</div>`,
           loaded.saveBlockedReason ? `<div class="banner warn">${esc(loaded.saveBlockedReason)}</div>` : "",
           loaded.campaignStatus === "scheduled" ? `<div class="banner">A send is scheduled. Edits reach the email only after the deploy finishes — make sure it finishes before the send time.</div>` : "",
           loaded.campaignStatus === "sent" ? `<div class="banner warn">This issue was already sent. Edits don't change mail already delivered.</div>` : "",
@@ -217,12 +217,12 @@ export const prerender = false;
         root.innerHTML = `<div class="split">
           <div class="pane">${banners}
             <div class="row">
-              <button id="from-blog" title="Fill the blank fields with the blog's text, as a starting point">Start from the blog post</button>
+              <button id="from-blog" title="Fill the blank subject, headline, preview line and TL;DR with the blog's text, as a starting point">Fill blanks from the blog post</button>
               <button id="clear-copy" title="Blank everything: the email goes back to the blog's text">Use the blog's wording</button>
             </div>
             ${field("subject")}${field("title")}${field("description", true)}${field("tldr", true)}
-            <label class="field"><span>Body (Markdown) — blank uses the blog post's body</span>
-              <textarea class="body" data-field="body" spellcheck="true" placeholder="${esc("Blank: the blog post's body is used.")}">${esc(dr.body)}</textarea>
+            <label class="field"><span>Intro (Markdown) — shown above the post, then a light grey divider and the whole post</span>
+              <textarea class="body" data-field="body" spellcheck="true" placeholder="${esc("Optional. Blank: the email starts with the post itself.")}">${esc(dr.body)}</textarea>
             </label>
             <div class="hint">Saving writes <code>src/content/emails/${esc(key)}.${esc(active)}.md</code> to <code>${esc(loaded.branch)}</code> on ${esc(loaded.repo)}. Saving with everything blank removes it.</div>
           </div>
@@ -304,7 +304,6 @@ export const prerender = false;
           if (!dr.title) dr.title = b.title;
           if (!dr.description) dr.description = b.description;
           if (!dr.tldr) dr.tldr = b.tldr;
-          if (!dr.body) dr.body = b.body;
           render();
         } else if (t.id === "clear-copy") {
           if (!confirm(`Blank every ${active} field, so the email uses the blog's wording?\n\nSaving then removes the email copy.`)) return;
