@@ -8,7 +8,6 @@ tags: ["neuroscience", "social-connection", "motivation"]
 publishedAt: "2027-01-05T09:00:00+08:00"
 draft: false
 newsletter: true
-newsletterSendAt: 2027-01-05T11:00:00+08:00
 lang: "en"
 translationKey: "the-science-of-being-in-the-room-together"
 ---
