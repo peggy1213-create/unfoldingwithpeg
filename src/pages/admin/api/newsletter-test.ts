@@ -23,6 +23,40 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  *
  * Authorization is NOT checked here: see src/middleware.ts (/admin prefix).
  */
+/**
+ * The issue's email as a standalone HTML document, for the admin's preview
+ * iframe and its "open in new tab" link.
+ *
+ * Served with `Content-Security-Policy: sandbox` so nothing in the email can
+ * run script or reach the admin's origin, whichever way it is opened.
+ */
+export const GET: APIRoute = async ({ url }) => {
+  const translationKey = url.searchParams.get("key") ?? "";
+  const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "zh-TW" ? "zh-TW" : null;
+  const collection = url.searchParams.get("collection");
+  if (!translationKey || !lang || (collection !== "posts" && collection !== "issues")) {
+    return new Response("Missing issue or language.", { status: 400 });
+  }
+  const entry = (await getNewsletterEntries(lang as Lang)).find(
+    (e) => e.collection === collection && e.translationKey === translationKey,
+  );
+  if (!entry) return new Response("No published version in that language.", { status: 404 });
+
+  const { html } = personalize(
+    { html: buildIssueBodyHtml(entry), text: "" },
+    lang as Lang,
+    "test-preview-token",
+  );
+  return new Response(html, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": "sandbox; default-src 'none'; img-src https: data:; style-src 'unsafe-inline'",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+};
+
 export const POST: APIRoute = async ({ request }) => {
   let body: Record<string, unknown>;
   try {

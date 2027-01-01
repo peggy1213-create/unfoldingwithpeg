@@ -61,10 +61,49 @@ function toBase64(text: string): string {
   return btoa(bin);
 }
 
+/** GitHub's own explanation of a failure, when it gave one. */
+async function ghMessage(res: Response): Promise<string> {
+  try {
+    const data = (await res.json()) as { message?: string };
+    return data.message ? ` (${data.message})` : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function getFile(cfg: GhConfig, path: string): Promise<{ content: string; sha: string }> {
   const res = await gh(cfg, `/contents/${encodePath(path)}?ref=${encodeURIComponent(cfg.branch)}`);
-  if (res.status === 404) throw new GhError(`${path} isn't on branch "${cfg.branch}".`, 404);
-  if (!res.ok) throw new GhError(`GitHub read failed (${res.status}).`, res.status);
+
+  // Without a token the API is rate-limited per IP, and Workers share IPs, so
+  // a 403 here is routinely "rate limit exceeded". The raw host has no such
+  // cap, so read from it instead. There is no blob sha that way, which is
+  // fine: without a token nothing can be saved anyway.
+  if (!cfg.token && (res.status === 403 || res.status === 429)) {
+    const raw = await fetch(
+      `https://raw.githubusercontent.com/${cfg.repo}/${encodeURIComponent(cfg.branch)}/${encodePath(path)}`,
+      { headers: { "User-Agent": "newsletter-admin" } },
+    );
+    if (raw.ok) return { content: await raw.text(), sha: "" };
+  }
+
+  if (res.status === 404) {
+    throw new GhError(
+      cfg.token
+        ? `${path} isn't on branch "${cfg.branch}", or the token can't see ${cfg.repo}.`
+        : `${path} isn't on branch "${cfg.branch}".`,
+      404,
+    );
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw new GhError(
+      `GitHub refused the read${await ghMessage(res)}. ` +
+        (cfg.token
+          ? `Check GITHUB_TOKEN can read ${cfg.repo} (Contents: read).`
+          : "Set GITHUB_TOKEN on the Worker to avoid GitHub's anonymous rate limit."),
+      res.status,
+    );
+  }
+  if (!res.ok) throw new GhError(`GitHub read failed (${res.status})${await ghMessage(res)}.`, res.status);
   const data = (await res.json()) as { content?: string; sha?: string; encoding?: string };
   if (typeof data.content !== "string" || data.encoding !== "base64" || !data.sha) {
     throw new GhError("GitHub returned an unexpected response for that file.", 502);
