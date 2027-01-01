@@ -47,9 +47,9 @@ export function applyEmailCopy(
     description: copy.description ?? entry.description,
     tldr: copy.tldr ?? entry.tldr,
     subject: copy.subject ?? copy.title ?? entry.subject,
-    // The copy's body is an intro ABOVE the article, set off by a rule (an <hr>,
-    // which the email styles as a light grey line). It never replaces the
-    // article: the email always carries the whole post.
-    html: copy.html ? `${copy.html}\n<hr>\n${entry.html}` : entry.html,
+    // The copy's body is an intro, kept apart from the article: the email
+    // puts it under the headline, then a rule, then the TL;DR and the whole
+    // post. It never replaces the article.
+    intro: copy.html || undefined,
   };
 }

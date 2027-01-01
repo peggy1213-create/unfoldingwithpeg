@@ -70,6 +70,12 @@ export interface NewsletterEntry {
   /** Rendered Markdown, available at build time. */
   html: string;
   /**
+   * Email-only intro (from an email copy), rendered. Set only by
+   * applyEmailCopy(); the email puts it under the headline, ahead of the TL;DR
+   * and the post. Pages never see it.
+   */
+  intro?: string;
+  /**
    * Repo-relative path of the Markdown file this entry was read from, e.g.
    * `src/content/issues/newsletter-is-moving.en.md`. Used by the admin editor
    * to commit an edit back to it. Always computed here from the collection's
