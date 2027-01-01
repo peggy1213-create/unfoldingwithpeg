@@ -27,8 +27,13 @@ const t = {
   filter: zh ? "依類別篩選" : "Filter by area",
   top: zh ? "回到頂端" : "Back to top",
   jump: zh ? "本頁內容" : "On this page",
-  more: zh ? "顯示更多" : "See more",
-  less: zh ? "收合" : "See less",
+  search: zh ? "搜尋理論與模型" : "Search theories & models",
+  searchPlaceholder: zh ? "搜尋名稱、概念或關鍵字" : "Search by name, idea or keyword",
+  areas: zh ? "類別" : "Areas",
+  models: zh ? "理論與模型" : "Theories & models",
+  filterBtn: zh ? "篩選與目錄" : "Filters & contents",
+  none: zh ? "找不到符合的理論。試試其他關鍵字，或" : "No theories match. Try another keyword, or ",
+  reset: zh ? "清除搜尋與篩選" : "clear the search and filters",
   finder: zh ? "設計學習活動時，你遇到什麼問題？" : "What problem are you facing in your learning design?",
   finderHint: zh
     ? "選一個最接近的情況，看看哪些理論幫得上忙"
@@ -36,8 +41,16 @@ const t = {
   results: zh ? "可以從這裡開始" : "Where to start",
   clear: zh ? "清除，顯示全部理論" : "Clear and show all theories",
 };
-// Collapsed table of contents shows at most this many chips.
-const TOC_LIMIT = 6;
+const counts: Record<string, number> = {};
+for (const th of theories) {
+  const k = areaKey(th.area.en);
+  counts[k] = (counts[k] ?? 0) + 1;
+}
+// One lowercase string per theory for the search box.
+const haystack = (th: (typeof theories)[number]) =>
+  [th.name["zh-TW"], th.name.en, th.area["zh-TW"], th.area.en, th.source[lang], th.idea[lang], th.inPractice[lang], th.caveat[lang]]
+    .join(" ")
+    .toLowerCase();
 ---
 
 <div class="wrap theories-page">
@@ -46,6 +59,52 @@ const TOC_LIMIT = 6;
     <h1>{t.title}</h1>
   </header>
 
+  <div class="theories-page__layout">
+    <aside class="side" aria-label={t.filter}>
+      <div class="side__search">
+        <label class="side__label" for="theory-search">{t.search}</label>
+        <input
+          id="theory-search"
+          class="side__input"
+          type="search"
+          placeholder={t.searchPlaceholder}
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+      </div>
+      <button type="button" class="side__toggle" id="side-toggle" aria-expanded="false" aria-controls="side-panel">
+        {t.filterBtn}
+      </button>
+      <div class="side__panel" id="side-panel">
+        <h2 class="side__heading">{t.areas}</h2>
+        <div class="side__areas" role="group" aria-label={t.filter}>
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+            <span>{t.all}</span><span class="filter-btn__n">{theories.length}</span>
+          </button>
+          {
+            areas.map((a) => (
+              <button type="button" class="filter-btn" data-filter={a.key} aria-pressed="false">
+                <span>{a.label}</span><span class="filter-btn__n">{counts[a.key]}</span>
+              </button>
+            ))
+          }
+        </div>
+        <nav class="side__toc theories-page__toc" aria-label={t.jump}>
+          <h2 class="side__heading">{t.models}</h2>
+          <ul>
+            {
+              theories.map((th) => (
+                <li data-area={areaKey(th.area.en)} data-search={haystack(th)}>
+                  <a href={`#${th.id}`}>{th.name[lang]}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="theories-page__main">
   {
     problems.length > 0 && (
       <details class="finder" open>
@@ -86,44 +145,10 @@ const TOC_LIMIT = 6;
     )
   }
 
-  <div class="theories-page__filters" role="group" aria-label={t.filter}>
-    <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{t.all}</button>
-    {
-      areas.map((a) => (
-        <button type="button" class="filter-btn" data-filter={a.key} aria-pressed="false">
-          {a.label}
-        </button>
-      ))
-    }
-  </div>
-
-  <nav class="theories-page__toc" aria-label={t.jump}>
-    <ul>
-      {
-        theories.map((th, i) => (
-          <li data-area={areaKey(th.area.en)} hidden={i >= TOC_LIMIT}>
-            <a href={`#${th.id}`}>{th.name[lang]}</a>
-          </li>
-        ))
-      }
-    </ul>
-    <button
-      type="button"
-      class="toc-more"
-      id="toc-more"
-      aria-expanded="false"
-      data-more={t.more}
-      data-less={t.less}
-      hidden={theories.length <= TOC_LIMIT}
-    >
-      {t.more}
-    </button>
-  </nav>
-
   <div class="theories-page__list">
     {
       theories.map((th) => (
-        <article class="uwp-card uwp-card--outlined theory" id={th.id} data-area={areaKey(th.area.en)}>
+        <article class="uwp-card uwp-card--outlined theory" id={th.id} data-area={areaKey(th.area.en)} data-search={haystack(th)}>
           <div class="uwp-card__body">
             <span class="uwp-tag uwp-tag--blue theory__area">{th.area[lang]}</span>
             <h2 class="uwp-card__title">{th.name[lang]}</h2>
@@ -144,30 +169,44 @@ const TOC_LIMIT = 6;
     }
   </div>
 
+      <p class="theories-page__none" id="theories-none" hidden>
+        {t.none}<button type="button" class="toc-more theories-page__reset" id="theories-reset">{t.reset}</button>
+      </p>
+    </div>
+  </div>
+
   <button type="button" class="back-to-top" id="back-to-top" aria-label={t.top} hidden>
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
   </button>
 </div>
 
-<script define:vars={{ TOC_LIMIT }}>
+<script>
   const filterBtns = document.querySelectorAll(".filter-btn");
   const articles = document.querySelectorAll(".theory");
   const tocItems = document.querySelectorAll(".theories-page__toc li");
-  const moreBtn = document.getElementById("toc-more");
   const tocNav = document.querySelector(".theories-page__toc");
   const problemBtns = document.querySelectorAll(".finder__option");
   const results = document.querySelectorAll(".finder__result");
-  // An area filter or a problem is active, never both.
+  const input = document.getElementById("theory-search");
+  const none = document.getElementById("theories-none");
+  const sideToggle = document.getElementById("side-toggle");
+  const sidePanel = document.getElementById("side-panel");
+  // An area filter or a problem is active, never both. Search stacks on the area.
   let current = "all";
   let problem = null;
-  let expanded = false;
+  let query = "";
 
   const render = () => {
-    const match = (el) => current === "all" || el.dataset.area === current;
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const match = (el) =>
+      (current === "all" || el.dataset.area === current) &&
+      words.every((w) => el.dataset.search.includes(w));
     const result = [...results].find((el) => el.dataset.result === problem);
     const picked = result ? result.dataset.theories.split(" ") : null;
+    let visible = 0;
     articles.forEach((el) => {
       el.hidden = picked ? !picked.includes(el.id) : !match(el);
+      if (!el.hidden) visible += 1;
     });
     results.forEach((el) => {
       el.hidden = el !== result;
@@ -180,25 +219,10 @@ const TOC_LIMIT = 6;
     const label = document.getElementById("finder-picked");
     const active = [...problemBtns].find((b) => b.dataset.problem === problem);
     if (label) label.textContent = active ? active.textContent.trim() : "";
-    // The result already links to its theories, so the contents list steps aside.
-    if (tocNav) tocNav.hidden = Boolean(picked);
-    let shown = 0;
-    let total = 0;
     tocItems.forEach((el) => {
-      if (!match(el)) {
-        el.hidden = true;
-        return;
-      }
-      total += 1;
-      const over = !expanded && shown >= TOC_LIMIT;
-      el.hidden = over;
-      if (!over) shown += 1;
+      el.hidden = picked ? !picked.includes(el.querySelector("a").hash.slice(1)) : !match(el);
     });
-    if (moreBtn) {
-      moreBtn.hidden = total <= TOC_LIMIT;
-      moreBtn.textContent = expanded ? moreBtn.dataset.less : moreBtn.dataset.more;
-      moreBtn.setAttribute("aria-expanded", String(expanded));
-    }
+    if (none) none.hidden = visible > 0;
   };
 
   // Keep the chosen problem in the address so the view can be shared.
@@ -221,6 +245,8 @@ const TOC_LIMIT = 6;
   problemBtns.forEach((b) => {
     b.addEventListener("click", () => {
       current = "all";
+      query = "";
+      if (input) input.value = "";
       setProblem(b.dataset.problem === problem ? null : b.dataset.problem);
     });
   });
@@ -232,9 +258,22 @@ const TOC_LIMIT = 6;
       origin?.focus();
     });
   });
-  moreBtn?.addEventListener("click", () => {
-    expanded = !expanded;
-    render();
+  input?.addEventListener("input", () => {
+    query = input.value;
+    if (problem) setProblem(null);
+    else render();
+  });
+  document.getElementById("theories-reset")?.addEventListener("click", () => {
+    current = "all";
+    query = "";
+    if (input) input.value = "";
+    setProblem(null);
+    input?.focus();
+  });
+  sideToggle?.addEventListener("click", () => {
+    const open = sideToggle.getAttribute("aria-expanded") !== "true";
+    sideToggle.setAttribute("aria-expanded", String(open));
+    sidePanel?.toggleAttribute("data-open", open);
   });
 
   const linked = new URLSearchParams(window.location.search).get("problem");
@@ -349,47 +388,101 @@ const TOC_LIMIT = 6;
     padding-inline-start: var(--uwp-space-5);
   }
   .finder__result p { margin: var(--uwp-space-1) 0 0; }
-  .theories-page__filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--uwp-space-2);
-    margin-bottom: var(--uwp-space-4);
+  .theories-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--uwp-space-6); align-items: start; }
+  .theories-page__main { min-width: 0; }
+  @media (min-width: 56rem) {
+    .theories-page__layout { grid-template-columns: 15rem minmax(0, 1fr); gap: var(--uwp-space-10); }
+    .side {
+      position: sticky;
+      top: var(--uwp-space-16);
+      max-height: calc(100vh - var(--uwp-space-20, 5rem) - var(--uwp-space-4));
+      overflow-y: auto;
+      padding-inline-end: var(--uwp-space-2);
+    }
+    .side__toggle { display: none; }
+    .side__panel { display: block !important; }
   }
-  .filter-btn {
+  .side__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .side__input {
+    width: 100%;
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    color: inherit;
+    background: var(--uwp-color-surface);
+    padding: var(--uwp-space-3) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border);
+    border-radius: var(--uwp-radius-md);
+  }
+  .side__input::placeholder { color: var(--uwp-color-text-muted); }
+  .side__input:focus-visible { outline: none; border-color: var(--uwp-color-accent-emphasis); box-shadow: var(--uwp-shadow-focus); }
+  .side__toggle {
     font: inherit;
     font-size: var(--uwp-text-sm);
     color: inherit;
     background: transparent;
-    padding: var(--uwp-space-1) var(--uwp-space-4);
-    border: 1px solid var(--uwp-color-border, currentColor);
+    margin-top: var(--uwp-space-3);
+    padding: var(--uwp-space-2) var(--uwp-space-4);
+    border: 1px solid var(--uwp-color-border);
     border-radius: 999px;
     cursor: pointer;
   }
-  .filter-btn:hover { border-color: var(--uwp-color-accent-emphasis); }
+  .side__toggle[aria-expanded="true"] { border-color: var(--uwp-color-accent-emphasis); color: var(--uwp-color-accent-emphasis); }
+  .side__panel { display: none; margin-top: var(--uwp-space-5); }
+  .side__panel[data-open] { display: block; }
+  @media (min-width: 56rem) { .side__panel { margin-top: var(--uwp-space-6); } }
+  .side__heading {
+    font-size: var(--uwp-text-sm);
+    font-weight: var(--uwp-weight-semibold);
+    color: var(--uwp-color-text-muted);
+    margin: 0 0 var(--uwp-space-2);
+  }
+  .side__areas { display: grid; gap: var(--uwp-space-1); margin-bottom: var(--uwp-space-6); }
+  .filter-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--uwp-space-3);
+    width: 100%;
+    font: inherit;
+    font-size: var(--uwp-text-sm);
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    padding: var(--uwp-space-2) var(--uwp-space-3);
+    border: 0;
+    border-radius: var(--uwp-radius-md);
+    cursor: pointer;
+  }
+  .filter-btn:hover { background: var(--uwp-color-accent-soft); }
+  .filter-btn:focus-visible { outline: none; box-shadow: var(--uwp-shadow-focus); }
+  .filter-btn__n { font-size: var(--uwp-text-xs, 0.75rem); color: var(--uwp-color-text-muted); }
   .filter-btn[aria-pressed="true"] {
     background: var(--uwp-color-accent-emphasis);
-    border-color: var(--uwp-color-accent-emphasis);
     color: var(--uwp-color-bg, #111);
     font-weight: var(--uwp-weight-semibold);
   }
+  .filter-btn[aria-pressed="true"] .filter-btn__n { color: inherit; }
   .theories-page [data-area][hidden] { display: none; }
-  .theories-page__toc ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--uwp-space-2);
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .theories-page__toc { margin-bottom: var(--uwp-space-10); }
+  .theories-page__toc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
   .theories-page__toc a {
-    display: inline-block;
+    display: block;
     padding: var(--uwp-space-1) var(--uwp-space-3);
-    border: 1px solid var(--uwp-color-border, currentColor);
-    border-radius: 999px;
+    border-inline-start: 2px solid var(--uwp-color-border);
     font-size: var(--uwp-text-sm);
+    color: var(--uwp-color-text-muted);
     text-decoration: none;
   }
+  .theories-page__toc a:hover { color: var(--uwp-color-accent-emphasis); border-color: var(--uwp-color-accent-emphasis); }
+  .theories-page__none { margin: var(--uwp-space-6) 0 0; color: var(--uwp-color-text-muted); }
+  .theories-page__none[hidden] { display: none; }
+  .theories-page__reset { margin: 0; }
   .toc-more {
     font: inherit;
     font-size: var(--uwp-text-sm);
@@ -402,7 +495,6 @@ const TOC_LIMIT = 6;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .toc-more[hidden] { display: none; }
   .theories-page__list {
     display: grid;
     grid-template-columns: 1fr;
