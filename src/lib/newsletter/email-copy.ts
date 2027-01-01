@@ -16,7 +16,7 @@ export interface EmailCopy {
   title?: string;
   description?: string;
   tldr?: string;
-  /** Rendered body, when the copy has one. */
+  /** Rendered intro, when the copy has one. Shown above the post, never instead of it. */
   html?: string;
 }
 
@@ -47,6 +47,9 @@ export function applyEmailCopy(
     description: copy.description ?? entry.description,
     tldr: copy.tldr ?? entry.tldr,
     subject: copy.subject ?? copy.title ?? entry.subject,
-    html: copy.html ?? entry.html,
+    // The copy's body is an intro ABOVE the article, set off by a rule (an <hr>,
+    // which the email styles as a light grey line). It never replaces the
+    // article: the email always carries the whole post.
+    html: copy.html ? `${copy.html}\n<hr>\n${entry.html}` : entry.html,
   };
 }

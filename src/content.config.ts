@@ -191,7 +191,8 @@ const issues = defineCollection({
  * are read only when the email bodies are built (see applyEmailCopy() in
  * src/utils/newsletter.ts). Edited from /admin/newsletter/email-copy.
  *
- * The body is the email body, in Markdown. Left empty, the post's body is used.
+ * The body is an intro, in Markdown, shown ABOVE the post with a light grey
+ * divider between them. The post itself is always included in full.
  */
 const emails = defineCollection({
   loader: glob({

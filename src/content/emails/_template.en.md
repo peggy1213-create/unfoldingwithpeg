@@ -13,4 +13,5 @@ description: The one-line preview text shown in the inbox.
 tldr: The summary box at the top of the email.
 ---
 
-Optional. If this body is empty, the blog post's body is used as the email body.
+Optional intro, shown above the post with a light grey divider, then the whole
+post follows. Leave empty for no intro.
