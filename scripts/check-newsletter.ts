@@ -31,7 +31,10 @@ import { htmlToText, inlineEmailStyles } from "../src/lib/newsletter/inline-styl
 import { interpretSesNotification, isTrustedCertUrl, needsJsonRelabel, SES_EVENTS_PATH } from "../src/lib/newsletter/sns.ts";
 import { confirmUrl, unsubscribeUrl, unsubscribePageUrl, preferencesUrl } from "../src/lib/newsletter/strings.ts";
 import { parseScheduleManifest, planScheduleReconcile, managedCampaignId, tiersToColumn, SCHEDULE_VERSION, type CampaignState } from "../src/lib/newsletter/schedule.ts";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { drizzle } from "drizzle-orm/sqlite-proxy";
+import { enqueueDeliveries, countUnenqueued, cancelStaleQueued } from "../src/lib/newsletter/queries.ts";
 import { join, resolve, dirname } from "node:path";
 
 let pass = 0, fail = 0;
@@ -277,6 +280,68 @@ ok("stale entry does not cancel its own campaign", plan(manifest(at(-25)), [row(
 ok("same key in another collection is a different issue",
   plan([{ translationKey: "k1", collection: "issues", sendAt: future }], [row()])
     .actions.filter((a) => a.kind === "create").length === 1);
+
+// --- the queries that build a campaign's send list, against real SQLite ---
+//
+// Regression guard for a campaign that was marked sent with 85 of its 87
+// subscribers never mailed: the old enqueue inserted 50 rows a statement, which
+// is 300 bound parameters, and D1 allows 100. The handful-of-subscribers
+// campaigns before it never got close. The stand-in database below refuses any
+// statement over 100 parameters, the way D1 does, so a query that scales its
+// parameters with the list size fails here instead of in production.
+{
+  const sqlite = new DatabaseSync(":memory:");
+  const dir = join(ROOT, "migrations/newsletter");
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql")).sort()) {
+    for (const stmt of readFileSync(join(dir, f), "utf8").split("--> statement-breakpoint")) {
+      if (stmt.trim()) sqlite.exec(stmt);
+    }
+  }
+  const D1_PARAM_LIMIT = 100;
+  let widest = 0;
+  const db = drizzle(async (query, params, method) => {
+    widest = Math.max(widest, params.length);
+    if (params.length > D1_PARAM_LIMIT) throw new Error(`too many SQL variables (${params.length})`);
+    const stmt = sqlite.prepare(query);
+    if (method === "run") { stmt.run(...(params as never[])); return { rows: [] }; }
+    const rows = stmt.all(...(params as never[])).map((r) => Object.values(r));
+    return { rows: method === "get" ? (rows[0] as unknown[]) : rows };
+  }) as never;
+
+  const now = "2027-01-01T00:00:00.000Z";
+  const add = (i: number, lang: string, tier: number, status = "active") =>
+    sqlite.prepare(
+      "INSERT INTO subscribers (id,email,lang,lang_source,status,unsubscribe_token,consent_source,warmup_tier,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+    ).run(`s${i}`, `u${i}@example.com`, lang, "default", status, `tok${i}`, "form", tier, now, now);
+  sqlite.prepare("INSERT INTO campaigns (id,translation_key,status,created_at,updated_at) VALUES (?,?,?,?,?)").run("c1", "k", "sending", now, now);
+
+  for (let i = 0; i < 250; i++) add(i, "zh-TW", 2);            // the case that broke
+  for (let i = 250; i < 253; i++) add(i, "en", 2);
+  for (let i = 253; i < 260; i++) add(i, "zh-TW", 1);          // wrong tier
+  for (let i = 260; i < 265; i++) add(i, "zh-TW", 2, "unsubscribed");
+  const count = (lang: string) => (sqlite.prepare("SELECT count(*) AS n FROM deliveries WHERE campaign_id='c1' AND lang=?").get(lang) as { n: number }).n;
+
+  await enqueueDeliveries(db, "c1", "zh-TW", [2]);
+  ok("250 subscribers in one language are all enqueued", count("zh-TW") === 250);
+  ok("no statement came near the parameter limit", widest <= 10);
+  ok("other languages are not pulled in", count("en") === 0);
+  ok("a second enqueue adds nothing (safe to repeat every tick)", (await enqueueDeliveries(db, "c1", "zh-TW", [2]), count("zh-TW") === 250));
+  ok("tiers are respected: tier 1 and unsubscribed are left out",
+    (sqlite.prepare("SELECT count(*) AS n FROM deliveries d JOIN subscribers s ON s.id=d.subscriber_id WHERE s.warmup_tier<>2 OR s.status<>'active'").get() as { n: number }).n === 0);
+  ok("nothing missing once enqueued", (await countUnenqueued(db, "c1", "zh-TW", [2])) === 0);
+  ok("the other language is reported as not yet enqueued", (await countUnenqueued(db, "c1", "en", [2])) === 3);
+
+  await enqueueDeliveries(db, "c1", "en", null);
+  ok("no tier list means every tier", (await countUnenqueued(db, "c1", "en", null)) === 0 && count("en") === 3);
+  add(300, "zh-TW", 2);
+  ok("a late signup shows up as missing", (await countUnenqueued(db, "c1", "zh-TW", [2])) === 1);
+
+  // Many subscribers leave after being enqueued; clearing them must not bind one parameter per id.
+  sqlite.exec("UPDATE subscribers SET status='unsubscribed' WHERE id IN (SELECT id FROM subscribers WHERE lang='zh-TW' AND warmup_tier=2 AND id<>'s300' LIMIT 150)");
+  const cancelled = await cancelStaleQueued(db, "c1");
+  ok("150 stale deliveries are cancelled in one statement", cancelled === 150);
+  ok("and only those", (sqlite.prepare("SELECT count(*) AS n FROM deliveries WHERE campaign_id='c1' AND status='failed'").get() as { n: number }).n === 150);
+}
 
 // The Content-Type relabel that lets SNS past Astro's origin check. This one
 // is a regression guard with a story: without it, `security.checkOrigin`
