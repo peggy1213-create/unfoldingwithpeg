@@ -1,4 +1,4 @@
-import { and, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, notExists, sql } from "drizzle-orm";
 import { tiersToColumn } from "./schedule";
 import {
   campaigns,
@@ -486,13 +486,33 @@ export function parseTargetTiers(raw: string | null): number[] | null {
   }
 }
 
+/** The WHERE fragment for "active subscribers in this language and tiers". */
+function audienceFilter(lang: Lang, tiers: number[] | null) {
+  const tierFilter =
+    tiers && tiers.length > 0
+      ? sql` AND s.warmup_tier IN (${sql.join(
+          tiers.map((t) => sql`${t}`),
+          sql`, `,
+        )})`
+      : sql``;
+  return sql`s.status = 'active' AND s.lang = ${lang}${tierFilter}`;
+}
+
 /**
  * Create the delivery rows for one language of a campaign.
  *
- * Returns how many rows were newly created. `onConflictDoNothing` against the
- * (campaign_id, subscriber_id) unique index makes this safe to call twice: a
- * tick that dies after enqueueing and before marking progress simply re-runs
- * and adds nothing.
+ * Returns how many rows were newly created, when the driver reports it (D1
+ * does). `ON CONFLICT DO NOTHING` against the (campaign_id, subscriber_id)
+ * unique index makes this safe to call twice: a tick that dies after
+ * enqueueing and before marking progress simply re-runs and adds nothing.
+ *
+ * One INSERT ... SELECT, so the database picks the audience itself. The number
+ * of bound parameters is fixed (campaign, timestamp, language, at most a few
+ * tiers) however many subscribers there are. The earlier version selected the
+ * audience into the Worker and inserted it back in chunks of 50 rows, which is
+ * 300 parameters per statement against D1's limit of 100: it worked for the
+ * handful of subscribers every earlier campaign had, and failed outright on
+ * the first campaign that had 85 in one language.
  */
 export async function enqueueDeliveries(
   db: Db,
@@ -500,43 +520,58 @@ export async function enqueueDeliveries(
   lang: Lang,
   tiers: number[] | null,
 ): Promise<number> {
-  const audience = await db
-    .select({ id: subscribers.id })
+  const now = new Date().toISOString();
+  const result = await db.run(sql`
+    INSERT INTO deliveries (id, campaign_id, subscriber_id, lang, status, created_at)
+    SELECT lower(hex(randomblob(16))), ${campaignId}, s.id, s.lang, 'queued', ${now}
+    FROM subscribers s
+    WHERE ${audienceFilter(lang, tiers)}
+    ON CONFLICT DO NOTHING
+  `);
+  const changes = (result as { meta?: { changes?: number } } | undefined)?.meta
+    ?.changes;
+  return typeof changes === "number" ? changes : 0;
+}
+
+/**
+ * How many subscribers who should receive this campaign in `lang` have no
+ * delivery row yet. Zero means the audience is fully enqueued.
+ *
+ * The sender uses this before calling a campaign finished. "Nothing is queued"
+ * is not the same as "everyone was sent to": if enqueueing failed, nothing is
+ * queued either, and that is exactly how a campaign once ended as sent with
+ * 85 of its 87 subscribers never mailed.
+ */
+export async function countUnenqueued(
+  db: Db,
+  campaignId: string,
+  lang: Lang,
+  tiers: number[] | null,
+): Promise<number> {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)` })
     .from(subscribers)
     .where(
       and(
         eq(subscribers.status, "active"),
         eq(subscribers.lang, lang),
-        tiers ? inArray(subscribers.warmup_tier, tiers) : undefined,
+        tiers && tiers.length > 0
+          ? inArray(subscribers.warmup_tier, tiers)
+          : undefined,
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(deliveries)
+            .where(
+              and(
+                eq(deliveries.campaign_id, campaignId),
+                eq(deliveries.subscriber_id, subscribers.id),
+              ),
+            ),
+        ),
       ),
     );
-
-  if (audience.length === 0) return 0;
-
-  const now = new Date().toISOString();
-  let created = 0;
-
-  // Chunked because D1 caps the number of bound parameters per statement, and
-  // a few hundred subscribers would exceed it in one INSERT.
-  const CHUNK = 50;
-  for (let i = 0; i < audience.length; i += CHUNK) {
-    const rows = audience.slice(i, i + CHUNK).map((s) => ({
-      id: crypto.randomUUID(),
-      campaign_id: campaignId,
-      subscriber_id: s.id,
-      lang,
-      status: "queued" as const,
-      created_at: now,
-    }));
-    const inserted = await db
-      .insert(deliveries)
-      .values(rows)
-      .onConflictDoNothing()
-      .returning({ id: deliveries.id });
-    created += inserted.length;
-  }
-
-  return created;
+  return Number(row?.n ?? 0);
 }
 
 /**
@@ -574,29 +609,25 @@ export async function cancelStaleQueued(
   db: Db,
   campaignId: string,
 ): Promise<number> {
+  // One UPDATE with a subquery rather than selecting the ids and binding them
+  // back: a list of ids is one bound parameter each, and D1 allows 100.
   const stale = await db
-    .select({ id: deliveries.id })
-    .from(deliveries)
-    .innerJoin(subscribers, eq(deliveries.subscriber_id, subscribers.id))
+    .update(deliveries)
+    .set({ status: "failed", error: "subscriber no longer active" })
     .where(
       and(
         eq(deliveries.campaign_id, campaignId),
         eq(deliveries.status, "queued"),
-        sql`${subscribers.status} <> 'active'`,
+        inArray(
+          deliveries.subscriber_id,
+          db
+            .select({ id: subscribers.id })
+            .from(subscribers)
+            .where(sql`${subscribers.status} <> 'active'`),
+        ),
       ),
-    );
-
-  if (stale.length === 0) return 0;
-
-  await db
-    .update(deliveries)
-    .set({ status: "failed", error: "subscriber no longer active" })
-    .where(
-      inArray(
-        deliveries.id,
-        stale.map((s) => s.id),
-      ),
-    );
+    )
+    .returning({ id: deliveries.id });
   return stale.length;
 }
 
