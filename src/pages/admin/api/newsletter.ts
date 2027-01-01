@@ -53,7 +53,7 @@ export const GET: APIRoute = async () => {
   >();
 
   for (const lang of ["zh-TW", "en"] as Lang[]) {
-    for (const e of await getNewsletterEntries(lang)) {
+    for (const e of await getNewsletterEntries(lang, { includeScheduled: true })) {
       const id = `${e.collection}:${e.translationKey}`;
       let row = byKey.get(id);
       if (!row) {
@@ -122,14 +122,14 @@ export const POST: APIRoute = async ({ request }) => {
   // body and page exist, so the tick never has to defer it.
   const entries: NewsletterEntry[] = [];
   for (const lang of ["zh-TW", "en"] as Lang[]) {
-    for (const e of await getNewsletterEntries(lang)) {
+    for (const e of await getNewsletterEntries(lang, { includeScheduled: true })) {
       if (e.collection === collection && e.translationKey === translationKey) {
         entries.push(e);
       }
     }
   }
   if (entries.length === 0) {
-    return json(404, { ok: false, error: "That issue is not published." });
+    return json(404, { ok: false, error: "That issue isn't in the published content (is it merged, and not a draft?)." });
   }
 
   const db = getNewsletterDb();
@@ -169,6 +169,16 @@ export const POST: APIRoute = async ({ request }) => {
     Date.now(),
   );
   if (!input.ok) return json(400, input);
+
+  // Lining a send up before the article is live is the point of listing
+  // scheduled articles, but the email can't go out before the article does.
+  const publishAt = Math.min(...entries.map((e) => e.publishedAt.getTime()));
+  if (Date.parse(input.scheduledAt) < publishAt) {
+    return json(400, {
+      ok: false,
+      error: `The send time is before the article publishes (${new Date(publishAt).toISOString()}).`,
+    });
+  }
 
   const id = manualCampaignId(collection, translationKey);
   const mine = existing.find((c) => c.id === id);

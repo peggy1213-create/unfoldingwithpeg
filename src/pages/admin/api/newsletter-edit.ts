@@ -32,7 +32,7 @@ const cfg = () => ghConfig(env as unknown as Record<string, unknown>);
 async function findEntries(collection: string, key: string) {
   const out: Partial<Record<Lang, NewsletterEntry>> = {};
   for (const lang of LANGS) {
-    const hit = (await getNewsletterEntries(lang)).find(
+    const hit = (await getNewsletterEntries(lang, { includeScheduled: true })).find(
       (e) => e.collection === collection && e.translationKey === key && e.sourcePath,
     );
     if (hit) out[lang] = hit;
